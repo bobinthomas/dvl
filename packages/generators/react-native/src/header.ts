@@ -5,8 +5,7 @@ import type { ComponentSpec } from "@ds-platform/core";
  * file must be byte-identical on every run given the same spec, or the
  * sync gate (`ds check`) can never pass. Mirrors generator-react's header;
  * duplicated rather than imported since generator modules are independent
- * per BUILD-PROMPT's repo layout — one module per target, no cross-target
- * coupling.
+ * one module per target, no cross-target coupling.
  */
 export function generatedHeader(spec: ComponentSpec): string {
   const lines = [

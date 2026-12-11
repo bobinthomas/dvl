@@ -30,7 +30,7 @@ governance:
 
 generation:
   code:
-    style_system: css-custom-properties   # fixed per BUILD-PROMPT: no CSS-in-JS, no Tailwind
+    style_system: css-custom-properties   # no CSS-in-JS, no Tailwind
     include_unit_tests: true
     include_storybook: true
 

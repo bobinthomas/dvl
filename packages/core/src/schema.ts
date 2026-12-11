@@ -106,7 +106,7 @@ export type PropDef = z.infer<typeof PropDefSchema>;
 
 /**
  * A partial context match: prop name (or the literal key "state") -> value.
- * Deliberately flat — see BUILD-PROMPT "Selector matching". Do not turn this
+ * Deliberately flat: selectors match on partial context. Do not turn this
  * into a nested per-variant structure.
  */
 export const WhenSchema = z.record(z.string(), z.string());

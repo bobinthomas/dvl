@@ -3,7 +3,7 @@ import type { PropDef } from "@ds-platform/core";
 /**
  * An aria `condition` is free-text ("true when disabled or loading is
  * true"), and generating tests from arbitrary English is exactly the kind
- * of model-shaped work BUILD-PROMPT forbids at generation time. Instead
+ * of model-shaped work dvl never does at generation time. Instead
  * this does plain substring matching: which of the spec's own boolean prop
  * names appear as whole words in the condition. That's mechanical, and for
  * every condition actually written in this platform's specs so far it

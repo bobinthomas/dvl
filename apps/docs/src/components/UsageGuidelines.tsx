@@ -1,10 +1,7 @@
 import type { ComponentSpec } from "@ds-platform/core/schema";
 
 /**
- * Deterministic, template-driven usage bullets — no model call. Matches
- * BUILD-PROMPT's "Documentation Writer Agent uses templates + pattern
- * matching, not LLM hallucination" even before that agent exists (Phase 5):
- * this is the template half of that idea, running today.
+ * Deterministic, template-driven usage bullets: no model call.
  */
 function buildDos(spec: ComponentSpec): string[] {
   const dos: string[] = [spec.description];
