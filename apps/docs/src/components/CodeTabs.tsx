@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { ComponentSpec } from "@ds-platform/core/schema";
+import type { ComponentSpec } from "@dvl/core/schema";
 import { config } from "../config.js";
 
 function buildReactSnippet(spec: ComponentSpec): string {

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname } from "node:path";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ComponentSpecSchema, findSpecFiles, specPathForId } from "@ds-platform/core";
+import { ComponentSpecSchema, findSpecFiles, specPathForId } from "@dvl/core";
 
 function listIds(componentsDir: string): string[] {
   return findSpecFiles(componentsDir).map((specPath) => basename(dirname(specPath)));
@@ -10,7 +10,7 @@ function listIds(componentsDir: string): string[] {
 /**
  * Re-parses and re-validates the spec against ComponentSpecSchema before
  * serving it — an editor pulling this contract into another repo should
- * never receive something that wouldn't itself pass `ds validate`. Returns
+ * never receive something that wouldn't itself pass `validate`. Returns
  * the canonical, schema-conformant JSON, not a byte-for-byte passthrough of
  * whatever happens to be on disk.
  */
@@ -45,7 +45,7 @@ export function createSpecServer(componentsDir: string): McpServer {
     }),
     {
       title: "Design system component spec",
-      description: "A single component's governed spec — the same contract `ds validate` and every generator read.",
+      description: "A single component's governed spec — the same contract `validate` and every generator read.",
       mimeType: "application/json",
     },
     async (uri, variables) => {

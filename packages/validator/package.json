@@ -1,5 +1,5 @@
 {
-  "name": "@ds-platform/validator",
+  "name": "@dvl/validator",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@ds-platform/core": "workspace:*",
+    "@dvl/core": "workspace:*",
     "zod": "^3.23.8"
   },
   "devDependencies": {

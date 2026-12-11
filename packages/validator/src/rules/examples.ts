@@ -1,4 +1,4 @@
-import { violatesInvalidCombination, type ComponentSpec } from "@ds-platform/core";
+import { violatesInvalidCombination, type ComponentSpec } from "@dvl/core";
 import { toPointer, type ValidationIssue } from "../issue.js";
 
 /** Every example must use props/state that are declared, legal, and not a forbidden combination. */

@@ -1,4 +1,4 @@
-import type { ComponentSpec, ComponentState } from "@ds-platform/core/schema";
+import type { ComponentSpec, ComponentState } from "@dvl/core/schema";
 
 const PSEUDO_CLASS: Partial<Record<ComponentState, string>> = {
   hover: ":hover — pointer over the component.",

@@ -9,12 +9,12 @@ import {
   loadTokens,
   specPathForId,
   type ComponentSpec,
-} from "@ds-platform/core";
-import { validateSpecFile, formatResult } from "@ds-platform/validator";
-import { compileTokensToCss, generateReact } from "@ds-platform/generator-react";
-import { generateReactNative } from "@ds-platform/generator-react-native";
-import { generateStories } from "@ds-platform/generator-stories";
-import { generateConformanceTests } from "@ds-platform/generator-tests";
+} from "@dvl/core";
+import { validateSpecFile, formatResult } from "@dvl/validator";
+import { compileTokensToCss, generateReact } from "@dvl/generator-react";
+import { generateReactNative } from "@dvl/generator-react-native";
+import { generateStories } from "@dvl/generator-stories";
+import { generateConformanceTests } from "@dvl/generator-tests";
 import { loadDsConfig } from "../config.js";
 
 export interface BuildOptions {

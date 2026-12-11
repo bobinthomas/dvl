@@ -1,5 +1,5 @@
 {
-  "name": "@ds-platform/governance",
+  "name": "@dvl/governance",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@ds-platform/core": "workspace:*"
+    "@dvl/core": "workspace:*"
   },
   "devDependencies": {
     "tsx": "^4.19.0",

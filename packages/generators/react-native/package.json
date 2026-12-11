@@ -1,5 +1,5 @@
 {
-  "name": "@ds-platform/generator-react-native",
+  "name": "@dvl/generator-react-native",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@ds-platform/core": "workspace:*",
+    "@dvl/core": "workspace:*",
     "handlebars": "^4.7.8"
   },
   "devDependencies": {

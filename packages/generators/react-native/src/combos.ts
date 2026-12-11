@@ -1,5 +1,5 @@
-import type { ComponentSpec, PropDef } from "@ds-platform/core";
-import { isCombinationValid } from "@ds-platform/core/invalid-combinations";
+import type { ComponentSpec, PropDef } from "@dvl/core";
+import { isCombinationValid } from "@dvl/core/invalid-combinations";
 
 /** Enum props that apply to react-native — the axes a RN style variant is keyed on. */
 export function variantProps(spec: ComponentSpec): PropDef[] {

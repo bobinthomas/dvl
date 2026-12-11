@@ -1,7 +1,7 @@
 /**
  * GENERATED FILE. Do not edit by hand — your changes will be silently
  * overwritten. Source: components/status-indicator/spec.json (version 1.0.0).
- * Regenerate with `ds build status-indicator`.
+ * Regenerate with `dvl build status-indicator`.
  */
 import type { Meta, StoryObj } from "@storybook/react";
 import { StatusIndicator } from "../react/StatusIndicator.js";

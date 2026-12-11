@@ -1,9 +1,9 @@
-import type { PropDef } from "@ds-platform/core";
+import type { PropDef } from "@dvl/core";
 
 /**
  * An aria `condition` is free-text ("true when disabled or loading is
  * true"), and generating tests from arbitrary English is exactly the kind
- * of model-shaped work dvl never does at generation time. Instead
+ * of model-shaped work the generators never do. Instead
  * this does plain substring matching: which of the spec's own boolean prop
  * names appear as whole words in the condition. That's mechanical, and for
  * every condition actually written in this platform's specs so far it

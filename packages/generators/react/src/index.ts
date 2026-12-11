@@ -1,4 +1,4 @@
-import type { ComponentSpec } from "@ds-platform/core";
+import type { ComponentSpec } from "@dvl/core";
 import { generatedHeader } from "./header.js";
 import { buildTypesBlock, buildComponentBlock } from "./component-body.js";
 import { buildComponentCss } from "./css.js";

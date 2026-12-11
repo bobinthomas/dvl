@@ -1,4 +1,4 @@
-import { ComponentSpecSchema, type ComponentSpec } from "@ds-platform/core";
+import { ComponentSpecSchema, type ComponentSpec } from "@dvl/core";
 import type { ZodIssue } from "zod";
 import { toPointer, type ValidationIssue } from "../issue.js";
 

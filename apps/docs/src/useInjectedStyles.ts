@@ -1,5 +1,5 @@
 import * as React from "react";
-import { tokenTreeToCssVariables } from "@ds-platform/generator-react/token-css-vars";
+import { tokenTreeToCssVariables } from "@dvl/generator-react/token-css-vars";
 import { tokens } from "./tokens.js";
 import type { ComponentEntry } from "./registry.js";
 

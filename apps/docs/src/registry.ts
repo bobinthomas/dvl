@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { ComponentSpecSchema, type ComponentSpec } from "@ds-platform/core/schema";
+import { ComponentSpecSchema, type ComponentSpec } from "@dvl/core/schema";
 import { compileComponent } from "./compileComponent.js";
 
 export interface ComponentEntry {

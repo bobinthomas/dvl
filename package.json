@@ -1,5 +1,5 @@
 {
-  "name": "ds-platform",
+  "name": "dvl-workspace",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,15 +7,15 @@
     "node": ">=20"
   },
   "scripts": {
-    "ds": "node --import tsx packages/cli/src/index.ts",
-    "validate": "pnpm ds validate",
-    "build": "pnpm ds build",
+    "dvl": "node --import tsx packages/cli/src/index.ts",
+    "validate": "pnpm dvl validate",
+    "build": "pnpm dvl build",
     "schema:emit": "node --import tsx packages/core/src/emit-json-schema.ts",
     "typecheck": "tsc -b tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
-    "@ds-platform/core": "workspace:*",
+    "@dvl/core": "workspace:*",
     "react": "^18.3.0",
     "react-dom": "^18.3.0"
   },

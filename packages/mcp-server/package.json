@@ -1,18 +1,18 @@
 {
-  "name": "@ds-platform/mcp-server",
+  "name": "@dvl/mcp-server",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "bin": {
-    "ds-mcp-server": "./bin/ds-mcp-server.mjs"
+    "dvl-mcp": "./bin/dvl-mcp.mjs"
   },
   "exports": {
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@ds-platform/core": "workspace:*",
+    "@dvl/core": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.30.0"
   },
   "devDependencies": {

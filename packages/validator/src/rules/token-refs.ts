@@ -1,4 +1,4 @@
-import { tokenResolves, type ComponentSpec, type TokenTree } from "@ds-platform/core";
+import { tokenResolves, type ComponentSpec, type TokenTree } from "@dvl/core";
 import { toPointer, type ValidationIssue } from "../issue.js";
 
 /** Every token reference in the spec must resolve against tokens/tokens.json. */

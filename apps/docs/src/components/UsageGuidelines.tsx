@@ -1,4 +1,4 @@
-import type { ComponentSpec } from "@ds-platform/core/schema";
+import type { ComponentSpec } from "@dvl/core/schema";
 
 /**
  * Deterministic, template-driven usage bullets: no model call.

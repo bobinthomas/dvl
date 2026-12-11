@@ -1,12 +1,12 @@
 {
-  "name": "@ds-platform/figma-plugin",
+  "name": "@dvl/figma-plugin",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "dependencies": {
-    "@ds-platform/core": "workspace:*"
+    "@dvl/core": "workspace:*"
   },
   "devDependencies": {
     "@figma/plugin-typings": "^1.133.0",

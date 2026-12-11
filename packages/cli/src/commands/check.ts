@@ -1,11 +1,11 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadTokens } from "@ds-platform/core";
-import { compileTokensToCss, generateReact } from "@ds-platform/generator-react";
-import { generateReactNative } from "@ds-platform/generator-react-native";
-import { generateStories } from "@ds-platform/generator-stories";
-import { generateConformanceTests } from "@ds-platform/generator-tests";
+import { CLI_COMMAND, loadTokens } from "@dvl/core";
+import { compileTokensToCss, generateReact } from "@dvl/generator-react";
+import { generateReactNative } from "@dvl/generator-react-native";
+import { generateStories } from "@dvl/generator-stories";
+import { generateConformanceTests } from "@dvl/generator-tests";
 import { idsToBuild, loadValidSpec } from "./build.js";
 import { loadDsConfig } from "../config.js";
 
@@ -20,7 +20,7 @@ interface Mismatch {
 
 function compareFile(diskPath: string, expected: string, mismatches: Mismatch[]): void {
   if (!existsSync(diskPath)) {
-    mismatches.push({ file: diskPath, reason: "missing on disk — run `ds build` to generate it" });
+    mismatches.push({ file: diskPath, reason: `missing on disk — run \`${CLI_COMMAND} build\` to generate it` });
     return;
   }
   const actual = readFileSync(diskPath, "utf-8");
@@ -28,7 +28,7 @@ function compareFile(diskPath: string, expected: string, mismatches: Mismatch[])
     mismatches.push({
       file: diskPath,
       reason:
-        "on-disk content does not match what the spec generates — run `ds build` to resync, or if this was a hand edit, revert it",
+        `on-disk content does not match what the spec generates — run \`${CLI_COMMAND} build\` to resync, or if this was a hand edit, revert it`,
     });
   }
 }
@@ -95,7 +95,7 @@ export async function runCheck(id: string | undefined, options: CheckOptions): P
 
   const ok = allSpecsValid && mismatches.length === 0;
   if (ok) {
-    console.log(`IN SYNC  generated/ matches what \`ds build\` produces for [${ids.join(", ")}]`);
+    console.log(`IN SYNC  generated/ matches what \`${CLI_COMMAND} build\` produces for [${ids.join(", ")}]`);
   }
   return ok;
 }

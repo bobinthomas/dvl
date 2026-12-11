@@ -1,6 +1,6 @@
-import type { ComponentSpec } from "@ds-platform/core/schema";
-import { matchSelector } from "@ds-platform/core/selector";
-import { resolveToken, type TokenTree } from "@ds-platform/core/tokens";
+import type { ComponentSpec } from "@dvl/core/schema";
+import { matchSelector } from "@dvl/core/selector";
+import { resolveToken, type TokenTree } from "@dvl/core/tokens";
 import { legalCombos } from "./combos.js";
 
 export interface TokenVarInfo {

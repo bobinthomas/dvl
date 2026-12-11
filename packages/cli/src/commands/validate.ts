@@ -1,6 +1,6 @@
 import { join } from "node:path";
-import { findSpecFiles, specPathForId } from "@ds-platform/core";
-import { validateSpecFile, formatResult } from "@ds-platform/validator";
+import { findSpecFiles, specPathForId } from "@dvl/core";
+import { validateSpecFile, formatResult } from "@dvl/validator";
 
 export interface ValidateOptions {
   cwd: string;

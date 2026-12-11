@@ -1,7 +1,7 @@
 /**
  * GENERATED FILE. Do not edit by hand — your changes will be silently
  * overwritten. Source: components/button/spec.json (version 1.0.0).
- * Regenerate with `ds build button`. Behaviour that can't be
+ * Regenerate with `dvl build button`. Behaviour that can't be
  * expressed here belongs in overrides/button/.
  */
 // Import "./button.css" (and "./tokens.css") alongside this component —

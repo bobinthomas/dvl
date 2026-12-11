@@ -1,4 +1,4 @@
-import type { ComponentSpec, TokenTree } from "@ds-platform/core";
+import type { ComponentSpec, TokenTree } from "@dvl/core";
 import { generatedHeader } from "./header.js";
 import { buildTypesBlock, buildComponentBlock } from "./component-body.js";
 import { buildStylesBlock } from "./styles-block.js";

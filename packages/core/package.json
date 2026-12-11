@@ -1,5 +1,5 @@
 {
-  "name": "@ds-platform/core",
+  "name": "@dvl/core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts",
-    "./request-schema": "./src/request-schema.ts",
+    "./brand": "./src/brand.ts",
     "./tokens": "./src/tokens.ts",
     "./selector": "./src/selector.ts",
     "./invalid-combinations": "./src/invalid-combinations.ts",

@@ -1,11 +1,12 @@
 import { Command } from "commander";
+import { CLI_COMMAND } from "@dvl/core";
 import { runValidate } from "./commands/validate.js";
 import { runBuild } from "./commands/build.js";
 import { runCheck } from "./commands/check.js";
 import { runChangelog } from "./commands/changelog.js";
 
 const program = new Command();
-program.name("ds").description("Spec-driven design system platform CLI");
+program.name(CLI_COMMAND).description("Checks Figma, React, React Native and docs against one component contract");
 
 program
   .command("validate [component]")
@@ -25,7 +26,7 @@ program
 
 program
   .command("check [component]")
-  .description("Sync gate: fail if generated/ doesn't match what `ds build` would produce right now")
+  .description("Sync gate: fail if generated/ doesn't match what `build` would produce right now")
   .action(async (component: string | undefined) => {
     const ok = await runCheck(component, { cwd: process.cwd() });
     process.exitCode = ok ? 0 : 1;

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { loadTokens } from "@ds-platform/core";
+import { loadTokens } from "@dvl/core";
 import type { ValidationIssue, ValidationResult } from "./issue.js";
 import { checkSchemaConformance } from "./rules/schema-conformance.js";
 import { checkRawValues } from "./rules/raw-values.js";

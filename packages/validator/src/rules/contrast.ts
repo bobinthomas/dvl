@@ -1,4 +1,4 @@
-import { resolveToken, contrastRatio, type ComponentSpec, type TokenTree } from "@ds-platform/core";
+import { resolveToken, contrastRatio, type ComponentSpec, type TokenTree } from "@dvl/core";
 import { toPointer, type ValidationIssue } from "../issue.js";
 
 /** Every declared contrast pair must meet its minRatio using real WCAG math on resolved token values. */

@@ -1,4 +1,4 @@
-name: Design System CI
+name: dvl
 
 # The whole thesis in executable form: every PR touching the platform runs
 # the same validate -> build -> sync-check -> test pipeline a contributor
@@ -15,11 +15,11 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: ds-ci-${{ github.event.pull_request.number }}
+  group: dvl-ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
-  ds:
+  dvl:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -48,15 +48,15 @@ jobs:
 
       - name: Validate specs
         id: validate
-        run: pnpm ds validate
+        run: pnpm dvl validate
 
       - name: Build generated output
         id: build
-        run: pnpm ds build
+        run: pnpm dvl build
 
       - name: Sync gate
         id: check
-        run: pnpm ds check
+        run: pnpm dvl check
 
       - name: Conformance tests
         id: test
@@ -72,7 +72,7 @@ jobs:
           status=0
           summary=""
           for id in $changed; do
-            if pnpm ds changelog "$id" --base "$base" > "/tmp/changelog-$id.log" 2>&1; then
+            if pnpm dvl changelog "$id" --base "$base" > "/tmp/changelog-$id.log" 2>&1; then
               summary="$summary\n- \`$id\`: OK ($(grep -oE '(WROTE|no governance-relevant changes|no prior version)[^\"]*' "/tmp/changelog-$id.log" | head -1))"
             else
               summary="$summary\n- \`$id\`: **FAILED** — $(tail -n 5 "/tmp/changelog-$id.log")"
@@ -91,16 +91,16 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            const marker = "<!-- ds-platform-ci-comment -->";
+            const marker = "<!-- dvl-ci-comment -->";
             const outcome = (id) => "${{ steps[id].outcome }}" === "success" ? "✅" : "❌";
             const body = [
               marker,
               "## Design System CI",
               "",
               `${outcome("typecheck")} Typecheck`,
-              `${outcome("validate")} \`ds validate\``,
-              `${outcome("build")} \`ds build\``,
-              `${outcome("check")} \`ds check\` (sync gate)`,
+              `${outcome("validate")} \`dvl validate\``,
+              `${outcome("build")} \`dvl build\``,
+              `${outcome("check")} \`dvl check\` (sync gate)`,
               `${outcome("test")} \`pnpm test\` (conformance tests)`,
               `${outcome("governance")} Governance (version bump matches spec diff)`,
               "",

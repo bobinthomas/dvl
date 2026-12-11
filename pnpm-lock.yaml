@@ -8,7 +8,7 @@ importers:
 
   .:
     dependencies:
-      '@ds-platform/core':
+      '@dvl/core':
         specifier: workspace:*
         version: link:packages/core
       react:
@@ -48,10 +48,10 @@ importers:
 
   apps/docs:
     dependencies:
-      '@ds-platform/core':
+      '@dvl/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@ds-platform/generator-react':
+      '@dvl/generator-react':
         specifier: workspace:*
         version: link:../../packages/generators/react
       react:
@@ -88,25 +88,25 @@ importers:
 
   packages/cli:
     dependencies:
-      '@ds-platform/core':
+      '@dvl/core':
         specifier: workspace:*
         version: link:../core
-      '@ds-platform/generator-react':
+      '@dvl/generator-react':
         specifier: workspace:*
         version: link:../generators/react
-      '@ds-platform/generator-react-native':
+      '@dvl/generator-react-native':
         specifier: workspace:*
         version: link:../generators/react-native
-      '@ds-platform/generator-stories':
+      '@dvl/generator-stories':
         specifier: workspace:*
         version: link:../generators/stories
-      '@ds-platform/generator-tests':
+      '@dvl/generator-tests':
         specifier: workspace:*
         version: link:../generators/tests
-      '@ds-platform/governance':
+      '@dvl/governance':
         specifier: workspace:*
         version: link:../governance
-      '@ds-platform/validator':
+      '@dvl/validator':
         specifier: workspace:*
         version: link:../validator
       commander:
@@ -153,7 +153,7 @@ importers:
 
   packages/figma-client:
     dependencies:
-      '@ds-platform/core':
+      '@dvl/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -166,7 +166,7 @@ importers:
 
   packages/figma-plugin:
     dependencies:
-      '@ds-platform/core':
+      '@dvl/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -182,7 +182,7 @@ importers:
 
   packages/generators/react:
     dependencies:
-      '@ds-platform/core':
+      '@dvl/core':
         specifier: workspace:*
         version: link:../../core
       change-case:
@@ -216,7 +216,7 @@ importers:
 
   packages/generators/react-native:
     dependencies:
-      '@ds-platform/core':
+      '@dvl/core':
         specifier: workspace:*
         version: link:../../core
       handlebars:
@@ -232,7 +232,7 @@ importers:
 
   packages/generators/stories:
     dependencies:
-      '@ds-platform/core':
+      '@dvl/core':
         specifier: workspace:*
         version: link:../../core
     devDependencies:
@@ -245,7 +245,7 @@ importers:
 
   packages/generators/tests:
     dependencies:
-      '@ds-platform/core':
+      '@dvl/core':
         specifier: workspace:*
         version: link:../../core
     devDependencies:
@@ -258,7 +258,7 @@ importers:
 
   packages/governance:
     dependencies:
-      '@ds-platform/core':
+      '@dvl/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -271,7 +271,7 @@ importers:
 
   packages/mcp-server:
     dependencies:
-      '@ds-platform/core':
+      '@dvl/core':
         specifier: workspace:*
         version: link:../core
       '@modelcontextprotocol/sdk':
@@ -287,7 +287,7 @@ importers:
 
   packages/validator:
     dependencies:
-      '@ds-platform/core':
+      '@dvl/core':
         specifier: workspace:*
         version: link:../core
       zod:

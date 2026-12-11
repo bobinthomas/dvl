@@ -1,4 +1,4 @@
-import type { ComponentSpec } from "@ds-platform/core/schema";
+import type { ComponentSpec } from "@dvl/core/schema";
 
 function typeLabel(prop: ComponentSpec["props"][number]): string {
   if (prop.type === "enum") return (prop.values ?? []).join(" | ");

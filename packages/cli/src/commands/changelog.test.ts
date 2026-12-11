@@ -38,7 +38,7 @@ describe("runChangelog", () => {
   let cwd: string;
 
   beforeEach(() => {
-    cwd = mkdtempSync(join(tmpdir(), "ds-changelog-test-"));
+    cwd = mkdtempSync(join(tmpdir(), "changelog-test-"));
     git(cwd, "init", "-q");
     git(cwd, "config", "user.email", "test@example.com");
     git(cwd, "config", "user.name", "Test");

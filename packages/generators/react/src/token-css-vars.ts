@@ -1,4 +1,4 @@
-import { flattenTokenPaths, resolveToken, type TokenTree } from "@ds-platform/core/tokens";
+import { flattenTokenPaths, resolveToken, type TokenTree } from "@dvl/core/tokens";
 import { tokenPathToCssVarName } from "./naming.js";
 
 /**

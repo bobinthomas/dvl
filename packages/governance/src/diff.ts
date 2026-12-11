@@ -1,4 +1,4 @@
-import type { ComponentSpec, PropDef, TokenBinding } from "@ds-platform/core";
+import type { ComponentSpec, PropDef, TokenBinding } from "@dvl/core";
 
 export type BumpLevel = "major" | "minor" | "patch" | "none";
 

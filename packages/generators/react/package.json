@@ -1,5 +1,5 @@
 {
-  "name": "@ds-platform/generator-react",
+  "name": "@dvl/generator-react",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "./token-css-vars": "./src/token-css-vars.ts"
   },
   "dependencies": {
-    "@ds-platform/core": "workspace:*",
+    "@dvl/core": "workspace:*",
     "change-case": "^5.4.4",
     "handlebars": "^4.7.8",
     "style-dictionary": "^4.3.0"

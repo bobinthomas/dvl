@@ -1,5 +1,5 @@
 {
-  "name": "@ds-platform/docs",
+  "name": "@dvl/docs",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,12 +10,12 @@
     "deploy": "vite build && wrangler deploy"
   },
   "dependencies": {
-    "@ds-platform/core": "workspace:*",
+    "@dvl/core": "workspace:*",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "sucrase": "^3.35.0",
     "yaml": "^2.5.0",
-    "@ds-platform/generator-react": "workspace:*"
+    "@dvl/generator-react": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "^18.3.0",

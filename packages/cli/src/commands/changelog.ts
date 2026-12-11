@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ComponentSpecSchema, specPathForId, type ComponentSpec } from "@ds-platform/core";
-import { diffSpecs, deriveBump, bumpVersion, buildMigrationGuide, prependChangelogEntry } from "@ds-platform/governance";
+import { ComponentSpecSchema, specPathForId, type ComponentSpec } from "@dvl/core";
+import { diffSpecs, deriveBump, bumpVersion, buildMigrationGuide, prependChangelogEntry } from "@dvl/governance";
 
 export interface ChangelogOptions {
   cwd: string;
@@ -33,7 +33,7 @@ function readWorkingTreeSpec(cwd: string, id: string): ComponentSpec {
 }
 
 /**
- * `ds changelog <id>` — the governance gate. Diffs the working-tree spec
+ * `changelog <id>`: the governance gate. Diffs the working-tree spec
  * against its version at `--base`, derives the version bump the diff
  * implies, and requires the spec's own declared `version` to match exactly.
  * On a match it writes the changelog (and a migration guide for a major

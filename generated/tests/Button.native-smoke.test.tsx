@@ -1,7 +1,7 @@
 /**
  * GENERATED FILE. Do not edit by hand — your changes will be silently
  * overwritten. Source: components/button/spec.json (version 1.0.0).
- * Regenerate with `ds build button`. Native smoke test — renders via react-native-web.
+ * Regenerate with `dvl build button`. Native smoke test — renders via react-native-web.
  */
 import * as React from "react";
 import { describe, it, expect } from "vitest";
