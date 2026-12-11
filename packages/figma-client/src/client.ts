@@ -26,10 +26,8 @@ export interface FigmaVariablesResponse {
 }
 
 /**
- * The DI seam for `ds request verify` — plays the same role `ModelClient`
- * plays for the AI Gateway (@ds-platform/agents/gateway-client.ts): every
- * caller talks to this interface, never to `fetch` directly, so tests never
- * hit the real Figma API.
+ * The DI seam for Figma REST: every caller talks to this interface, never
+ * to `fetch` directly, so tests never hit the real Figma API.
  */
 export interface FigmaClient {
   getFile(fileKey: string): Promise<FigmaFileNode>;

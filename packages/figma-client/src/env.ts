@@ -1,6 +1,5 @@
 /**
- * Figma REST credentials — a personal access token, read the same way the
- * Cloudflare AI Gateway credentials are (see @ds-platform/agents/env.ts):
+ * Figma REST credentials: a personal access token, read as a
  * `Record<string, string | undefined>` rather than `NodeJS.ProcessEnv` so
  * this reads identically from `process.env` or a Worker's env bindings.
  */
