@@ -25,3 +25,6 @@ export const IGNORE_DIRECTIVE = `${CLI_COMMAND}-ignore-next-line`;
 export function ruleId(surface: string, n: number): string {
   return `${RULE_PREFIX}-${surface}${String(n).padStart(3, "0")}`;
 }
+
+/** Environment variable that turns on stack traces for internal errors. */
+export const DEBUG_ENV = `${RULE_PREFIX}_DEBUG`;

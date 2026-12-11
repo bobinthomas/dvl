@@ -63,9 +63,6 @@ importers:
       sucrase:
         specifier: ^3.35.0
         version: 3.35.1
-      yaml:
-        specifier: ^2.5.0
-        version: 2.9.0
     devDependencies:
       '@types/react':
         specifier: ^18.3.0
@@ -118,9 +115,9 @@ importers:
       react-dom:
         specifier: ^18.3.0
         version: 18.3.1(react@18.3.1)
-      yaml:
-        specifier: ^2.5.0
-        version: 2.9.0
+      tsx:
+        specifier: ^4.19.0
+        version: 4.23.11
     devDependencies:
       '@types/react':
         specifier: ^18.3.0
@@ -128,9 +125,6 @@ importers:
       '@types/react-dom':
         specifier: ^18.3.0
         version: 18.3.7(@types/react@18.3.31)
-      tsx:
-        specifier: ^4.19.0
-        version: 4.23.11
       typescript:
         specifier: ^5.6.0
         version: 5.9.3
@@ -277,10 +271,10 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.30.0
         version: 1.30.0(zod@3.25.76)
-    devDependencies:
       tsx:
         specifier: ^4.19.0
         version: 4.23.11
+    devDependencies:
       typescript:
         specifier: ^5.6.0
         version: 5.9.3

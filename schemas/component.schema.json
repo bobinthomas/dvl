@@ -1,5 +1,5 @@
 {
-  "$comment": "GENERATED FILE. Source: packages/core/src/schema.ts. Run `pnpm schema:emit` to regenerate. Do not hand-edit — the spec is the source of truth, and this schema is derived from the Zod contract, not the reverse.",
+  "$comment": "GENERATED FILE. Source: packages/core/src/schema.ts. Run `pnpm schema:emit` to regenerate. Do not hand-edit.",
   "$ref": "#/definitions/ComponentSpec",
   "definitions": {
     "ComponentSpec": {

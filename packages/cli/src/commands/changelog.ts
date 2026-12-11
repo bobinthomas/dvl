@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ComponentSpecSchema, specPathForId, type ComponentSpec } from "@dvl/core";
+import { ComponentSpecSchema, loadProjectConfig, specPathForId, type ComponentSpec } from "@dvl/core";
 import { diffSpecs, deriveBump, bumpVersion, buildMigrationGuide, prependChangelogEntry } from "@dvl/governance";
 
 export interface ChangelogOptions {
@@ -13,7 +13,8 @@ export interface ChangelogOptions {
 }
 
 function readSpecAtRef(cwd: string, id: string, ref: string): ComponentSpec | undefined {
-  const relativePath = `components/${id}/spec.json`;
+  const componentsRel = loadProjectConfig(cwd).config.components.replace(/\\/g, "/").replace(/\/+$/, "");
+  const relativePath = `${componentsRel}/${id}/spec.json`;
   let raw: string;
   try {
     raw = execFileSync("git", ["show", `${ref}:${relativePath}`], {
@@ -28,7 +29,7 @@ function readSpecAtRef(cwd: string, id: string, ref: string): ComponentSpec | un
 }
 
 function readWorkingTreeSpec(cwd: string, id: string): ComponentSpec {
-  const specPath = specPathForId(join(cwd, "components"), id);
+  const specPath = specPathForId(loadProjectConfig(cwd).componentsDir, id);
   return ComponentSpecSchema.parse(JSON.parse(readFileSync(specPath, "utf-8")));
 }
 
@@ -45,7 +46,7 @@ export function runChangelog(id: string, options: ChangelogOptions): boolean {
   const { cwd, base } = options;
   const today = options.today ?? new Date().toISOString().slice(0, 10);
 
-  const specPath = specPathForId(join(cwd, "components"), id);
+  const specPath = specPathForId(loadProjectConfig(cwd).componentsDir, id);
   if (!existsSync(specPath)) {
     console.error(`no spec found at components/${id}/spec.json`);
     return false;
@@ -78,14 +79,14 @@ export function runChangelog(id: string, options: ChangelogOptions): boolean {
   }
 
   const entry = { version: after.version, previousVersion: before.version, date: today, bump, changes };
-  const changelogPath = join(cwd, "components", id, "CHANGELOG.md");
+  const changelogPath = join(loadProjectConfig(cwd).componentsDir, id, "CHANGELOG.md");
   const existingChangelog = existsSync(changelogPath) ? readFileSync(changelogPath, "utf-8") : "";
   writeFileSync(changelogPath, prependChangelogEntry(existingChangelog, entry), "utf-8");
   console.log(`WROTE components/${id}/CHANGELOG.md (${bump}: ${before.version} -> ${after.version})`);
 
   const migrationGuide = buildMigrationGuide(entry);
   if (migrationGuide) {
-    const migrationPath = join(cwd, "components", id, "MIGRATION.md");
+    const migrationPath = join(loadProjectConfig(cwd).componentsDir, id, "MIGRATION.md");
     writeFileSync(migrationPath, migrationGuide, "utf-8");
     console.log(`WROTE components/${id}/MIGRATION.md`);
   }

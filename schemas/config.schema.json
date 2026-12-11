@@ -1,0 +1,169 @@
+{
+  "$comment": "GENERATED FILE. Source: packages/core/src/config.ts. Run `pnpm schema:emit` to regenerate. Do not hand-edit.",
+  "$ref": "#/definitions/ProjectConfig",
+  "definitions": {
+    "ProjectConfig": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "components": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tokens": {
+          "type": "string",
+          "minLength": 1
+        },
+        "packages": {
+          "type": "object",
+          "properties": {
+            "react": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reactNative": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "default": {}
+        },
+        "generate": {
+          "type": "object",
+          "properties": {
+            "outDir": {
+              "type": "string",
+              "minLength": 1,
+              "default": "generated"
+            },
+            "react": {
+              "type": "boolean",
+              "default": true
+            },
+            "reactNative": {
+              "type": "boolean",
+              "default": true
+            },
+            "stories": {
+              "type": "boolean",
+              "default": true
+            },
+            "tests": {
+              "type": "boolean",
+              "default": true
+            },
+            "docs": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "additionalProperties": false,
+          "default": {}
+        },
+        "check": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "object",
+              "properties": {
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "default": [
+                    "**/*.{ts,tsx}"
+                  ]
+                },
+                "exclude": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "default": []
+                }
+              },
+              "additionalProperties": false
+            },
+            "impl": {
+              "type": "object",
+              "properties": {
+                "react": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reactNative": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            "figma": {
+              "type": "object",
+              "properties": {
+                "fileKey": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "fileKey"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "default": {}
+        },
+        "exports": {
+          "type": "object",
+          "properties": {
+            "codeConnect": {
+              "type": "boolean",
+              "default": false
+            },
+            "designMd": {
+              "type": "boolean",
+              "default": false
+            },
+            "dtcg": {
+              "type": "boolean",
+              "default": false
+            },
+            "shadcn": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "additionalProperties": false,
+          "default": {}
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warn",
+              "off"
+            ]
+          },
+          "propertyNames": {
+            "pattern": "^DVL-[A-Z]\\d{3}$"
+          },
+          "default": {}
+        }
+      },
+      "required": [
+        "components",
+        "tokens"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

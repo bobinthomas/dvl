@@ -1,5 +1,4 @@
-import { join } from "node:path";
-import { findSpecFiles, specPathForId } from "@dvl/core";
+import { findSpecFiles, loadProjectConfig, specPathForId } from "@dvl/core";
 import { validateSpecFile, formatResult } from "@dvl/validator";
 
 export interface ValidateOptions {
@@ -8,8 +7,7 @@ export interface ValidateOptions {
 
 /** Validates one spec (by component id) or every spec under components/. Returns true iff all valid. */
 export function runValidate(id: string | undefined, options: ValidateOptions): boolean {
-  const componentsDir = join(options.cwd, "components");
-  const tokensPath = join(options.cwd, "tokens", "tokens.json");
+  const { componentsDir, tokensPath } = loadProjectConfig(options.cwd);
 
   const specPaths = id ? [specPathForId(componentsDir, id)] : findSpecFiles(componentsDir);
 

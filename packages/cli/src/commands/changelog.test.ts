@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { CONFIG_FILE } from "@dvl/core";
 import { runChangelog } from "./changelog.js";
 
 function git(cwd: string, ...args: string[]): void {
@@ -42,6 +43,7 @@ describe("runChangelog", () => {
     git(cwd, "init", "-q");
     git(cwd, "config", "user.email", "test@example.com");
     git(cwd, "config", "user.name", "Test");
+    writeFileSync(join(cwd, CONFIG_FILE), JSON.stringify({ components: "components", tokens: "tokens/tokens.json" }), "utf-8");
     writeSpec(cwd, V1);
     git(cwd, "add", ".");
     git(cwd, "commit", "-q", "-m", "v1.0.0");
