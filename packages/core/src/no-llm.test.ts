@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 const ROOT = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf-8" }).trim();
 const LLM_SDKS = ["@anthropic-ai/sdk", "openai"];
 
-/** PRD non-goal: nothing in dvl's CLI, Action or MCP server calls a model. The Studio (apps/studio) is a separate client. */
-describe("no model SDK in dvl's packages", () => {
+/** PRD non-goal: nothing in the CLI, Action or MCP server calls a model. The Studio (apps/studio) is a separate client. */
+describe("no model SDK in the tool's own packages", () => {
   it("no package under packages/ depends on an LLM SDK", () => {
     const manifests = execFileSync("git", ["ls-files", "packages/**/package.json", "packages/*/package.json"], {
       cwd: ROOT,

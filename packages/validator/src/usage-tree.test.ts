@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ComponentSpecSchema, type ComponentSpec } from "@dvl/core";
+import { ComponentSpecSchema, ruleId, type ComponentSpec } from "@dvl/core";
 import { checkUsageTree, type UsageNode } from "./usage-tree.js";
 
 const ROOT = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf-8" }).trim();
@@ -11,43 +11,44 @@ const BUTTON: ComponentSpec = ComponentSpecSchema.parse(
 );
 const SPECS = [BUTTON];
 const ok = { onPress: "() => {}" };
+const C = (n: number) => ruleId("C", n);
 
 function rules(tree: UsageNode) {
   return checkUsageTree(SPECS, tree, "tree.json").map((i) => ({ rule: i.rule, severity: i.severity, pointer: i.pointer }));
 }
 
 describe("FR-STU-03 checkUsageTree", () => {
-  it("DVL-C001 unknown component", () => {
-    expect(rules({ component: "Card", props: {} })).toEqual([{ rule: "DVL-C001", severity: "error", pointer: "/component" }]);
+  it("C001 unknown component", () => {
+    expect(rules({ component: "Card", props: {} })).toEqual([{ rule: C(1), severity: "error", pointer: "/component" }]);
   });
 
-  it("DVL-C002 undeclared prop", () => {
+  it("C002 undeclared prop", () => {
     expect(rules({ component: "Button", props: { ...ok, tone: "x" } })).toEqual([
-      { rule: "DVL-C002", severity: "error", pointer: "/props/tone" },
+      { rule: C(2), severity: "error", pointer: "/props/tone" },
     ]);
   });
 
-  it("DVL-C003 illegal enum value", () => {
+  it("C003 illegal enum value", () => {
     expect(rules({ component: "Button", props: { ...ok, variant: "ghost" } })).toEqual([
-      { rule: "DVL-C003", severity: "error", pointer: "/props/variant" },
+      { rule: C(3), severity: "error", pointer: "/props/variant" },
     ]);
   });
 
-  it("DVL-C004 illegal combination", () => {
+  it("C004 illegal combination", () => {
     expect(rules({ component: "Button", props: { ...ok, variant: "tertiary", size: "large" } })).toEqual([
-      { rule: "DVL-C004", severity: "error", pointer: "/props" },
+      { rule: C(4), severity: "error", pointer: "/props" },
     ]);
   });
 
-  it("DVL-C005 missing required prop", () => {
+  it("C005 missing required prop", () => {
     expect(rules({ component: "Button", props: { variant: "primary" } })).toEqual([
-      { rule: "DVL-C005", severity: "error", pointer: "/props" },
+      { rule: C(5), severity: "error", pointer: "/props" },
     ]);
   });
 
-  it("DVL-C006 deprecated value is a warning", () => {
+  it("C006 deprecated value is a warning", () => {
     expect(rules({ component: "Button", props: { ...ok, size: "small" } })).toEqual([
-      { rule: "DVL-C006", severity: "warn", pointer: "/props/size" },
+      { rule: C(6), severity: "warn", pointer: "/props/size" },
     ]);
   });
 
@@ -57,7 +58,7 @@ describe("FR-STU-03 checkUsageTree", () => {
       props: ok,
       children: ["Save", { component: "Button", props: { ...ok, tone: "x" } }],
     };
-    expect(rules(tree)).toEqual([{ rule: "DVL-C002", severity: "error", pointer: "/children/1/props/tone" }]);
+    expect(rules(tree)).toEqual([{ rule: C(2), severity: "error", pointer: "/children/1/props/tone" }]);
   });
 
   it("clean tree has no issues", () => {
