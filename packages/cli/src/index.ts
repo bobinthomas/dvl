@@ -32,11 +32,11 @@ program
   .exitOverride();
 
 program
-  .command("validate [component]")
+  .command("validate [ids...]")
   .description("Run the spec rules against one or every component spec")
   .addOption(new Option("--format <format>", "output format").choices(["text", "json"]))
-  .action((component: string | undefined, cmdOptions: { format?: OutputFormat }) =>
-    run(() => runValidate(component, { cwd: process.cwd(), format: cmdOptions.format }))
+  .action((ids: string[], cmdOptions: { format?: OutputFormat }) =>
+    run(() => runValidate(ids, { cwd: process.cwd(), format: cmdOptions.format }))
   );
 
 program

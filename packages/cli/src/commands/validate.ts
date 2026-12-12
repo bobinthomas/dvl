@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { relative } from "node:path";
 import { findSpecFiles, loadProjectConfig, specPathForId } from "@dvl/core";
 import { validateSpecFile, formatResult, formatResultsJson, type ValidationResult } from "@dvl/validator";
@@ -22,20 +23,21 @@ function relativeResult(root: string, result: ValidationResult): ValidationResul
   return { ...result, file: rel(result.file), issues: result.issues.map((i) => ({ ...i, file: rel(i.file) })) };
 }
 
-/** Validates one spec (by component id) or every spec in the components folder. Returns true iff all valid. */
-export function runValidate(id: string | undefined, options: ValidateOptions): boolean {
+/** Validates the named specs, or every spec in the components folder when none are named. Returns true iff all valid. */
+export function runValidate(ids: string[], options: ValidateOptions): boolean {
   const { root, componentsDir, tokensPath } = loadProjectConfig(options.cwd);
   const format = options.format ?? defaultFormat();
   const write = options.write ?? ((line: string) => console.log(line));
 
-  const specPaths = id ? [specPathForId(componentsDir, id)] : findSpecFiles(componentsDir).sort();
+  const missing = ids.filter((id) => !existsSync(specPathForId(componentsDir, id)));
+  if (missing.length > 0) {
+    for (const id of missing) console.error(`no spec found for "${id}" at ${specPathForId(componentsDir, id)}`);
+    return false;
+  }
+  const specPaths = ids.length > 0 ? ids.map((id) => specPathForId(componentsDir, id)) : findSpecFiles(componentsDir).sort();
 
   if (specPaths.length === 0) {
-    console.error(
-      id
-        ? `no spec found for "${id}" at ${specPathForId(componentsDir, id)}`
-        : `no specs found under ${componentsDir}`
-    );
+    console.error(`no specs found under ${componentsDir}`);
     return false;
   }
 
