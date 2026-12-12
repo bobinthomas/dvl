@@ -19,7 +19,7 @@ export interface StepShellProps {
 }
 
 /**
- * Every step looks the same: the model's proposal on the left, dvl's findings
+ * Every step looks the same: the model's proposal on the left, the checker's findings
  * on the right, and the person's three choices underneath. Approve stays
  * disabled while any error remains: that is the gate.
  */
