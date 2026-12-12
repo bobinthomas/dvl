@@ -5,7 +5,7 @@
     "rootDir": ".",
     "jsx": "react-jsx",
     "moduleResolution": "Bundler",
-    "types": ["vite/client", "@cloudflare/workers-types", "node"],
+    "types": ["vite/client", "@cloudflare/workers-types", "node", "@testing-library/jest-dom/vitest"],
     "resolveJsonModule": true
   },
   "include": ["src", "worker", "fixtures/*.ts", "vite.config.ts"],

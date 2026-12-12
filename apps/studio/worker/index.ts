@@ -89,7 +89,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
 
   switch (step) {
     case "contract":
-      return json({ specs: contract.specs, ref: contract.ref });
+      return json({ specs: contract.specs, tokens: contract.tokens, ref: contract.ref });
     case "breakdown":
       return withCalls(await breakdown(deps.model, contract, { request: String(body.request ?? ""), note }), calls);
     case "match":

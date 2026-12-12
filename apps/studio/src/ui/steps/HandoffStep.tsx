@@ -1,0 +1,74 @@
+import { useMemo, useState } from "react";
+import { strToU8, zipSync } from "fflate";
+import { buildSheet, slugify } from "../../core/build-sheet.js";
+import type { ValidationIssue } from "../../core/types.js";
+import { ApiError, AuthError, api } from "../api.js";
+import type { StepProps } from "../App.js";
+import { RefereePanel } from "../RefereePanel.js";
+import { Code, ErrorBox, Working } from "./common.js";
+
+export function HandoffStep({ saved, contract, update, onAuth }: StepProps) {
+  const sheet = useMemo(() => buildSheet(saved.session, contract), [saved.session, contract]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const [findings, setFindings] = useState<ValidationIssue[]>([]);
+
+  const download = () => {
+    const zip = zipSync(Object.fromEntries(Object.entries(sheet.files).map(([path, text]) => [path, strToU8(text)])));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([zip], { type: "application/zip" }));
+    a.download = `${slugify(saved.session.title) || "studio"}.zip`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const openPr = async () => {
+    setBusy(true);
+    setError(undefined);
+    setFindings([]);
+    try {
+      const { url } = await api<{ url: string }>("pr", { session: saved.session });
+      update((s) => ({ ...s, prUrl: url }));
+    } catch (err) {
+      if (err instanceof AuthError) onAuth();
+      if (err instanceof ApiError) setFindings(err.findings);
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const newSpecs = Object.keys(sheet.files).filter((f) => f !== "BUILD.md");
+
+  return (
+    <section className="step">
+      <header className="step-head">
+        <h2>Hand-off</h2>
+        <p className="step-intro">
+          Everything approved, in one build sheet. {newSpecs.length > 0 ? `${newSpecs.length} new component spec${newSpecs.length === 1 ? "" : "s"}` : "No new components"}; the rest is reuse. Opening a pull request re-checks everything on the server first, then the design system's CI checks it again.
+        </p>
+      </header>
+      <div className="row">
+        <button className="btn" onClick={download}>Download zip</button>
+        {saved.prUrl ? (
+          <a className="btn primary" href={saved.prUrl} target="_blank" rel="noreferrer">Open the pull request ↗</a>
+        ) : (
+          <button className="btn primary" disabled={busy} onClick={openPr}>Open pull request</button>
+        )}
+      </div>
+      {busy && <Working what="Re-checking every proposal and opening the pull request…" />}
+      {error && <ErrorBox message={error} />}
+      {findings.length > 0 && <RefereePanel findings={findings} />}
+      <div className="sheet">
+        <div className="panel-label">BUILD.md (the pull request body)</div>
+        <Code>{sheet.markdown}</Code>
+        {newSpecs.map((path) => (
+          <details key={path}>
+            <summary>{path}</summary>
+            <Code>{sheet.files[path]}</Code>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}

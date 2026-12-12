@@ -1,6 +1,7 @@
 import { z } from "zod/v4";
 import { ruleId } from "@dvl/core/brand";
-import { checkUsageTree, toPointer, validateSpec, type UsageNode } from "@dvl/validator";
+import { checkUsageTree, toPointer, type UsageNode } from "@dvl/validator";
+import { checkMatches, checkSpecDraft } from "../src/core/checks.js";
 import { searchComponents } from "../src/core/search.js";
 import type { Contract, MatchOutcome, Need, StepResult, ValidationIssue } from "../src/core/types.js";
 import { runWithReferee, type ModelClient, type ModelRequest } from "./model.js";
@@ -60,10 +61,6 @@ export function flatToTree(flat: FlatTree): UsageNode {
   return root ? build(root.key) : { component: "", props: {} };
 }
 
-function finding(rule: string, pointer: string, message: string, fix: string, file = "proposal"): ValidationIssue {
-  return { rule, severity: "error", file, pointer, message, fix };
-}
-
 function needText(need: Need): string {
   return `${need.title}: ${need.description}\n  Shows: ${need.content.join("; ") || "-"}\n  Does: ${need.behaviours.join("; ") || "-"}`;
 }
@@ -88,7 +85,6 @@ export async function breakdown(model: ModelClient, contract: Contract, input: {
 }
 
 export async function match(model: ModelClient, contract: Contract, input: { needs: Need[]; note?: string }): Promise<StepResult<MatchOutcome[]>> {
-  const names = new Set(contract.specs.map((s) => s.name));
   const candidates = input.needs
     .map((n) => {
       const hits = searchComponents(contract.specs, `${n.title} ${n.description} ${n.content.join(" ")} ${n.behaviours.join(" ")}`);
@@ -103,21 +99,7 @@ export async function match(model: ModelClient, contract: Contract, input: { nee
         `For each need, decide: "reuse" (one existing component), "compose" (several existing components together) or "gap" (nothing in the system can express it). The search candidates come from a deterministic keyword search; use them as hints, not answers. Return one match per need, in the same order.\n\nNeeds:\n${candidates}${noteBlock(input.note)}${feedbackBlock(feedback)}`,
         MatchesSchema
       ),
-    (raw) => {
-      const findings: ValidationIssue[] = [];
-      raw.matches.forEach((m, i) => {
-        m.components.forEach((c, j) => {
-          if (!names.has(c)) {
-            findings.push(finding(ruleId("C", 1), toPointer([i, "components", j]), `${c} is not a component in the design system`,
-              m.kind === "reuse" || m.kind === "compose" ? `use one of [${[...names].sort().join(", ")}], or mark the need as a gap` : `remove ${c}`));
-          }
-        });
-        if (m.kind !== "gap" && m.components.length === 0) {
-          findings.push(finding(ruleId("C", 1), toPointer([i, "components"]), `a ${m.kind} needs at least one component`, `name the components, or mark the need as a gap`));
-        }
-      });
-      return { proposal: raw.matches, findings };
-    }
+    (raw) => ({ proposal: raw.matches, findings: checkMatches(raw.matches, contract.specs) })
   );
 }
 
@@ -156,23 +138,4 @@ export async function propose(model: ModelClient, contract: Contract, input: { n
   );
 }
 
-/** Used by propose and by the Worker's PR gate, so both judge a spec the same way. */
-export function checkSpecDraft(specJson: string, contract: Contract, existingIds = new Set(contract.specs.map((s) => s.id))): { proposal: unknown; findings: ValidationIssue[] } {
-  let spec: unknown;
-  try {
-    spec = JSON.parse(specJson);
-  } catch (err) {
-    return { proposal: specJson, findings: [finding(ruleId("S", 1), "/", `the spec is not valid JSON: ${(err as Error).message}`, "return one complete JSON document")] };
-  }
-  return { proposal: spec, findings: checkSpecObject(spec, contract, existingIds) };
-}
-
-export function checkSpecObject(spec: unknown, contract: Contract, existingIds = new Set(contract.specs.map((s) => s.id))): ValidationIssue[] {
-  const id = (spec as { id?: unknown })?.id;
-  const file = typeof id === "string" ? `components/${id}/spec.json` : "spec.json";
-  const findings = validateSpec(spec, contract.tokens, file).issues;
-  if (typeof id === "string" && existingIds.has(id)) {
-    findings.unshift(finding(ruleId("S", 1), "/id", `"${id}" already exists in the design system`, "choose a new id, or reuse the existing component", file));
-  }
-  return findings;
-}
+export { checkSpecDraft, checkSpecObject } from "../src/core/checks.js";

@@ -1,0 +1,158 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { PRODUCT_NAME } from "@dvl/core/brand";
+import type { Usage } from "../core/types.js";
+import { ApiError, AuthError, api, getPasscode, type ContractResponse } from "./api.js";
+import { Passcode } from "./Passcode.js";
+import { isReplay } from "./replay.js";
+import { useSession, type Saved, type Stage } from "./session-store.js";
+import { RequestStep } from "./steps/RequestStep.js";
+import { BreakdownStep } from "./steps/BreakdownStep.js";
+import { MatchStep } from "./steps/MatchStep.js";
+import { BuildStep, buildQueue } from "./steps/BuildStep.js";
+import { HandoffStep } from "./steps/HandoffStep.js";
+
+const STAGES: { id: Stage; label: string }[] = [
+  { id: "request", label: "Request" },
+  { id: "breakdown", label: "Breakdown" },
+  { id: "match", label: "Match" },
+  { id: "build", label: "Verify & propose" },
+  { id: "handoff", label: "Hand-off" },
+];
+
+export interface StepProps {
+  saved: Saved;
+  contract: ContractResponse;
+  update: (fn: (s: Saved) => Saved) => void;
+  decide: ReturnType<typeof useSession>["decide"];
+  onUsage: (u: Usage) => void;
+  onAuth: () => void;
+}
+
+export function App() {
+  const { saved, update, decide, reset, replace } = useSession();
+  const [authed, setAuthed] = useState(() => isReplay() || getPasscode() !== "");
+  const [contract, setContract] = useState<ContractResponse>();
+  const [contractError, setContractError] = useState<string>();
+  const [usage, setUsage] = useState<Usage>({ inputTokens: 0, outputTokens: 0 });
+  const [showLog, setShowLog] = useState(false);
+
+  const onAuth = useCallback(() => setAuthed(false), []);
+  const onUsage = useCallback((u: Usage) => setUsage((t) => ({ inputTokens: t.inputTokens + u.inputTokens, outputTokens: t.outputTokens + u.outputTokens })), []);
+
+  const loadContract = useCallback(async () => {
+    setContractError(undefined);
+    try {
+      setContract(await api<ContractResponse>("contract", {}));
+    } catch (err) {
+      if (err instanceof AuthError) setAuthed(false);
+      else setContractError(err instanceof ApiError ? err.message : String(err));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (authed) void loadContract();
+  }, [authed, loadContract]);
+
+  const props: StepProps | undefined = useMemo(
+    () => (contract ? { saved, contract, update, decide, onUsage, onAuth } : undefined),
+    [contract, saved, update, decide, onUsage, onAuth]
+  );
+
+  if (!authed) return <Passcode onDone={() => setAuthed(true)} />;
+
+  const stageIndex = STAGES.findIndex((s) => s.id === saved.stage);
+  const queue = buildQueue(saved.session);
+
+  return (
+    <div className="app">
+      <header className="top">
+        <div className="brand">
+          <strong>{PRODUCT_NAME} Studio</strong>
+          <span className="tagline">The model proposes. {PRODUCT_NAME} checks. You decide.</span>
+        </div>
+        <div className="meta">
+          {contract && <span className="chip muted" title="Design system the Studio reads">{contract.ref} · {contract.specs.length} components</span>}
+          <span className="chip muted">{saved.session.calls}/40 model calls</span>
+          <span className="chip muted">{(usage.inputTokens + usage.outputTokens).toLocaleString()} tokens</span>
+          <button className="btn small" onClick={() => setShowLog((v) => !v)}>Decision log ({saved.session.log.length})</button>
+          <button className="btn small" onClick={() => exportSession(saved)}>Export</button>
+          <ImportButton onLoad={replace} />
+          <button className="btn small" onClick={() => { if (saved.session.log.length === 0 || window.confirm("Start a new session? This one is cleared.")) reset(); }}>New</button>
+        </div>
+      </header>
+      {isReplay() && <div className="banner">Replay of a recorded session. Nothing is sent to the model or GitHub.</div>}
+
+      <ol className="rail">
+        {STAGES.map((s, i) => (
+          <li key={s.id} className={i < stageIndex ? "done" : i === stageIndex ? "current" : ""}>
+            <span className="dot">{i + 1}</span>
+            {s.label}
+            {s.id === "build" && saved.stage === "build" && queue.length > 0 && <span className="sub"> {Math.min(saved.cursor + 1, queue.length)}/{queue.length}</span>}
+          </li>
+        ))}
+      </ol>
+
+      <main className="main">
+        {contractError && (
+          <div className="error-box">
+            <p>{contractError}</p>
+            <button className="btn" onClick={loadContract}>Retry</button>
+          </div>
+        )}
+        {!contract && !contractError && <p className="loading">Loading the design system…</p>}
+        {props && saved.stage === "request" && <RequestStep {...props} />}
+        {props && saved.stage === "breakdown" && <BreakdownStep {...props} />}
+        {props && saved.stage === "match" && <MatchStep {...props} />}
+        {props && saved.stage === "build" && <BuildStep {...props} />}
+        {props && saved.stage === "handoff" && <HandoffStep {...props} />}
+      </main>
+
+      {showLog && (
+        <aside className="log">
+          <h3>Decision log</h3>
+          {saved.session.log.length === 0 ? <p className="muted">No decisions yet.</p> : (
+            <ol>
+              {saved.session.log.map((d, i) => (
+                <li key={i}>
+                  <strong>{d.step}</strong> · {d.action}
+                  <div>{d.summary}</div>
+                  {d.note && <div className="muted">Note: “{d.note}”</div>}
+                </li>
+              ))}
+            </ol>
+          )}
+        </aside>
+      )}
+    </div>
+  );
+}
+
+function exportSession(saved: Saved) {
+  const blob = new Blob([JSON.stringify(saved, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `studio-session-${saved.session.id}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function ImportButton({ onLoad }: { onLoad: (s: Saved) => void }) {
+  return (
+    <label className="btn small file">
+      Import
+      <input
+        type="file"
+        accept="application/json"
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            onLoad(JSON.parse(await file.text()) as Saved);
+          } catch {
+            window.alert("That file is not a Studio session.");
+          }
+        }}
+      />
+    </label>
+  );
+}
