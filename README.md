@@ -38,7 +38,7 @@ The full schema, with defaults, is `schemas/config.schema.json`, generated from 
 
 | Command | What it does |
 | --- | --- |
-| `dvl validate [id] [--format text\|json]` | Runs spec rules `DVL-S001` to `DVL-S005` |
+| `dvl validate [ids...] [--format text\|json]` | Runs spec rules `DVL-S001` to `DVL-S005` |
 | `dvl build [id]` | Validates, then writes generated code, stories and tests |
 | `dvl check [id]` | Sync gate: fails if generated files differ from what `build` would write |
 | `dvl changelog <id> [--base <ref>]` | Derives the semver bump from the spec diff, fails on a mismatch, writes the changelog |
