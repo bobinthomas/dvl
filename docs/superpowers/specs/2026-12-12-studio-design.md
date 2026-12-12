@@ -1,6 +1,6 @@
 # dvl Studio: design
 
-Dec 12, 2026 · status: draft for approval
+Dec 12, 2026 · status: draft for approval · first demo: Monday Dec 14
 
 ## Why
 
@@ -47,6 +47,10 @@ The Studio is a separate app that does this. It is a client of dvl, like Claude 
 
 Control model, decided by Bobin: **approve each step** (the model proposes at every stage, the person accepts, edits or rejects before it moves on), not "person drives, model assists".
 
+## The demo design system
+
+The Studio runs against a separate public repo, **`dvl-demo`**, not the `dvl` repo. It holds a design system of about 10 components (Text, Stack, Card, Input, Select, Checkbox, Badge, Avatar, Button, StatusIndicator), with tokens, generated output and the dvl CI workflow. This gives the match step real choices, and the Studio's pull requests land there, where interviewers can watch dvl check them.
+
 ## The flow
 
 Each step is one Worker request. The browser holds the session and sends what has been approved so far. The Worker calls the model, runs dvl on the result, and returns the proposal with findings. The person then chooses **Approve**, **Edit** (change it by hand, and dvl re-checks immediately), or **Reject with a note** (the step runs again with the note added).
@@ -67,10 +71,13 @@ Each step is one Worker request. The browser holds the session and sends what ha
 
 **Step 4. Verify.** For each reuse or compose need:
 
-- The model writes a JSX snippet, and dvl's usage check runs on it.
+- The model returns a component tree: `{ component, props, children }`.
+- dvl checks each node with the logic behind rule S004 (declared props, allowed values, legal combinations), plus a deprecation check.
 - If there are findings, the model gets them, with their rule IDs and fixes, and tries again, up to 3 attempts. Every attempt is shown.
-- A snippet the person accepts must have zero errors.
-- *P1:* a live preview renders the snippet with the generated React components, the same ones the docs site uses.
+- JSX is printed from the approved tree by deterministic code, not written by the model.
+- A tree the person accepts must have zero errors.
+- *P1:* a live preview renders the tree with the generated React components, the same ones the docs site uses.
+- After v0.3, the model writes JSX directly and `check code` checks it, for full parity with the CLI and MCP server.
 
 **Step 5. Propose.** For each gap need:
 
@@ -112,7 +119,7 @@ browser (React SPA)                    Worker  apps/studio/worker
 - `checkUsageSource(contract, filename, source)`
 - `describeFacts(spec, tokens)`
 
-The last three are v0.3 deliverables anyway (`search_components`, `check code`, `describe`). The Studio calls the same functions as the MCP server, so the two always agree. Parity is tested: the same fixture gives the same findings through both.
+For Monday, `searchComponents` is a small keyword scorer and the usage check is the S004 tree check. `describeFacts` is optional for Monday. In v0.3 these are replaced by the real `search_components`, `check code` and `describe`, which the MCP server shares, and parity is tested: the same fixture gives the same findings through both.
 
 **Model:**
 - Claude through `@anthropic-ai/sdk`, model `claude-opus-5-5`.
@@ -143,6 +150,7 @@ The last three are v0.3 deliverables anyway (`search_components`, `check code`, 
   - an invalid spec cannot be approved
   - the PR action refuses unless everything has passed
 - **One manual end-to-end run** against the real API before each deploy, recorded as a short screen capture for interviews.
+- **Demo fallback.** A recorded session that can be replayed without a network or API key, in case the venue's network fails.
 
 ## PRD changes
 
@@ -154,7 +162,7 @@ The last three are v0.3 deliverables anyway (`search_components`, `check code`, 
   - passcode and rate limits
   - the PR hand-off
   - parity with the MCP server
-- **Release plan.** *My call:* the Studio becomes its own release, **v0.3s Studio, weeks 5 to 6**, right after v0.3 Referee, because it needs v0.3's search and usage check. Interop and Proof each move back two weeks, making 14 weeks in total. If an interview comes sooner, a thinner Studio can ship first: steps 1, 2, 5 and 6, which need only `validate` (already done).
+- **Release plan.** The Studio's first version ships before v0.3, for the Monday Dec 14 demo, with all six steps using the tree check above. In v0.3 the Studio moves to the real search and `check code`. The rest of the plan is unchanged; the Studio adds two days now and about two days inside v0.3.
 
 ## Left to the builder
 
