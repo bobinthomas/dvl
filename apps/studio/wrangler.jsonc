@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "dvl-studio",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-08-01",
+  // @dvl/core's package entry imports node:fs for its CLI helpers; the Studio never calls them.
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "CONTRACT_REPO": "bobinthomas/dvl-demo",
+    "CONTRACT_BRANCH": "main"
+  },
+  // Secrets, set with `wrangler secret put`: ANTHROPIC_API_KEY, STUDIO_PASSCODE, GITHUB_TOKEN.
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }
+  ]
+}
