@@ -69,38 +69,104 @@ async function get(fetchFn: FetchFn, env: GitHubEnv, url: string, what: string, 
   return res;
 }
 
-/** One file at one commit. Without a token, raw.githubusercontent.com spares the anonymous API quota. */
-async function getRaw(fetchFn: FetchFn, env: GitHubEnv, path: string, sha: string): Promise<string> {
-  const encoded = path.split("/").map(encodeURIComponent).join("/");
-  const url = env.GITHUB_TOKEN
-    ? `https://api.github.com/repos/${env.CONTRACT_REPO}/contents/${encoded}?ref=${sha}`
-    : `https://raw.githubusercontent.com/${env.CONTRACT_REPO}/${sha}/${encoded}`;
-  const res = await fetchFn(url, { headers: githubHeaders(env, "application/vnd.github.raw") });
-  if (res.status === 404 && path === CONFIG_FILE) {
-    throw new ContractUnavailable(`${env.CONTRACT_REPO} has no ${CONFIG_FILE} at its root, so it isn't set up as a design system the Studio can check against.`, 422);
-  }
-  if (!res.ok) throw unavailable(env, res.status, path);
-  return res.text();
+/** A design system's files at one commit, wherever they were read from. */
+interface Snapshot {
+  sha: string;
+  paths: string[];
+  read(path: string): Promise<string | undefined>;
 }
 
-async function fetchContract(env: GitHubEnv, fetchFn: FetchFn): Promise<Contract> {
+/** With a token: the GitHub API, which also reads private repos. */
+async function apiSnapshot(env: GitHubEnv, fetchFn: FetchFn): Promise<Snapshot> {
   const api = `https://api.github.com/repos/${env.CONTRACT_REPO}`;
   const sha = (await (await get(fetchFn, env, `${api}/commits/${env.CONTRACT_BRANCH}`, "the branch", "application/vnd.github.sha")).text()).trim();
   const tree = (await (await get(fetchFn, env, `${api}/git/trees/${sha}?recursive=1`, "the file list")).json()) as { tree: { path: string; type: string }[] };
-  const config = JSON.parse(await getRaw(fetchFn, env, CONFIG_FILE, sha)) as { components: string; tokens: string };
-  const componentsDir = config.components.replace(/\/+$/, "");
-  const specPaths = tree.tree
-    .filter((e) => e.type === "blob" && e.path.startsWith(`${componentsDir}/`) && e.path.endsWith("/spec.json") && e.path.split("/").length === componentsDir.split("/").length + 2)
-    .map((e) => e.path)
+  return {
+    sha,
+    paths: tree.tree.filter((e) => e.type === "blob").map((e) => e.path),
+    async read(path) {
+      const url = `${api}/contents/${path.split("/").map(encodeURIComponent).join("/")}?ref=${sha}`;
+      const res = await fetchFn(url, { headers: githubHeaders(env, "application/vnd.github.raw") });
+      if (res.status === 404) return undefined;
+      if (!res.ok) throw unavailable(env, res.status, path);
+      return res.text();
+    },
+  };
+}
+
+const MAX_TARBALL_BYTES = 30 * 1024 * 1024;
+
+/**
+ * Without a token: the branch as one tarball from codeload.github.com. The
+ * anonymous API allows 60 requests an hour per IP, and Cloudflare's shared
+ * outbound IPs use that up; codeload isn't counted against it.
+ */
+async function tarballSnapshot(env: GitHubEnv, fetchFn: FetchFn): Promise<Snapshot> {
+  const res = await get(fetchFn, env, `https://codeload.github.com/${env.CONTRACT_REPO}/tar.gz/refs/heads/${env.CONTRACT_BRANCH}`, "the branch");
+  if (!res.body) throw unavailable(env, 502, "the branch");
+  const bytes = new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+  if (bytes.length > MAX_TARBALL_BYTES) throw new ContractUnavailable(`${env.CONTRACT_REPO} is too large to read without a token. Add a GitHub token in Settings.`, 413);
+  const { sha, files } = untar(bytes);
+  return { sha: sha ?? env.CONTRACT_BRANCH, paths: [...files.keys()], read: async (path) => files.get(path) };
+}
+
+const ascii = (b: Uint8Array) => new TextDecoder().decode(b).replace(/\0.*$/s, "");
+
+/**
+ * Reads the JSON files out of a ustar archive, dropping the top folder
+ * GitHub wraps them in. Returns the commit id from the pax global header.
+ */
+export function untar(bytes: Uint8Array): { sha?: string; files: Map<string, string> } {
+  const files = new Map<string, string>();
+  let sha: string | undefined;
+  let longPath: string | undefined;
+  for (let at = 0; at + 512 <= bytes.length; ) {
+    const header = bytes.subarray(at, at + 512);
+    if (header.every((b) => b === 0)) break;
+    const size = parseInt(ascii(header.subarray(124, 136)).trim() || "0", 8);
+    const type = String.fromCharCode(header[156] || 48);
+    const prefix = ascii(header.subarray(345, 500));
+    const name = longPath ?? (prefix ? `${prefix}/` : "") + ascii(header.subarray(0, 100));
+    const data = bytes.subarray(at + 512, at + 512 + size);
+    at += 512 + Math.ceil(size / 512) * 512;
+    if (type === "g" || type === "x") {
+      const records = new TextDecoder().decode(data);
+      if (type === "g") sha = /comment=([0-9a-f]{40})/.exec(records)?.[1] ?? sha;
+      else longPath = /\d+ path=([^\n]*)\n/.exec(records)?.[1];
+      continue;
+    }
+    longPath = undefined;
+    const path = name.split("/").slice(1).join("/");
+    if ((type === "0" || type === "\0") && path.endsWith(".json")) files.set(path, new TextDecoder().decode(data));
+  }
+  return { sha, files };
+}
+
+async function fetchContract(env: GitHubEnv, fetchFn: FetchFn): Promise<Contract> {
+  const snap = env.GITHUB_TOKEN ? await apiSnapshot(env, fetchFn) : await tarballSnapshot(env, fetchFn);
+  const sha = snap.sha;
+  const configRaw = await snap.read(CONFIG_FILE);
+  if (configRaw === undefined) {
+    throw new ContractUnavailable(`${env.CONTRACT_REPO} has no ${CONFIG_FILE} at its root, so it isn't set up as a design system the Studio can check against.`, 422);
+  }
+  const config = JSON.parse(configRaw) as { components: string; tokens: string };
+  const componentsDir = config.components.replace(/^\.\//, "").replace(/\/+$/, "");
+  const specPaths = snap.paths
+    .filter((p) => p.startsWith(`${componentsDir}/`) && p.endsWith("/spec.json") && p.split("/").length === componentsDir.split("/").length + 2)
     .sort();
 
-  const [tokensRaw, ...specRaws] = await Promise.all([config.tokens, ...specPaths].map((p) => getRaw(fetchFn, env, p, sha)));
+  const tokensPath = config.tokens.replace(/^\.\//, "");
+  const [tokensRaw, ...specRaws] = await Promise.all([tokensPath, ...specPaths].map(async (p) => {
+    const text = await snap.read(p);
+    if (text === undefined) throw new ContractUnavailable(`${env.CONTRACT_REPO} is missing ${p}, which ${CONFIG_FILE} points to.`, 422);
+    return text;
+  }));
   const specs: ComponentSpec[] = [];
-  for (const raw of specRaws) {
+  for (const raw of specRaws as string[]) {
     const parsed = ComponentSpecSchema.safeParse(JSON.parse(raw));
     if (parsed.success) specs.push(parsed.data);
   }
-  return { specs, tokens: JSON.parse(tokensRaw) as TokenTree, ref: `${env.CONTRACT_REPO}@${sha.slice(0, 7)}` };
+  return { specs, tokens: JSON.parse(tokensRaw) as TokenTree, ref: `${env.CONTRACT_REPO}@${/^[0-9a-f]{40}$/.test(sha) ? sha.slice(0, 7) : sha}` };
 }
 
 /** The token is part of the cache key, so a private repo read with one token is never served without it. */
