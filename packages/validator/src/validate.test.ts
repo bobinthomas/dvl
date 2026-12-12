@@ -3,7 +3,8 @@ import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { SPEC_RULES, formatResultsJson, validateSpecFile } from "./index.js";
+import { SPEC_RULES, formatResultsJson, validateSpec, validateSpecFile } from "./index.js";
+import { loadTokens } from "@dvl/core";
 
 const ROOT = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf-8" }).trim();
 const TOKENS = join(ROOT, "tokens", "tokens.json");
@@ -59,5 +60,17 @@ describe("FR-CLI-02 spec rules carry rule IDs", () => {
     const out = JSON.parse(formatResultsJson([result]));
     expect(out.summary).toEqual({ specs: 1, errors: 1, warnings: 0 });
     expect(out.results[0].issues[0].rule).toBe(SPEC_RULES.examples);
+  });
+});
+
+describe("FR-STU-03 validateSpec is the pure core of validateSpecFile", () => {
+  it("validateSpec equals validateSpecFile for the good spec and every bad fixture", () => {
+    const tokens = loadTokens(TOKENS);
+    const cases = [(_: Spec) => {}, ...Object.values(BAD)];
+    for (const mutate of cases) {
+      const fromFile = validate(mutate);
+      const raw = JSON.parse(readFileSync(fromFile.file, "utf-8"));
+      expect(validateSpec(raw, tokens, fromFile.file)).toEqual(fromFile);
+    }
   });
 });
