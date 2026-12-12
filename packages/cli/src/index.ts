@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
-import { Command } from "commander";
+import { Command, Option } from "commander";
 import { CLI_COMMAND, ConfigError, DEBUG_ENV } from "@dvl/core";
-import { runValidate } from "./commands/validate.js";
+import { runValidate, type OutputFormat } from "./commands/validate.js";
 import { runBuild } from "./commands/build.js";
 import { runCheck } from "./commands/check.js";
 import { runChangelog } from "./commands/changelog.js";
@@ -31,8 +31,11 @@ program
 
 program
   .command("validate [component]")
-  .description("Validate one or every component spec against the schema, tokens, and governance rules")
-  .action((component: string | undefined) => run(() => runValidate(component, { cwd: process.cwd() })));
+  .description("Run the spec rules against one or every component spec")
+  .addOption(new Option("--format <format>", "output format").choices(["text", "json"]))
+  .action((component: string | undefined, cmdOptions: { format?: OutputFormat }) =>
+    run(() => runValidate(component, { cwd: process.cwd(), format: cmdOptions.format }))
+  );
 
 program
   .command("build [component]")

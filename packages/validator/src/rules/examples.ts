@@ -1,9 +1,9 @@
 import { violatesInvalidCombination, type ComponentSpec } from "@dvl/core";
-import { toPointer, type ValidationIssue } from "../issue.js";
+import { toPointer, type RuleFinding } from "../issue.js";
 
 /** Every example must use props/state that are declared, legal, and not a forbidden combination. */
-export function checkExamplesAreLegal(file: string, spec: ComponentSpec): ValidationIssue[] {
-  const issues: ValidationIssue[] = [];
+export function checkExamplesAreLegal(file: string, spec: ComponentSpec): RuleFinding[] {
+  const issues: RuleFinding[] = [];
   const propsByName = new Map(spec.props.map((p) => [p.name, p]));
 
   spec.examples.forEach((example, i) => {
