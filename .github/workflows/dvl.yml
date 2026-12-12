@@ -20,7 +20,15 @@ concurrency:
 
 jobs:
   dvl:
-    runs-on: ubuntu-latest
+    # FR-REPO-06 / NFR-06: everything must pass on Linux and Windows.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,7 +44,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
 
       - name: Install dependencies
@@ -64,6 +72,7 @@ jobs:
 
       - name: Governance — version bump must match the spec diff
         id: governance
+        if: matrix.os == 'ubuntu-latest'
         run: |
           set -e
           echo "changed_components<<EOF" >> "$GITHUB_OUTPUT"
@@ -87,7 +96,7 @@ jobs:
           exit $status
 
       - name: Post PR comment
-        if: always()
+        if: always() && matrix.os == 'ubuntu-latest'
         uses: actions/github-script@v7
         with:
           script: |

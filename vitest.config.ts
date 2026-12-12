@@ -5,6 +5,8 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     globals: false,
+    // .tsc-out holds compiled copies of tests (gitignored); collecting them runs every test twice.
+    exclude: ["**/node_modules/**", "**/dist/**", "**/.tsc-out/**"],
   },
   resolve: {
     // Generated react-native output imports the real "react-native" package
