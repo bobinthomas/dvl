@@ -12,6 +12,7 @@
     { "path": "packages/generators/tests" },
     { "path": "packages/figma-plugin" },
     { "path": "packages/cli" },
-    { "path": "apps/docs" }
+    { "path": "apps/docs" },
+    { "path": "apps/studio" }
   ]
 }

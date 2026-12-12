@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 2,
+  "id": "stack",
+  "name": "Stack",
+  "category": "layout",
+  "status": "draft",
+  "version": "1.0.0",
+  "owner": "@ds-lead",
+  "description": "Arranges children in a row or column with consistent spacing between them.",
+  "guidance": {
+    "use": "Use to lay out a group of components vertically or horizontally: form fields, button groups, lists of cards.",
+    "avoid": "Don't use to add spacing around a single element."
+  },
+  "anatomy": {
+    "root": "container",
+    "parts": [
+      {
+        "name": "item",
+        "description": "Each child placed in the stack.",
+        "optional": false
+      }
+    ]
+  },
+  "props": [
+    {
+      "name": "direction",
+      "type": "enum",
+      "description": "Whether children flow vertically or horizontally.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ],
+      "values": [
+        "vertical",
+        "horizontal"
+      ],
+      "default": "vertical",
+      "valueGuidance": {
+        "vertical": {
+          "use": "Forms, settings lists and page sections."
+        },
+        "horizontal": {
+          "use": "Button groups, toolbars and inline chips."
+        }
+      }
+    },
+    {
+      "name": "gap",
+      "type": "enum",
+      "description": "Space between children.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ],
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "medium",
+      "valueGuidance": {
+        "small": {
+          "use": "Tightly related items such as a label and its value."
+        },
+        "medium": {
+          "use": "Fields in a form."
+        },
+        "large": {
+          "use": "Separate sections of a page."
+        }
+      }
+    },
+    {
+      "name": "children",
+      "type": "node",
+      "description": "The items to arrange.",
+      "required": true,
+      "platforms": [
+        "react",
+        "react-native"
+      ]
+    }
+  ],
+  "states": [
+    "default"
+  ],
+  "invalidCombinations": [],
+  "tokens": [
+    {
+      "part": "root",
+      "when": {
+        "gap": "small"
+      },
+      "properties": {
+        "gap": "{spacing.sm}"
+      }
+    },
+    {
+      "part": "root",
+      "when": {
+        "gap": "medium"
+      },
+      "properties": {
+        "gap": "{spacing.md}"
+      }
+    },
+    {
+      "part": "root",
+      "when": {
+        "gap": "large"
+      },
+      "properties": {
+        "gap": "{spacing.lg}"
+      }
+    }
+  ],
+  "accessibility": {
+    "role": "group",
+    "keyboard": {},
+    "aria": [],
+    "contrast": [],
+    "requirements": []
+  },
+  "examples": [
+    {
+      "name": "Vertical form",
+      "props": {
+        "direction": "vertical",
+        "gap": "medium"
+      },
+      "state": "default"
+    },
+    {
+      "name": "Button row",
+      "props": {
+        "direction": "horizontal",
+        "gap": "small"
+      },
+      "state": "default"
+    },
+    {
+      "name": "gap large",
+      "props": {
+        "gap": "large"
+      },
+      "state": "default"
+    }
+  ],
+  "overrides": {
+    "imports": []
+  }
+}

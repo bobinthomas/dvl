@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./.tsc-out",
+    "rootDir": ".",
+    "jsx": "react-jsx",
+    "moduleResolution": "Bundler",
+    "types": ["vite/client", "@cloudflare/workers-types", "node"],
+    "resolveJsonModule": true
+  },
+  "include": ["src", "worker", "fixtures/*.ts", "vite.config.ts"],
+  "references": [{ "path": "../../packages/core" }, { "path": "../../packages/validator" }]
+}

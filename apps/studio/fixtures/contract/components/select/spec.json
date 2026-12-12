@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 2,
+  "id": "select",
+  "name": "Select",
+  "category": "forms",
+  "status": "draft",
+  "version": "1.0.0",
+  "owner": "@ds-lead",
+  "description": "Lets the user pick one option from a list in a dropdown.",
+  "guidance": {
+    "use": "Use when the user chooses one value from a known list of four or more options, such as a country or a plan.",
+    "avoid": "Don't use for two or three options that fit on screen, or for a yes/no choice; use Checkbox."
+  },
+  "anatomy": {
+    "root": "field",
+    "parts": [
+      {
+        "name": "label",
+        "description": "Visible label.",
+        "optional": false
+      },
+      {
+        "name": "trigger",
+        "description": "The closed control showing the current value.",
+        "optional": false
+      },
+      {
+        "name": "menu",
+        "description": "The list of options.",
+        "optional": false
+      }
+    ]
+  },
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Visible label for the field.",
+      "required": true,
+      "platforms": [
+        "react",
+        "react-native"
+      ]
+    },
+    {
+      "name": "options",
+      "type": "string",
+      "description": "Comma-separated list of options to choose from.",
+      "required": true,
+      "platforms": [
+        "react",
+        "react-native"
+      ]
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "description": "The selected option.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ]
+    },
+    {
+      "name": "onChange",
+      "type": "function",
+      "description": "Called with the newly selected option.",
+      "required": true,
+      "platforms": [
+        "react",
+        "react-native"
+      ]
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "description": "Prevents changing the value.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ],
+      "default": false
+    }
+  ],
+  "states": [
+    "default",
+    "disabled"
+  ],
+  "invalidCombinations": [],
+  "tokens": [
+    {
+      "part": "trigger",
+      "when": {},
+      "properties": {
+        "borderColor": "{color.brand.neutral.300}",
+        "borderRadius": "{radius.md}",
+        "paddingInline": "{spacing.sm}",
+        "fontSize": "{fontSize.md}"
+      }
+    }
+  ],
+  "accessibility": {
+    "role": "combobox",
+    "keyboard": {
+      "ArrowDown": "opens the menu and moves to the next option",
+      "Enter": "selects the focused option",
+      "Escape": "closes the menu"
+    },
+    "aria": [],
+    "contrast": [],
+    "requirements": [
+      "Fully operable with the keyboard."
+    ]
+  },
+  "examples": [
+    {
+      "name": "Plan",
+      "props": {
+        "label": "Plan",
+        "options": "Free,Pro,Team"
+      },
+      "state": "default"
+    },
+    {
+      "name": "Disabled",
+      "props": {
+        "label": "Select",
+        "options": "One,Two,Three",
+        "disabled": true
+      },
+      "state": "disabled"
+    }
+  ],
+  "overrides": {
+    "imports": []
+  }
+}

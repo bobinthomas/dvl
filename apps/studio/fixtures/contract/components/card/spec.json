@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 2,
+  "id": "card",
+  "name": "Card",
+  "category": "layout",
+  "status": "draft",
+  "version": "1.0.0",
+  "owner": "@ds-lead",
+  "description": "A bordered surface that groups related content and actions into one unit.",
+  "guidance": {
+    "use": "Use to group a section of a page, such as a settings group, a summary or an item in a grid.",
+    "avoid": "Don't nest cards inside cards; use a Stack inside one card instead."
+  },
+  "anatomy": {
+    "root": "container",
+    "parts": [
+      {
+        "name": "header",
+        "description": "Optional title area.",
+        "optional": true
+      },
+      {
+        "name": "body",
+        "description": "The card's content.",
+        "optional": false
+      }
+    ]
+  },
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "description": "Optional heading shown in the card header.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ],
+      "guidance": {
+        "use": "Use a short noun phrase such as 'Profile' or 'Notifications'."
+      }
+    },
+    {
+      "name": "padding",
+      "type": "enum",
+      "description": "Inner spacing of the card.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ],
+      "values": [
+        "compact",
+        "comfortable"
+      ],
+      "default": "comfortable",
+      "valueGuidance": {
+        "compact": {
+          "use": "Dense lists and dashboards."
+        },
+        "comfortable": {
+          "use": "Settings pages and forms."
+        }
+      }
+    },
+    {
+      "name": "children",
+      "type": "node",
+      "description": "The card's content.",
+      "required": true,
+      "platforms": [
+        "react",
+        "react-native"
+      ]
+    }
+  ],
+  "states": [
+    "default"
+  ],
+  "invalidCombinations": [],
+  "tokens": [
+    {
+      "part": "root",
+      "when": {},
+      "properties": {
+        "backgroundColor": "{color.brand.neutral.0}",
+        "borderColor": "{color.brand.neutral.300}",
+        "borderRadius": "{radius.md}"
+      }
+    },
+    {
+      "part": "root",
+      "when": {
+        "padding": "compact"
+      },
+      "properties": {
+        "padding": "{spacing.sm}"
+      }
+    },
+    {
+      "part": "root",
+      "when": {
+        "padding": "comfortable"
+      },
+      "properties": {
+        "padding": "{spacing.lg}"
+      }
+    }
+  ],
+  "accessibility": {
+    "role": "region",
+    "keyboard": {},
+    "aria": [],
+    "contrast": [],
+    "requirements": []
+  },
+  "examples": [
+    {
+      "name": "Settings section",
+      "props": {
+        "title": "Profile",
+        "padding": "comfortable"
+      },
+      "state": "default"
+    },
+    {
+      "name": "padding compact",
+      "props": {
+        "padding": "compact"
+      },
+      "state": "default"
+    }
+  ],
+  "overrides": {
+    "imports": []
+  }
+}

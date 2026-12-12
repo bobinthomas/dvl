@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 2,
+  "id": "avatar",
+  "name": "Avatar",
+  "category": "data-display",
+  "status": "draft",
+  "version": "1.0.0",
+  "owner": "@ds-lead",
+  "description": "A round image or initials that represents a person.",
+  "guidance": {
+    "use": "Use next to a person's name in profiles, comments and member lists.",
+    "avoid": "Don't use for logos or product images."
+  },
+  "anatomy": {
+    "root": "image container",
+    "parts": [
+      {
+        "name": "image",
+        "description": "The person's photo.",
+        "optional": true
+      },
+      {
+        "name": "initials",
+        "description": "Shown when there is no photo.",
+        "optional": true
+      }
+    ]
+  },
+  "props": [
+    {
+      "name": "name",
+      "type": "string",
+      "description": "The person's full name; used for the initials and the alt text.",
+      "required": true,
+      "platforms": [
+        "react",
+        "react-native"
+      ]
+    },
+    {
+      "name": "src",
+      "type": "string",
+      "description": "URL of the person's photo.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ]
+    },
+    {
+      "name": "size",
+      "type": "enum",
+      "description": "Diameter of the avatar.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ],
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "medium",
+      "valueGuidance": {
+        "small": {
+          "use": "Lists and comments."
+        },
+        "medium": {
+          "use": "Headers and cards."
+        },
+        "large": {
+          "use": "Profile pages."
+        }
+      }
+    }
+  ],
+  "states": [
+    "default"
+  ],
+  "invalidCombinations": [],
+  "tokens": [
+    {
+      "part": "root",
+      "when": {},
+      "properties": {
+        "borderRadius": "{radius.pill}",
+        "backgroundColor": "{color.brand.blue.100}"
+      }
+    },
+    {
+      "part": "initials",
+      "when": {},
+      "properties": {
+        "color": "{color.brand.blue.600}"
+      }
+    },
+    {
+      "part": "initials",
+      "when": {
+        "size": "small"
+      },
+      "properties": {
+        "fontSize": "{fontSize.sm}"
+      }
+    },
+    {
+      "part": "initials",
+      "when": {
+        "size": "medium"
+      },
+      "properties": {
+        "fontSize": "{fontSize.md}"
+      }
+    },
+    {
+      "part": "initials",
+      "when": {
+        "size": "large"
+      },
+      "properties": {
+        "fontSize": "{fontSize.lg}"
+      }
+    }
+  ],
+  "accessibility": {
+    "role": "img",
+    "keyboard": {},
+    "aria": [],
+    "contrast": [],
+    "requirements": [
+      "Has alt text naming the person."
+    ]
+  },
+  "examples": [
+    {
+      "name": "Profile",
+      "props": {
+        "name": "Ada Lovelace",
+        "size": "large"
+      },
+      "state": "default"
+    },
+    {
+      "name": "size small",
+      "props": {
+        "name": "Avatar",
+        "size": "small"
+      },
+      "state": "default"
+    },
+    {
+      "name": "size medium",
+      "props": {
+        "name": "Avatar",
+        "size": "medium"
+      },
+      "state": "default"
+    }
+  ],
+  "overrides": {
+    "imports": []
+  }
+}

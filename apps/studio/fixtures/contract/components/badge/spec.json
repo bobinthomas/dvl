@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 2,
+  "id": "badge",
+  "name": "Badge",
+  "category": "data-display",
+  "status": "draft",
+  "version": "1.0.0",
+  "owner": "@ds-lead",
+  "description": "A small label that shows a status, category or count.",
+  "guidance": {
+    "use": "Use to tag an item with a short status or category, such as a plan name, 'New' or 'Beta'.",
+    "avoid": "Don't use for actions; badges are not clickable. Don't use for long text."
+  },
+  "anatomy": {
+    "root": "inline element",
+    "parts": [
+      {
+        "name": "label",
+        "description": "The badge text.",
+        "optional": false
+      }
+    ]
+  },
+  "props": [
+    {
+      "name": "tone",
+      "type": "enum",
+      "description": "Colour and meaning of the badge.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ],
+      "values": [
+        "neutral",
+        "info",
+        "success",
+        "warning",
+        "error"
+      ],
+      "default": "neutral",
+      "valueGuidance": {
+        "neutral": {
+          "use": "Categories and plan names."
+        },
+        "info": {
+          "use": "New or informational tags."
+        },
+        "success": {
+          "use": "Completed or active."
+        },
+        "warning": {
+          "use": "Needs attention soon."
+        },
+        "error": {
+          "use": "Failed or blocked."
+        }
+      }
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Badge text, one or two words.",
+      "required": true,
+      "platforms": [
+        "react",
+        "react-native"
+      ]
+    }
+  ],
+  "states": [
+    "default"
+  ],
+  "invalidCombinations": [],
+  "tokens": [
+    {
+      "part": "root",
+      "when": {},
+      "properties": {
+        "borderRadius": "{radius.pill}",
+        "paddingInline": "{spacing.sm}"
+      }
+    },
+    {
+      "part": "label",
+      "when": {},
+      "properties": {
+        "fontSize": "{fontSize.sm}"
+      }
+    },
+    {
+      "part": "root",
+      "when": {
+        "tone": "neutral"
+      },
+      "properties": {
+        "backgroundColor": "{color.brand.neutral.100}"
+      }
+    },
+    {
+      "part": "label",
+      "when": {
+        "tone": "neutral"
+      },
+      "properties": {
+        "color": "{color.brand.neutral.700}"
+      }
+    },
+    {
+      "part": "root",
+      "when": {
+        "tone": "info"
+      },
+      "properties": {
+        "backgroundColor": "{color.status.primary.bg}"
+      }
+    },
+    {
+      "part": "label",
+      "when": {
+        "tone": "info"
+      },
+      "properties": {
+        "color": "{color.status.primary.fg}"
+      }
+    },
+    {
+      "part": "root",
+      "when": {
+        "tone": "success"
+      },
+      "properties": {
+        "backgroundColor": "{color.status.success.bg}"
+      }
+    },
+    {
+      "part": "label",
+      "when": {
+        "tone": "success"
+      },
+      "properties": {
+        "color": "{color.status.success.fg}"
+      }
+    },
+    {
+      "part": "root",
+      "when": {
+        "tone": "warning"
+      },
+      "properties": {
+        "backgroundColor": "{color.status.warning.bg}"
+      }
+    },
+    {
+      "part": "label",
+      "when": {
+        "tone": "warning"
+      },
+      "properties": {
+        "color": "{color.status.warning.fg}"
+      }
+    },
+    {
+      "part": "root",
+      "when": {
+        "tone": "error"
+      },
+      "properties": {
+        "backgroundColor": "{color.status.error.bg}"
+      }
+    },
+    {
+      "part": "label",
+      "when": {
+        "tone": "error"
+      },
+      "properties": {
+        "color": "{color.status.error.fg}"
+      }
+    }
+  ],
+  "accessibility": {
+    "role": "status",
+    "keyboard": {},
+    "aria": [],
+    "contrast": [
+      {
+        "part": "label",
+        "foreground": "{color.status.success.fg}",
+        "background": "{color.status.success.bg}",
+        "minRatio": 4.5
+      }
+    ],
+    "requirements": [
+      "Meaning is never conveyed by colour alone; the label says it."
+    ]
+  },
+  "examples": [
+    {
+      "name": "Plan",
+      "props": {
+        "label": "Pro",
+        "tone": "neutral"
+      },
+      "state": "default"
+    },
+    {
+      "name": "Active",
+      "props": {
+        "label": "Active",
+        "tone": "success"
+      },
+      "state": "default"
+    },
+    {
+      "name": "tone info",
+      "props": {
+        "label": "Badge",
+        "tone": "info"
+      },
+      "state": "default"
+    },
+    {
+      "name": "tone warning",
+      "props": {
+        "label": "Badge",
+        "tone": "warning"
+      },
+      "state": "default"
+    },
+    {
+      "name": "tone error",
+      "props": {
+        "label": "Badge",
+        "tone": "error"
+      },
+      "state": "default"
+    }
+  ],
+  "overrides": {
+    "imports": []
+  }
+}

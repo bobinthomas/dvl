@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 2,
+  "id": "checkbox",
+  "name": "Checkbox",
+  "category": "forms",
+  "status": "draft",
+  "version": "1.0.0",
+  "owner": "@ds-lead",
+  "description": "A box the user ticks to turn a single option on or off.",
+  "guidance": {
+    "use": "Use for an independent yes/no choice, such as agreeing to terms or turning on email notifications.",
+    "avoid": "Don't use for an action that takes effect immediately and needs feedback; use a Button."
+  },
+  "anatomy": {
+    "root": "label element",
+    "parts": [
+      {
+        "name": "box",
+        "description": "The square control.",
+        "optional": false
+      },
+      {
+        "name": "label",
+        "description": "Text describing the option.",
+        "optional": false
+      }
+    ]
+  },
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Text describing what the option does.",
+      "required": true,
+      "platforms": [
+        "react",
+        "react-native"
+      ]
+    },
+    {
+      "name": "checked",
+      "type": "boolean",
+      "description": "Whether the box is ticked.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ],
+      "default": false
+    },
+    {
+      "name": "onChange",
+      "type": "function",
+      "description": "Called with the new checked value.",
+      "required": true,
+      "platforms": [
+        "react",
+        "react-native"
+      ]
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "description": "Prevents changing the value.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ],
+      "default": false
+    }
+  ],
+  "states": [
+    "default",
+    "disabled"
+  ],
+  "invalidCombinations": [],
+  "tokens": [
+    {
+      "part": "box",
+      "when": {},
+      "properties": {
+        "borderColor": "{color.brand.neutral.300}",
+        "borderRadius": "{radius.md}"
+      }
+    },
+    {
+      "part": "label",
+      "when": {},
+      "properties": {
+        "color": "{color.brand.neutral.900}",
+        "fontSize": "{fontSize.md}"
+      }
+    }
+  ],
+  "accessibility": {
+    "role": "checkbox",
+    "keyboard": {
+      "Space": "toggles the checkbox"
+    },
+    "aria": [],
+    "contrast": [],
+    "requirements": [
+      "Clicking the label toggles the box."
+    ]
+  },
+  "examples": [
+    {
+      "name": "Notifications",
+      "props": {
+        "label": "Email me about updates",
+        "checked": true
+      },
+      "state": "default"
+    },
+    {
+      "name": "Disabled",
+      "props": {
+        "label": "Checkbox",
+        "disabled": true
+      },
+      "state": "disabled"
+    }
+  ],
+  "overrides": {
+    "imports": []
+  }
+}
