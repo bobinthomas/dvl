@@ -27,12 +27,32 @@ export function newSession(): Saved {
   };
 }
 
+const STAGES: Stage[] = ["request", "breakdown", "match", "build", "handoff"];
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** A stored or imported session, or undefined when it isn't one. Never trusts the shape. */
+export function parseSaved(text: string): Saved | undefined {
+  let v: unknown;
+  try {
+    v = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (!isObj(v) || !isObj(v.session) || !STAGES.includes(v.stage as Stage) || typeof v.cursor !== "number") return undefined;
+  const s = v.session;
+  const ok =
+    typeof s.id === "string" && typeof s.title === "string" && typeof s.request === "string" && typeof s.calls === "number" &&
+    Array.isArray(s.needs) && Array.isArray(s.log) && isObj(s.matches) && isObj(s.trees) && isObj(s.specs);
+  return ok ? (v as unknown as Saved) : undefined;
+}
+
 function load(): Saved {
   try {
     const raw = isReplay() ? null : localStorage.getItem(SESSION_KEY);
-    if (raw) return JSON.parse(raw) as Saved;
+    const saved = raw ? parseSaved(raw) : undefined;
+    if (saved) return saved;
   } catch {
-    /* storage blocked or corrupt: start fresh */
+    /* storage blocked: start fresh */
   }
   return newSession();
 }

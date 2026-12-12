@@ -53,27 +53,52 @@ function gateFindings(session: Session, contract: Awaited<ReturnType<typeof load
 }
 
 export async function handle(request: Request, env: Env, deps: Deps): Promise<Response> {
+  try {
+    return await route(request, env, deps);
+  } catch (err) {
+    console.error(err);
+    return fail(500, `Something went wrong on the server: ${(err as Error).message}`);
+  }
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** The fields each endpoint needs, checked before any model call. */
+function missingFields(step: string, body: Record<string, unknown>): string | undefined {
+  if (step === "breakdown" && typeof body.request !== "string") return "request";
+  if (step === "match" && !Array.isArray(body.needs)) return "needs";
+  if ((step === "verify" || step === "propose") && !isObject(body.need)) return "need";
+  if (step === "verify" && !(isObject(body.match) && Array.isArray(body.match.components))) return "match";
+  if (step === "pr" && !(isObject(body.session) && Array.isArray(body.session.needs) && isObject(body.session.trees) && isObject(body.session.specs) && isObject(body.session.matches))) return "session";
+  return undefined;
+}
+
+async function route(request: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/")) {
     return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 });
   }
   if (request.method !== "POST") return fail(405, "Use POST.");
-  if (!samePasscode(request.headers.get("x-studio-passcode"), env.STUDIO_PASSCODE)) return fail(401, "Wrong or missing passcode.");
-
+  // Rate limit first, so passcode guesses are throttled too.
   if (env.LIMITER) {
     const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
     const { success } = await env.LIMITER.limit({ key: ip });
     if (!success) return fail(429, "Too many requests. Wait a minute and try again.");
   }
+  if (!samePasscode(request.headers.get("x-studio-passcode"), env.STUDIO_PASSCODE)) return fail(401, "Wrong or missing passcode.");
 
-  let body: Record<string, unknown>;
+  let parsed: unknown;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    parsed = await request.json();
   } catch {
     return fail(400, "The request body must be JSON.");
   }
+  if (!isObject(parsed)) return fail(400, "The request body must be a JSON object.");
+  const body = parsed;
   const calls = typeof body.calls === "number" ? body.calls : 0;
   const step = url.pathname.slice("/api/".length);
+  const missing = missingFields(step, body);
+  if (missing) return fail(400, `The request is missing a valid "${missing}".`);
   if (["breakdown", "match", "verify", "propose"].includes(step) && calls >= MAX_CALLS) {
     return fail(429, `This session has used its ${MAX_CALLS} model calls. Start a new session.`);
   }

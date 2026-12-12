@@ -111,7 +111,36 @@ describe("FR-STU-04 step handlers", () => {
   });
 });
 
+describe("review fixes", () => {
+  it("a model that throws becomes { error } and never escapes the step", async () => {
+    const model: ModelClient = {
+      async parse() {
+        throw new Error("Failed to parse structured output");
+      },
+    };
+    const r = await breakdown(model, contract, { request: "x" });
+    expect(isError(r) && r.error).toMatch(/Failed to parse structured output/);
+  });
+
+  it("a parent cycle in the model's tree is a finding, not a stack overflow", async () => {
+    const cyclic: FlatTree = {
+      nodes: [
+        { key: "a", parent: "b", component: "Button", props: [], text: null },
+        { key: "b", parent: "a", component: "Button", props: [], text: null },
+      ],
+    };
+    const model = fakeModel([cyclic, cyclic, cyclic]);
+    const r = await verify(model, contract, { need, match: reuse });
+    if (isError(r)) throw new Error(r.error);
+    expect(r.findings.some((f) => /cycle|root/i.test(f.message))).toBe(true);
+  });
+});
+
 describe("flatToTree", () => {
+  it("does not recurse forever on a self-parented node", () => {
+    expect(() => flatToTree({ nodes: [{ key: "a", parent: "a", component: "Button", props: [], text: null }] })).not.toThrow();
+  });
+
   it("builds nested children in order and types prop values", () => {
     const tree = flatToTree({
       nodes: [

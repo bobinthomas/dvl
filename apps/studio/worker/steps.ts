@@ -49,9 +49,12 @@ function propValue(p: z.infer<typeof FlatPropSchema>): string | number | boolean
 
 /** The model's flat node list as a tree. Children keep the model's order; text goes after element children. */
 export function flatToTree(flat: FlatTree): UsageNode {
+  const seen = new Set<string>();
   const build = (key: string): UsageNode => {
+    seen.add(key);
     const node = flat.nodes.find((n) => n.key === key)!;
-    const children: (UsageNode | string)[] = flat.nodes.filter((n) => n.parent === key).map((n) => build(n.key));
+    // A child already placed (a cycle, or a duplicate key) is skipped, so this always terminates.
+    const children: (UsageNode | string)[] = flat.nodes.filter((n) => n.parent === key && n.key !== key && !seen.has(n.key)).map((n) => build(n.key));
     if (node.text) children.push(node.text);
     const out: UsageNode = { component: node.component, props: Object.fromEntries(node.props.map((p) => [p.name, propValue(p)])) };
     if (children.length > 0) out.children = children;
@@ -59,6 +62,10 @@ export function flatToTree(flat: FlatTree): UsageNode {
   };
   const root = flat.nodes.find((n) => n.parent === null) ?? flat.nodes[0];
   return root ? build(root.key) : { component: "", props: {} };
+}
+
+function countNodes(node: UsageNode): number {
+  return 1 + (node.children ?? []).reduce((n, c) => n + (typeof c === "string" ? 0 : countNodes(c)), 0);
 }
 
 function needText(need: Need): string {
@@ -118,7 +125,12 @@ export async function verify(
       ),
     (raw) => {
       const tree = flatToTree(raw);
-      return { proposal: tree, findings: checkUsageTree(contract.specs, tree, "proposal") };
+      const findings = checkUsageTree(contract.specs, tree, "proposal");
+      const roots = raw.nodes.filter((n) => n.parent === null).length;
+      if (roots !== 1 || countNodes(tree) !== raw.nodes.length) {
+        findings.unshift({ rule: ruleId("C", 1), severity: "error", file: "proposal", pointer: "/", message: `the tree needs exactly one root and no cycles; got ${roots} root(s) and ${raw.nodes.length - countNodes(tree)} node(s) that aren't reachable from it`, fix: "give exactly one node parent null and point every other node at an existing parent" });
+      }
+      return { proposal: tree, findings };
     }
   );
 }

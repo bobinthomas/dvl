@@ -45,6 +45,8 @@ export function anthropicClient(apiKey: string): ModelClient {
         if (err instanceof Anthropic.RateLimitError) return { error: "The model is rate limited. Wait a minute and retry." };
         if (err instanceof Anthropic.AuthenticationError) return { error: "The Studio's model key is missing or invalid." };
         if (err instanceof Anthropic.APIError) return { error: `The model service returned an error (${err.status ?? "network"}). Retry.` };
+        // The SDK throws a plain AnthropicError when a refusal or a cut-off answer isn't valid JSON.
+        if (err instanceof Anthropic.AnthropicError) return { error: "The model's answer was cut off or declined. Try again, or reword the request." };
         throw err;
       }
     },
@@ -67,7 +69,12 @@ export async function runWithReferee<Raw, T>(
   let feedback: ValidationIssue[] = [];
 
   for (let i = 0; i < maxAttempts; i++) {
-    const result = await model.parse(build(feedback));
+    let result: ModelResult<Raw>;
+    try {
+      result = await model.parse(build(feedback));
+    } catch (err) {
+      return { error: `The model call failed: ${(err as Error).message}. Retry.` };
+    }
     if ("error" in result) return { error: result.error };
     usage.inputTokens += result.usage.inputTokens;
     usage.outputTokens += result.usage.outputTokens;

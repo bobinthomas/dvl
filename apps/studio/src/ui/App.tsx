@@ -4,7 +4,7 @@ import type { Usage } from "../core/types.js";
 import { ApiError, AuthError, api, getPasscode, type ContractResponse } from "./api.js";
 import { Passcode } from "./Passcode.js";
 import { exportRecording, isRecording, isReplay, resetReplay } from "./replay.js";
-import { useSession, type Saved, type Stage } from "./session-store.js";
+import { parseSaved, useSession, type Saved, type Stage } from "./session-store.js";
 import { RequestStep } from "./steps/RequestStep.js";
 import { BreakdownStep } from "./steps/BreakdownStep.js";
 import { MatchStep } from "./steps/MatchStep.js";
@@ -147,11 +147,10 @@ function ImportButton({ onLoad }: { onLoad: (s: Saved) => void }) {
         onChange={async (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
-          try {
-            onLoad(JSON.parse(await file.text()) as Saved);
-          } catch {
-            window.alert("That file is not a Studio session.");
-          }
+          const saved = parseSaved(await file.text());
+          if (saved) onLoad(saved);
+          else window.alert("That file is not a Studio session.");
+          e.target.value = "";
         }}
       />
     </label>

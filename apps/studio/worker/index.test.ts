@@ -111,6 +111,27 @@ describe("FR-STU-05 worker", () => {
     expect(res.status).toBe(429);
   });
 
+  it("the rate limit applies before the passcode check, so guessing is throttled", async () => {
+    const gh = fakeGitHub();
+    const limited: Env = { ...env, LIMITER: { limit: async () => ({ success: false }) } as unknown as RateLimit };
+    const res = await handle(post("/api/contract", {}, "guess"), limited, { fetchFn: gh.fetchFn, model: noModel });
+    expect(res.status).toBe(429);
+  });
+
+  it("a malformed body gets a JSON 400, not a crash", async () => {
+    const gh = fakeGitHub();
+    const res = await handle(post("/api/verify", { calls: 0 }), env, { fetchFn: gh.fetchFn, model: noModel });
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { error: string }).error).toBeTruthy();
+  });
+
+  it("an unexpected throw becomes a JSON 500", async () => {
+    const gh = fakeGitHub();
+    const res = await handle(post("/api/pr", { session: { needs: null } }), env, { fetchFn: gh.fetchFn, model: noModel });
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(((await res.json()) as { error: string }).error).toBeTruthy();
+  });
+
   it("/api/contract loads every spec from GitHub", async () => {
     const gh = fakeGitHub();
     const res = await handle(post("/api/contract", {}), env, { fetchFn: gh.fetchFn, model: noModel });
