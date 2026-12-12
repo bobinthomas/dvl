@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { Command, Option } from "commander";
+import { Command, CommanderError, Option } from "commander";
 import { CLI_COMMAND, ConfigError, DEBUG_ENV } from "@dvl/core";
 import { runValidate, type OutputFormat } from "./commands/validate.js";
 import { runBuild } from "./commands/build.js";
@@ -27,7 +27,9 @@ const program = new Command();
 program
   .name(CLI_COMMAND)
   .description("Checks Figma, React, React Native and docs against one component contract")
-  .version(pkg.version);
+  .version(pkg.version)
+  // Set before subcommands are added so they inherit it. Usage errors exit 2; help and --version exit 0.
+  .exitOverride();
 
 program
   .command("validate [component]")
@@ -62,6 +64,10 @@ program
   .action((cmdOptions: { dryRun?: boolean }) => run(() => runMigrateSpec({ cwd: process.cwd(), dryRun: cmdOptions.dryRun })));
 
 program.parseAsync().catch((err: unknown) => {
+  if (err instanceof CommanderError) {
+    process.exitCode = err.exitCode === 0 ? 0 : 2;
+    return;
+  }
   console.error(process.env[DEBUG_ENV] === "1" ? err : (err as Error).message);
   process.exitCode = 3;
 });

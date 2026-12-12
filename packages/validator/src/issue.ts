@@ -2,7 +2,7 @@ export type Severity = "error" | "warn";
 
 /** A validation failure: which rule, exactly where it is, and what to do about it. */
 export interface ValidationIssue {
-  /** Rule ID such as DVL-S003 (prefix from core's brand module). */
+  /** Rule ID such as `<prefix>-S003`; the prefix comes from core's brand module. */
   rule: string;
   severity: Severity;
   file: string;
