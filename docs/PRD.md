@@ -6,7 +6,7 @@ dvl v1 is an open-source CLI, GitHub Action and MCP server that checks Figma, Re
 
 ## 1. Overview
 
-v1 ships in four releases over 12 weeks, and nothing in the CLI, Action or MCP server calls a model. Models run only inside the user's own agent, through skills that call dvl's deterministic tools.
+v1 ships in four releases over 12 weeks, and nothing in the CLI, Action or MCP server calls a model. Models run only inside the user's own agent, through skills that call dvl's deterministic tools. The Studio (section 12.5) is the one place a person drives that loop from a web page: it is a separate client that runs a model and asks dvl to check every proposal, and dvl itself never depends on it.
 
 | Release | Weeks | What ships |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ v1 succeeds if outside teams trust dvl enough to let it block their merges.
 
 **Non-goals for v1**
 
-- No model calls inside dvl's own CLI, Action or server.
+- No model calls inside dvl's own CLI, Action or server. The Studio (`apps/studio`) is a separate client that runs a model and calls dvl's checks; no package under `packages/` may depend on a model SDK (guarded by a test).
 - No hosted runner, no event-driven agents (Figma inbox, Ready-for-dev reviewer, Migration shepherd). These are post-v1 and paid.
 - No Angular, Vue or Web Components output.
 - No visual regression engine. dvl reads other tools' results later; it does not take screenshots for diffs in v1.
@@ -101,6 +101,7 @@ Read it top down: the contract compiles once in `core`, and checks, generators a
 | `packages/mcp` | `packages/mcp-server` | Tools, resources, prompts; no transport code | v0.3 |
 | `packages/cli` | `packages/cli` | The `dvl` binary | v0.3 |
 | `apps/mcp-worker` | `apps/docs/worker` (parts) | Remote MCP on Cloudflare Workers | v0.3 |
+| `apps/studio` | new | The Studio: request to approved components, one checked step at a time | v0.2 (first version), v0.3 |
 | `action/` | `.github/workflows/ds.yml` logic | The GitHub Action | v0.3 |
 | `skills/` | prompts in `packages/agents` | `SKILL.md` folders for each agent skill | v0.3 to v1.0 |
 | `fixtures/` | new | Consumer app with known violations, recorded Figma files, stress corpus | v0.2 onward |
@@ -530,6 +531,22 @@ Acceptance (FR-SKL-03): a fixture button with a fixed height and `overflow: hidd
 ### 12.4 Builder with receipt (`skills/build-with-dvl`, v0.4)
 
 Tells a coding agent to call `search_components` and `get_component` before writing UI, to run `check_usage` after every edit until it returns no errors, and to finish with `make_receipt`. Acceptance (FR-SKL-04): on a fixture task, the agent's PR carries a receipt the Action verifies.
+
+### 12.5 Studio (`apps/studio`)
+
+A web page where a person drives the whole loop: request, breakdown, match, verify or propose, hand-off. At each step a model proposes, dvl checks the proposal and returns findings with rule IDs, and the person approves, edits or rejects with a note. Rejected and failing proposals go back to the model with the findings, up to three attempts. The Studio reads the design system from a repository (`dvl-demo` for the demo) and opens its pull request there, where the design system's own CI runs dvl again.
+
+The first version (before v0.3) checks a proposed element tree with the code rules `DVL-C001` to `C006` and prints JSX from the approved tree. In v0.3 it moves to `search_components` and `check code`, sharing them with the MCP server.
+
+| ID | Requirement | Priority | Acceptance |
+| --- | --- | --- | --- |
+| FR-STU-01 | The Studio is a separate client; dvl's packages never depend on a model SDK | P0 | A test fails if any `packages/**/package.json` lists a model SDK |
+| FR-STU-02 | Deterministic search, JSX printer and build sheet | P0 | Same query gives the same ranking; the build sheet is byte-stable for the same session |
+| FR-STU-03 | Code rules apply to element trees | P0 | One test per rule C001 to C006 on a fixture tree, with JSON pointers into the tree |
+| FR-STU-04 | Each step retries with the checker's findings | P0 | A scripted model that errs once is retried with the finding in its prompt and stops when clean; it gives up after three attempts |
+| FR-STU-05 | Passcode, rate limit, call cap; the pull request is re-checked on the server | P0 | 401 with no model or GitHub call on a wrong passcode; 422 and no GitHub write when any spec or tree has an error |
+| FR-STU-06 | Approve is disabled while any error remains; hand edits are checked as you type | P0 | Component test of the gate |
+| FR-STU-07 | Offline replay of a recorded session | P1 | Replay answers every call from the recording without touching the network |
 
 ## 13. Exports and the Figma builder
 
