@@ -94,11 +94,11 @@ pnpm --filter @dvl/docs run deploy   # static assets on Cloudflare, Worker dvl-d
 
 ## Studio
 
-`apps/studio` turns a product request into components the design system already has, one checked step at a time: the model proposes, dvl checks, and a person approves, edits or rejects. It reads the design system from [`dvl-demo`](https://github.com/bobinthomas/dvl-demo) and opens its pull request there. dvl's own packages never call a model; the Studio is a separate client, like Claude Code.
+`apps/studio` turns a product request into components the design system already has, one checked step at a time: the model proposes, dvl checks, and a person approves, edits or rejects. It works against any design system repo set up for dvl ([`dvl-demo`](https://github.com/bobinthomas/dvl-demo) by default) and opens its pull request there. Visitors bring their own Anthropic API key and, to open pull requests or read private repos, a GitHub token; the keys stay in the browser tab and the server stores nothing. dvl's own packages never call a model; the Studio is a separate client, like Claude Code.
 
 ```sh
 pnpm --filter @dvl/studio build && pnpm --filter @dvl/studio exec vite preview   # then open /?replay=demo
-pnpm --filter @dvl/studio run deploy   # needs ANTHROPIC_API_KEY, STUDIO_PASSCODE, GITHUB_TOKEN as Worker secrets
+pnpm --filter @dvl/studio run deploy   # no secrets: visitors bring their own keys
 ```
 
 `/?replay=demo` plays a recorded session with no network or key. `/?record=1` records a live session for export.

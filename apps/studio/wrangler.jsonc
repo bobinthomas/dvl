@@ -10,12 +10,13 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
+  // The design system the setup screen suggests. Visitors can point the Studio at any repo.
   "vars": {
     "CONTRACT_REPO": "bobinthomas/dvl-demo",
     "CONTRACT_BRANCH": "main"
   },
-  // Secrets, set with `wrangler secret put`: ANTHROPIC_API_KEY, STUDIO_PASSCODE, GITHUB_TOKEN.
+  // No secrets: visitors bring their own Anthropic key and GitHub token, sent per request and never stored.
   "ratelimits": [
-    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }
   ]
 }

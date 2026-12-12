@@ -5,6 +5,8 @@ import type { ValidationIssue } from "../../core/types.js";
 import { ApiError, AuthError, api } from "../api.js";
 import type { StepProps } from "../App.js";
 import { RefereePanel } from "../RefereePanel.js";
+import { isReplay } from "../replay.js";
+import { getSettings } from "../settings.js";
 import { Code, ErrorBox, Working } from "./common.js";
 
 export function HandoffStep({ saved, contract, update, onAuth }: StepProps) {
@@ -30,7 +32,7 @@ export function HandoffStep({ saved, contract, update, onAuth }: StepProps) {
       const { url } = await api<{ url: string }>("pr", { session: saved.session });
       update((s) => ({ ...s, prUrl: url }));
     } catch (err) {
-      if (err instanceof AuthError) onAuth();
+      if (err instanceof AuthError) onAuth(err.message);
       if (err instanceof ApiError) setFindings(err.findings);
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -39,6 +41,7 @@ export function HandoffStep({ saved, contract, update, onAuth }: StepProps) {
   };
 
   const newSpecs = Object.keys(sheet.files).filter((f) => f !== "BUILD.md");
+  const canOpenPr = isReplay() || Boolean(getSettings()?.githubToken);
 
   return (
     <section className="step">
@@ -53,9 +56,10 @@ export function HandoffStep({ saved, contract, update, onAuth }: StepProps) {
         {saved.prUrl ? (
           <a className="btn primary" href={saved.prUrl} target="_blank" rel="noreferrer">Open the pull request ↗</a>
         ) : (
-          <button className="btn primary" disabled={busy} onClick={openPr}>Open pull request</button>
+          <button className="btn primary" disabled={busy || !canOpenPr} onClick={openPr}>Open pull request</button>
         )}
       </div>
+      {!canOpenPr && !saved.prUrl && <p className="muted small">Add a GitHub token in Settings to open the pull request from here, or download the zip and open it yourself.</p>}
       {busy && <Working what="Re-checking every proposal and opening the pull request…" />}
       {error && <ErrorBox message={error} />}
       {findings.length > 0 && <RefereePanel findings={findings} />}

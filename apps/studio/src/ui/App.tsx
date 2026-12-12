@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PRODUCT_NAME } from "@dvl/core/brand";
 import type { Usage } from "../core/types.js";
-import { ApiError, AuthError, api, getPasscode, type ContractResponse } from "./api.js";
-import { Passcode } from "./Passcode.js";
+import { ApiError, AuthError, api, type ContractResponse } from "./api.js";
+import { Setup } from "./Setup.js";
+import { getSettings, saveSettings, targetChanged, type Settings } from "./settings.js";
 import { exportRecording, isRecording, isReplay, resetReplay } from "./replay.js";
 import { parseSaved, useSession, type Saved, type Stage } from "./session-store.js";
 import { RequestStep } from "./steps/RequestStep.js";
@@ -25,18 +26,19 @@ export interface StepProps {
   update: (fn: (s: Saved) => Saved) => void;
   decide: ReturnType<typeof useSession>["decide"];
   onUsage: (u: Usage) => void;
-  onAuth: () => void;
+  /** A key is missing or was rejected: reopen the setup screen with this message. */
+  onAuth: (message?: string) => void;
 }
 
 export function App() {
   const { saved, update, decide, reset, replace } = useSession();
-  const [authed, setAuthed] = useState(() => isReplay() || getPasscode() !== "");
+  const [setup, setSetup] = useState<{ open: boolean; message?: string }>(() => ({ open: !isReplay() && !getSettings() }));
   const [contract, setContract] = useState<ContractResponse>();
   const [contractError, setContractError] = useState<string>();
   const [usage, setUsage] = useState<Usage>({ inputTokens: 0, outputTokens: 0 });
   const [showLog, setShowLog] = useState(false);
 
-  const onAuth = useCallback(() => setAuthed(false), []);
+  const onAuth = useCallback((message?: string) => setSetup({ open: true, message }), []);
   const onUsage = useCallback((u: Usage) => setUsage((t) => ({ inputTokens: t.inputTokens + u.inputTokens, outputTokens: t.outputTokens + u.outputTokens })), []);
 
   const loadContract = useCallback(async () => {
@@ -44,21 +46,33 @@ export function App() {
     try {
       setContract(await api<ContractResponse>("contract", {}));
     } catch (err) {
-      if (err instanceof AuthError) setAuthed(false);
+      if (err instanceof AuthError) setSetup({ open: true, message: err.message });
       else setContractError(err instanceof ApiError ? err.message : String(err));
     }
   }, []);
 
   useEffect(() => {
-    if (authed) void loadContract();
-  }, [authed, loadContract]);
+    if (!setup.open) void loadContract();
+  }, [setup.open, loadContract]);
+
+  const saveSetup = (next: Settings) => {
+    const changed = targetChanged(getSettings(), next);
+    if (changed && saved.session.log.length > 0 && !window.confirm("Switch design system? This session is cleared.")) return;
+    saveSettings(next);
+    if (changed) {
+      resetReplay();
+      reset();
+    }
+    setContract(undefined);
+    setSetup({ open: false });
+  };
 
   const props: StepProps | undefined = useMemo(
     () => (contract ? { saved, contract, update, decide, onUsage, onAuth } : undefined),
     [contract, saved, update, decide, onUsage, onAuth]
   );
 
-  if (!authed) return <Passcode onDone={() => setAuthed(true)} />;
+  if (setup.open) return <Setup message={setup.message} onSave={saveSetup} onCancel={getSettings() ? () => setSetup({ open: false }) : undefined} />;
 
   const stageIndex = STAGES.findIndex((s) => s.id === saved.stage);
   const queue = buildQueue(saved.session);
@@ -72,8 +86,9 @@ export function App() {
         </div>
         <div className="meta">
           {contract && <span className="chip muted" title="Design system the Studio reads">{contract.ref} · {contract.specs.length} components</span>}
-          <span className="chip muted">{saved.session.calls}/40 model calls</span>
+          <span className="chip muted">{saved.session.calls} model calls</span>
           <span className="chip muted">{(usage.inputTokens + usage.outputTokens).toLocaleString()} tokens</span>
+          {!isReplay() && <button className="btn small" onClick={() => setSetup({ open: true })}>Settings</button>}
           <button className="btn small" onClick={() => setShowLog((v) => !v)}>Decision log ({saved.session.log.length})</button>
           <button className="btn small" onClick={() => exportSession(saved)}>Export</button>
           {isRecording() && <button className="btn small" onClick={exportRecording}>Export recording</button>}
@@ -97,7 +112,10 @@ export function App() {
         {contractError && (
           <div className="error-box">
             <p>{contractError}</p>
-            <button className="btn" onClick={loadContract}>Retry</button>
+            <div className="row">
+              <button className="btn" onClick={loadContract}>Retry</button>
+              {!isReplay() && <button className="btn" onClick={() => setSetup({ open: true })}>Settings</button>}
+            </div>
           </div>
         )}
         {!contract && !contractError && <p className="loading">Loading the design system…</p>}

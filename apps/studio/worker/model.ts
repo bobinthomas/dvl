@@ -43,7 +43,7 @@ export function anthropicClient(apiKey: string): ModelClient {
         };
       } catch (err) {
         if (err instanceof Anthropic.RateLimitError) return { error: "The model is rate limited. Wait a minute and retry." };
-        if (err instanceof Anthropic.AuthenticationError) return { error: "The Studio's model key is missing or invalid." };
+        if (err instanceof Anthropic.AuthenticationError) return { error: "Anthropic rejected your API key. Check it in Settings." };
         if (err instanceof Anthropic.APIError) return { error: `The model service returned an error (${err.status ?? "network"}). Retry.` };
         // The SDK throws a plain AnthropicError when a refusal or a cut-off answer isn't valid JSON.
         if (err instanceof Anthropic.AnthropicError) return { error: "The model's answer was cut off or declined. Try again, or reword the request." };

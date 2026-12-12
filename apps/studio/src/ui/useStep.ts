@@ -22,7 +22,7 @@ export function useStep<T>(
   saved: Saved,
   update: (fn: (s: Saved) => Saved) => void,
   onUsage: (u: Usage) => void,
-  onAuth: () => void
+  onAuth: (message?: string) => void
 ): StepCall<T> {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -40,7 +40,7 @@ export function useStep<T>(
         else onUsage(res.usage);
         return res;
       } catch (err) {
-        if (err instanceof AuthError) onAuth();
+        if (err instanceof AuthError) onAuth(err.message);
         setError(err instanceof ApiError || err instanceof AuthError ? err.message : String(err));
         return undefined;
       } finally {
