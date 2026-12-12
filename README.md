@@ -88,7 +88,7 @@ apps/docs/                     Static docs site built from components/ and gener
 
 ```sh
 pnpm --filter @dvl/docs dev      # local
-pnpm --filter @dvl/docs deploy   # static assets on Cloudflare
+pnpm --filter @dvl/docs run deploy   # static assets on Cloudflare, Worker dvl-docs
 ```
 
 ## Contributing

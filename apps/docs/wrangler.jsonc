@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "ds-platform-docs",
+  "name": "dvl-docs",
   "compatibility_date": "2026-08-01",
   // Static assets only: the docs site has no Worker code, no D1 and no secrets.
   "assets": {
