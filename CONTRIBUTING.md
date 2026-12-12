@@ -33,7 +33,7 @@ The build plan is `docs/PRD.md`. Every requirement there has an ID such as `FR-C
 
 ## Tests
 
-Each rule needs a good fixture and a bad fixture, and the bad one must produce exactly one issue of that rule. Tests never touch the network: recorded Figma responses live in `fixtures/figma/`.
+Each rule needs a good fixture and a bad fixture, and the bad one must produce exactly one issue of that rule. Tests never touch the network: Figma responses are recorded into `fixtures/figma/` (from v0.3).
 
 ## Licence
 
