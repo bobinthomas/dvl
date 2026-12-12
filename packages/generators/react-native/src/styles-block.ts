@@ -1,4 +1,4 @@
-import type { ComponentSpec, TokenTree } from "@ds-platform/core";
+import type { ComponentSpec, TokenTree } from "@dvl/core";
 import { legalCombos, rnStates } from "./combos.js";
 import { resolvePartStyle } from "./style-resolve.js";
 import { styleKey } from "./naming.js";
@@ -11,7 +11,7 @@ function hasPart(spec: ComponentSpec, name: string): boolean {
  * Emits `const styles = StyleSheet.create({ ... })` with one entry per
  * (part, legal enum combo, RN-relevant state) — every value pre-resolved
  * from tokens/tokens.json at generation time, so the generated component
- * has no runtime dependency on the token tree or on @ds-platform/core.
+ * has no runtime dependency on the token tree or on @dvl/core.
  */
 export function buildStylesBlock(spec: ComponentSpec, tokens: TokenTree): string {
   const combos = legalCombos(spec);

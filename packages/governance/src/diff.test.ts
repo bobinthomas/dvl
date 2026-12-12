@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { ComponentSpecSchema, type ComponentSpec } from "@ds-platform/core";
+import { ComponentSpecSchema, type ComponentSpec } from "@dvl/core";
 import { diffSpecs, deriveBump, bumpVersion } from "./diff.js";
 
 function baseSpec(overrides: Partial<ComponentSpec> = {}): ComponentSpec {
   return ComponentSpecSchema.parse({
+    schemaVersion: 2,
     id: "widget",
     name: "Widget",
     category: "actions",

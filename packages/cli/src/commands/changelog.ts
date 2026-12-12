@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ComponentSpecSchema, specPathForId, type ComponentSpec } from "@ds-platform/core";
-import { diffSpecs, deriveBump, bumpVersion, buildMigrationGuide, prependChangelogEntry } from "@ds-platform/governance";
+import { ComponentSpecSchema, loadProjectConfig, specPathForId, upgradeSpecObject, type ComponentSpec } from "@dvl/core";
+import { diffSpecs, deriveBump, bumpVersion, buildMigrationGuide, prependChangelogEntry } from "@dvl/governance";
 
 export interface ChangelogOptions {
   cwd: string;
@@ -13,7 +13,8 @@ export interface ChangelogOptions {
 }
 
 function readSpecAtRef(cwd: string, id: string, ref: string): ComponentSpec | undefined {
-  const relativePath = `components/${id}/spec.json`;
+  const componentsRel = loadProjectConfig(cwd).config.components.replace(/\\/g, "/").replace(/\/+$/, "");
+  const relativePath = `${componentsRel}/${id}/spec.json`;
   let raw: string;
   try {
     raw = execFileSync("git", ["show", `${ref}:${relativePath}`], {
@@ -24,16 +25,17 @@ function readSpecAtRef(cwd: string, id: string, ref: string): ComponentSpec | un
   } catch {
     return undefined; // the spec didn't exist at that ref — nothing to diff against
   }
-  return ComponentSpecSchema.parse(JSON.parse(raw));
+  // A spec committed before a schema migration is upgraded in memory, so the diff sees only real changes.
+  return ComponentSpecSchema.parse(upgradeSpecObject(JSON.parse(raw)));
 }
 
 function readWorkingTreeSpec(cwd: string, id: string): ComponentSpec {
-  const specPath = specPathForId(join(cwd, "components"), id);
+  const specPath = specPathForId(loadProjectConfig(cwd).componentsDir, id);
   return ComponentSpecSchema.parse(JSON.parse(readFileSync(specPath, "utf-8")));
 }
 
 /**
- * `ds changelog <id>` — the governance gate. Diffs the working-tree spec
+ * `changelog <id>`: the governance gate. Diffs the working-tree spec
  * against its version at `--base`, derives the version bump the diff
  * implies, and requires the spec's own declared `version` to match exactly.
  * On a match it writes the changelog (and a migration guide for a major
@@ -45,7 +47,7 @@ export function runChangelog(id: string, options: ChangelogOptions): boolean {
   const { cwd, base } = options;
   const today = options.today ?? new Date().toISOString().slice(0, 10);
 
-  const specPath = specPathForId(join(cwd, "components"), id);
+  const specPath = specPathForId(loadProjectConfig(cwd).componentsDir, id);
   if (!existsSync(specPath)) {
     console.error(`no spec found at components/${id}/spec.json`);
     return false;
@@ -78,14 +80,14 @@ export function runChangelog(id: string, options: ChangelogOptions): boolean {
   }
 
   const entry = { version: after.version, previousVersion: before.version, date: today, bump, changes };
-  const changelogPath = join(cwd, "components", id, "CHANGELOG.md");
+  const changelogPath = join(loadProjectConfig(cwd).componentsDir, id, "CHANGELOG.md");
   const existingChangelog = existsSync(changelogPath) ? readFileSync(changelogPath, "utf-8") : "";
   writeFileSync(changelogPath, prependChangelogEntry(existingChangelog, entry), "utf-8");
   console.log(`WROTE components/${id}/CHANGELOG.md (${bump}: ${before.version} -> ${after.version})`);
 
   const migrationGuide = buildMigrationGuide(entry);
   if (migrationGuide) {
-    const migrationPath = join(cwd, "components", id, "MIGRATION.md");
+    const migrationPath = join(loadProjectConfig(cwd).componentsDir, id, "MIGRATION.md");
     writeFileSync(migrationPath, migrationGuide, "utf-8");
     console.log(`WROTE components/${id}/MIGRATION.md`);
   }

@@ -1,10 +1,14 @@
 {
-  "$comment": "GENERATED FILE. Source: packages/core/src/schema.ts. Run `pnpm schema:emit` to regenerate. Do not hand-edit — the spec is the source of truth, and this schema is derived from the Zod contract, not the reverse.",
+  "$comment": "GENERATED FILE. Source: packages/core/src/schema.ts. Run `pnpm schema:emit` to regenerate. Do not hand-edit.",
   "$ref": "#/definitions/ComponentSpec",
   "definitions": {
     "ComponentSpec": {
       "type": "object",
       "properties": {
+        "schemaVersion": {
+          "type": "number",
+          "const": 2
+        },
         "id": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
@@ -43,6 +47,105 @@
         "description": {
           "type": "string",
           "minLength": 1
+        },
+        "guidance": {
+          "type": "object",
+          "properties": {
+            "use": {
+              "type": "string",
+              "minLength": 1
+            },
+            "avoid": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "use"
+          ],
+          "additionalProperties": false
+        },
+        "figma": {
+          "type": "object",
+          "properties": {
+            "componentSet": {
+              "type": "string",
+              "minLength": 1
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "additionalProperties": false
+        },
+        "code": {
+          "type": "object",
+          "properties": {
+            "react": {
+              "type": "object",
+              "properties": {
+                "package": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "export": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            "reactNative": {
+              "type": "object",
+              "properties": {
+                "package": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "export": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "contentConstraints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "part": {
+                "type": "string",
+                "minLength": 1
+              },
+              "maxLines": {
+                "type": "integer",
+                "exclusiveMinimum": 0
+              },
+              "truncation": {
+                "type": "string",
+                "enum": [
+                  "end",
+                  "none"
+                ]
+              },
+              "allowWrap": {
+                "type": "boolean"
+              },
+              "minHeight": {
+                "type": "string",
+                "pattern": "^\\{[a-zA-Z][a-zA-Z0-9]*(\\.[a-zA-Z0-9][a-zA-Z0-9]*)+\\}$"
+              }
+            },
+            "required": [
+              "part"
+            ],
+            "additionalProperties": false
+          }
         },
         "anatomy": {
           "type": "object",
@@ -137,6 +240,87 @@
                   "boolean",
                   "number"
                 ]
+              },
+              "valueGuidance": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "use": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "avoid": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "use"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "guidance": {
+                "type": "object",
+                "properties": {
+                  "use": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "avoid": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "related": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "deprecated": {
+                "type": "object",
+                "properties": {
+                  "since": {
+                    "type": "string",
+                    "pattern": "^\\d+\\.\\d+\\.\\d+$"
+                  },
+                  "replacement": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "since"
+                ],
+                "additionalProperties": false
+              },
+              "deprecatedValues": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "since": {
+                      "type": "string",
+                      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+                    },
+                    "replacement": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "since"
+                  ],
+                  "additionalProperties": false
+                }
               }
             },
             "required": [
@@ -348,6 +532,7 @@
         }
       },
       "required": [
+        "schemaVersion",
         "id",
         "name",
         "category",

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/config.schema.json",
+  "components": "contract",
+  "tokens": "../../tokens/tokens.json",
+  "packages": {
+    "react": "@acme/ds-react",
+    "reactNative": "@acme/ds-native"
+  },
+  "check": {
+    "code": {
+      "include": [
+        "src/**/*.tsx"
+      ],
+      "exclude": []
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import type { ComponentSpec, PropDef, TokenBinding } from "@ds-platform/core";
+import type { ComponentSpec, PropDef, TokenBinding } from "@dvl/core";
 
 export type BumpLevel = "major" | "minor" | "patch" | "none";
 
@@ -81,7 +81,7 @@ function bindingKey(b: TokenBinding): string {
  * A token binding is keyed by (part, when) — the slot it styles — not by
  * its properties. A new slot styled is a capability addition (minor); a
  * slot's properties changing or disappearing is a visual-only change
- * (patch), matching BUILD-PROMPT's "token change is patch" directly: it
+ * (patch), because a token change is visual only: it
  * never adds or removes what a consumer can DO with the component.
  */
 function diffTokens(before: TokenBinding[], after: TokenBinding[], changes: SpecChange[]): void {
@@ -168,7 +168,7 @@ function diffAccessibility(
  * Compares two versions of the same component spec and returns every
  * change found, each tagged with the bump level it implies on its own.
  * `deriveBump` then takes the highest. Pure — no I/O, no model calls:
- * this is the deterministic half of governance BUILD-PROMPT calls for.
+ * this is the deterministic half of governance.
  */
 export function diffSpecs(before: ComponentSpec, after: ComponentSpec): SpecChange[] {
   const changes: SpecChange[] = [];

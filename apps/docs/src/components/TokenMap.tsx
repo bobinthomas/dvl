@@ -1,5 +1,5 @@
-import type { ComponentSpec } from "@ds-platform/core/schema";
-import { resolveToken } from "@ds-platform/core/tokens";
+import type { ComponentSpec } from "@dvl/core/schema";
+import { resolveToken } from "@dvl/core/tokens";
 import { tokens } from "../tokens.js";
 
 function collectTokenRefs(spec: ComponentSpec): string[] {

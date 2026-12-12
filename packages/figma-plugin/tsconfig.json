@@ -4,7 +4,7 @@
     "outDir": "./.tsc-out",
     "rootDir": "./src",
     "lib": ["ES2022"],
-    "types": ["@figma/plugin-typings"]
+    "types": ["@figma/plugin-typings", "node"]
   },
   "include": ["src"],
   "references": [{ "path": "../core" }]

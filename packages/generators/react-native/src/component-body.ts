@@ -1,5 +1,5 @@
-import type { ComponentSpec, PropDef } from "@ds-platform/core";
-import { buildVariantUnion, defaultLiteral, tsTypeForProp } from "@ds-platform/core/typegen";
+import type { ComponentSpec, PropDef } from "@dvl/core";
+import { buildVariantUnion, defaultLiteral, tsTypeForProp } from "@dvl/core/typegen";
 import { variantProps, rnStates } from "./combos.js";
 
 function findProp(spec: ComponentSpec, name: string, type: PropDef["type"]): PropDef | undefined {

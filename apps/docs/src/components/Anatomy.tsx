@@ -1,4 +1,4 @@
-import type { ComponentSpec } from "@ds-platform/core/schema";
+import type { ComponentSpec } from "@dvl/core/schema";
 
 export function Anatomy({ spec }: { spec: ComponentSpec }) {
   return (

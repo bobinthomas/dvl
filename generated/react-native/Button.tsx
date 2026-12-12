@@ -1,12 +1,12 @@
 /**
  * GENERATED FILE. Do not edit by hand — your changes will be silently
  * overwritten. Source: components/button/spec.json (version 1.0.0).
- * Regenerate with `ds build button`. Behaviour that can't be
+ * Regenerate with `dvl build button`. Behaviour that can't be
  * expressed here belongs in overrides/button/.
  */
 // Every style value below is pre-resolved from tokens/tokens.json at
 // generation time, so this file's only runtime dependency is "react" and
-// "react-native" — no @ds-platform/core, no token tree.
+// "react-native" — no @dvl/core, no token tree.
 import * as React from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 

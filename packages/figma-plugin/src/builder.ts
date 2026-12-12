@@ -1,5 +1,5 @@
-import type { ComponentSpec } from "@ds-platform/core/schema";
-import { matchSelector } from "@ds-platform/core/selector";
+import type { ComponentSpec } from "@dvl/core/schema";
+import { matchSelector } from "@dvl/core/selector";
 import { variantName, type VariantCombo } from "./combos.js";
 import type { TokenVarInfo } from "./variables.js";
 

@@ -1,18 +1,11 @@
 import { describe, it, expect } from "vitest";
-import type { ComponentRequest } from "@ds-platform/core";
+import type { ReconcileTarget } from "./reconcile.js";
 import { reconcileRequest } from "./reconcile.js";
 import type { FigmaFileNode } from "./client.js";
 
-const REQUEST: ComponentRequest = {
-  id: "date-picker",
+const REQUEST: ReconcileTarget = {
   name: "DatePicker",
-  category: "forms",
-  problem: "Customers need to pick a pickup day.",
   expectedVariants: ["single", "range"],
-  status: "in-design",
-  requestedBy: "@pm-jamie",
-  requestedAt: "2026-08-01T00:00:00.000Z",
-  figmaFileKey: "abc123",
 };
 
 function fileWith(document: FigmaFileNode["document"]): FigmaFileNode {
@@ -87,7 +80,7 @@ describe("reconcileRequest", () => {
   });
 
   it("matches a variant child named in Figma's own \"Property=Value\" convention, not just the request's hyphenated spelling", () => {
-    const request: ComponentRequest = { ...REQUEST, expectedVariants: ["single", "with-range"] };
+    const request: ReconcileTarget = { ...REQUEST, expectedVariants: ["single", "with-range"] };
     const file = fileWith({
       id: "0:0",
       name: "Document",

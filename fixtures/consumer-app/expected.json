@@ -1,0 +1,54 @@
+{
+  "$comment": "The exact findings `check code` must report for this app (FR-REPO-10, FR-CHK-01). Line and column are 1-based and point at the offending prop, or at the element when the whole element is at fault. Files under src/clean must report nothing.",
+  "issues": [
+    {
+      "rule": "DVL-C001",
+      "file": "src/violations/C001.tsx",
+      "line": 1,
+      "column": 18,
+      "why": "Card is imported from the system package but is not a component in the contract"
+    },
+    {
+      "rule": "DVL-C002",
+      "file": "src/violations/C002.tsx",
+      "line": 6,
+      "column": 33,
+      "why": "tone is not a declared prop of Button"
+    },
+    {
+      "rule": "DVL-C003",
+      "file": "src/violations/C003.tsx",
+      "line": 6,
+      "column": 33,
+      "why": "ghost is not a value of variant"
+    },
+    {
+      "rule": "DVL-C004",
+      "file": "src/violations/C004.tsx",
+      "line": 7,
+      "column": 5,
+      "why": "tertiary with large is an invalid combination"
+    },
+    {
+      "rule": "DVL-C005",
+      "file": "src/violations/C005.tsx",
+      "line": 6,
+      "column": 10,
+      "why": "required prop onPress is missing"
+    },
+    {
+      "rule": "DVL-C006",
+      "file": "src/violations/C006.tsx",
+      "line": 6,
+      "column": 33,
+      "why": "size small is deprecated since 1.1.0, use medium"
+    },
+    {
+      "rule": "DVL-C007",
+      "file": "src/violations/C007.tsx",
+      "line": 7,
+      "column": 28,
+      "why": "raw colour in style on a system component"
+    }
+  ]
+}

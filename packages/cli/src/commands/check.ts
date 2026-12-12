@@ -1,13 +1,12 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadTokens } from "@ds-platform/core";
-import { compileTokensToCss, generateReact } from "@ds-platform/generator-react";
-import { generateReactNative } from "@ds-platform/generator-react-native";
-import { generateStories } from "@ds-platform/generator-stories";
-import { generateConformanceTests } from "@ds-platform/generator-tests";
+import { CLI_COMMAND, loadProjectConfig, loadTokens } from "@dvl/core";
+import { compileTokensToCss, generateReact } from "@dvl/generator-react";
+import { generateReactNative } from "@dvl/generator-react-native";
+import { generateStories } from "@dvl/generator-stories";
+import { generateConformanceTests } from "@dvl/generator-tests";
 import { idsToBuild, loadValidSpec } from "./build.js";
-import { loadDsConfig } from "../config.js";
 
 export interface CheckOptions {
   cwd: string;
@@ -20,7 +19,7 @@ interface Mismatch {
 
 function compareFile(diskPath: string, expected: string, mismatches: Mismatch[]): void {
   if (!existsSync(diskPath)) {
-    mismatches.push({ file: diskPath, reason: "missing on disk — run `ds build` to generate it" });
+    mismatches.push({ file: diskPath, reason: `missing on disk — run \`${CLI_COMMAND} build\` to generate it` });
     return;
   }
   const actual = readFileSync(diskPath, "utf-8");
@@ -28,7 +27,7 @@ function compareFile(diskPath: string, expected: string, mismatches: Mismatch[])
     mismatches.push({
       file: diskPath,
       reason:
-        "on-disk content does not match what the spec generates — run `ds build` to resync, or if this was a hand edit, revert it",
+        `on-disk content does not match what the spec generates — run \`${CLI_COMMAND} build\` to resync, or if this was a hand edit, revert it`,
     });
   }
 }
@@ -41,24 +40,24 @@ function compareFile(diskPath: string, expected: string, mismatches: Mismatch[])
  */
 export async function runCheck(id: string | undefined, options: CheckOptions): Promise<boolean> {
   const { cwd } = options;
+  const { config, componentsDir, tokensPath, outDir } = loadProjectConfig(cwd);
   const ids = idsToBuild(cwd, id);
   if (ids.length === 0) {
-    console.error(`no specs found under ${join(cwd, "components")}`);
+    console.error(`no specs found under ${componentsDir}`);
     return false;
   }
 
-  const config = loadDsConfig(cwd);
-  const tokens = loadTokens(join(cwd, "tokens", "tokens.json"));
-  const reactDir = join(cwd, "generated", "react");
-  const nativeDir = join(cwd, "generated", "react-native");
-  const storiesDir = join(cwd, "generated", "stories");
-  const testsDir = join(cwd, "generated", "tests");
-  const scratch = mkdtempSync(join(tmpdir(), "ds-check-"));
+  const tokens = loadTokens(tokensPath);
+  const reactDir = join(outDir, "react");
+  const nativeDir = join(outDir, "react-native");
+  const storiesDir = join(outDir, "stories");
+  const testsDir = join(outDir, "tests");
+  const scratch = mkdtempSync(join(tmpdir(), "sync-check-"));
   const mismatches: Mismatch[] = [];
   let allSpecsValid = true;
 
   try {
-    const expectedTokensCss = await compileTokensToCss(join(cwd, "tokens", "tokens.json"), scratch);
+    const expectedTokensCss = await compileTokensToCss(tokensPath, scratch);
     compareFile(join(reactDir, "tokens.css"), expectedTokensCss, mismatches);
 
     for (const componentId of ids) {
@@ -73,12 +72,12 @@ export async function runCheck(id: string | undefined, options: CheckOptions): P
       for (const file of generateReactNative(spec, tokens)) {
         compareFile(join(nativeDir, file.filePath), file.contents, mismatches);
       }
-      if (config.generation.code.include_storybook) {
+      if (config.generate.stories) {
         for (const file of generateStories(spec)) {
           compareFile(join(storiesDir, file.filePath), file.contents, mismatches);
         }
       }
-      if (config.generation.code.include_unit_tests) {
+      if (config.generate.tests) {
         for (const file of generateConformanceTests(spec)) {
           compareFile(join(testsDir, file.filePath), file.contents, mismatches);
         }
@@ -95,7 +94,7 @@ export async function runCheck(id: string | undefined, options: CheckOptions): P
 
   const ok = allSpecsValid && mismatches.length === 0;
   if (ok) {
-    console.log(`IN SYNC  generated/ matches what \`ds build\` produces for [${ids.join(", ")}]`);
+    console.log(`IN SYNC  generated/ matches what \`${CLI_COMMAND} build\` produces for [${ids.join(", ")}]`);
   }
   return ok;
 }

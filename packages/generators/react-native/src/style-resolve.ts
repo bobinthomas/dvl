@@ -1,6 +1,6 @@
-import type { ComponentSpec, TokenTree } from "@ds-platform/core";
-import { matchSelector, type SelectorContext } from "@ds-platform/core/selector";
-import { resolveToken } from "@ds-platform/core/tokens";
+import type { ComponentSpec, TokenTree } from "@dvl/core";
+import { matchSelector, type SelectorContext } from "@dvl/core/selector";
+import { resolveToken } from "@dvl/core/tokens";
 
 /**
  * CSS-flavored property name (as used in spec.tokens[].properties) -> RN

@@ -1,4 +1,4 @@
-import type { ComponentSpec, ComponentState } from "@ds-platform/core";
+import type { ComponentSpec, ComponentState } from "@dvl/core";
 import { cssPropertyName, dataAttrName, tokenRefToCssVar } from "./naming.js";
 import { generatedHeader } from "./header.js";
 

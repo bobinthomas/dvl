@@ -1,6 +1,6 @@
 import * as React from "react";
-import type { ComponentSpec } from "@ds-platform/core/schema";
-import { config } from "../config.js";
+import type { ComponentSpec } from "@dvl/core/schema";
+import { reactPackage } from "../config.js";
 
 function buildReactSnippet(spec: ComponentSpec): string {
   const example = spec.examples[0];
@@ -12,7 +12,7 @@ function buildReactSnippet(spec: ComponentSpec): string {
   const openTag = `<${spec.name}${attrs.length ? "\n  " + attrs.join("\n  ") : ""}${hasLabel ? "" : " /"}>`;
 
   const lines = [
-    `import { ${spec.name} } from "@delhivery/ds-react";`,
+    `import { ${spec.name} } from "${reactPackage}";`,
     "",
     hasLabel ? `${openTag}\n  ${spec.name}\n</${spec.name}>` : openTag,
   ];
@@ -29,7 +29,7 @@ const AVAILABLE_SNIPPETS: Record<string, (spec: ComponentSpec) => string> = {
 };
 
 export function CodeTabs({ spec }: { spec: ComponentSpec }) {
-  const platforms = config.documentation.code_examples.preferred_order;
+  const platforms = ["react", "react-native"];
   const [active, setActive] = React.useState(platforms.find((p) => AVAILABLE_SNIPPETS[p]) ?? platforms[0]);
   const [copied, setCopied] = React.useState(false);
 
@@ -62,16 +62,14 @@ export function CodeTabs({ spec }: { spec: ComponentSpec }) {
             </button>
           );
         })}
-        {config.documentation.code_examples.include_copy_button && (
-          <button
-            type="button"
-            className="copy-button"
-            disabled={!snippet}
-            onClick={handleCopy}
-          >
-            {copied ? "Copied" : "Copy"}
-          </button>
-        )}
+        <button
+          type="button"
+          className="copy-button"
+          disabled={!snippet}
+          onClick={handleCopy}
+        >
+          {copied ? "Copied" : "Copy"}
+        </button>
       </div>
       <pre className="code-block">
         <code>{snippet ?? `// ${PLATFORM_LABEL[active] ?? active} output isn't generated yet.`}</code>

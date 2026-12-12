@@ -1,7 +1,7 @@
 /**
  * GENERATED FILE. Do not edit by hand — your changes will be silently
  * overwritten. Source: components/button/spec.json (version 1.0.0).
- * Regenerate with `ds build button`.
+ * Regenerate with `dvl build button`.
  */
 import type { Meta, StoryObj } from "@storybook/react";
 import { Button } from "../react/Button.js";

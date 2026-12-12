@@ -1,5 +1,5 @@
-import type { ComponentSpec, PropDef } from "@ds-platform/core/schema";
-import { isCombinationValid } from "@ds-platform/core/invalid-combinations";
+import type { ComponentSpec, PropDef } from "@dvl/core/schema";
+import { isCombinationValid } from "@dvl/core/invalid-combinations";
 
 export interface VariantCombo {
   props: Record<string, string>;
