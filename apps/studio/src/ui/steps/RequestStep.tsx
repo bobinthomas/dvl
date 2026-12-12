@@ -2,12 +2,13 @@ import { useState } from "react";
 import { isError, type Need } from "../../core/types.js";
 import type { StepProps } from "../App.js";
 import { useStep } from "../useStep.js";
+import { isRecording, isReplay, replayRequest, setRecordedRequest } from "../replay.js";
 import { ErrorBox, Working } from "./common.js";
 
 const EXAMPLES = [
   {
     title: "Account settings",
-    request: "Account settings page: the user's avatar, name and email fields, a checkbox to get product updates by email, a badge showing their plan, and a save button that shows a saving status.",
+    request: "Account settings page: the user's avatar and name at the top, name and email fields, a checkbox to get product updates by email, a badge showing their plan, a bar showing how much storage they've used, and a save button that shows a saving status.",
   },
   {
     title: "Team invite",
@@ -16,11 +17,12 @@ const EXAMPLES = [
 ];
 
 export function RequestStep({ saved, update, decide, onUsage, onAuth }: StepProps) {
-  const [title, setTitle] = useState(saved.session.title);
-  const [request, setRequest] = useState(saved.session.request);
+  const [title, setTitle] = useState(saved.session.title || (isReplay() ? replayRequest().title : ""));
+  const [request, setRequest] = useState(saved.session.request || (isReplay() ? replayRequest().request : ""));
   const call = useStep<Need[]>("breakdown", "breakdown", saved, update, onUsage, onAuth);
 
   const submit = async () => {
+    if (isRecording()) setRecordedRequest(title, request);
     const res = await call.run({ request });
     if (res && !isError(res)) {
       decide(

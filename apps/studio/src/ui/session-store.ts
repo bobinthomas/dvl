@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { CLI_COMMAND } from "@dvl/core/brand";
 import type { Decision, Session } from "../core/types.js";
+import { isReplay } from "./replay.js";
 
-export const SESSION_KEY = `${CLI_COMMAND}-studio-session`;
+/** A replay never touches a real session: it uses its own key and always starts fresh. */
+export const SESSION_KEY = `${CLI_COMMAND}-studio-session${isReplay() ? "-replay" : ""}`;
 
 export type Stage = "request" | "breakdown" | "match" | "build" | "handoff";
 
@@ -27,7 +29,7 @@ export function newSession(): Saved {
 
 function load(): Saved {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
+    const raw = isReplay() ? null : localStorage.getItem(SESSION_KEY);
     if (raw) return JSON.parse(raw) as Saved;
   } catch {
     /* storage blocked or corrupt: start fresh */

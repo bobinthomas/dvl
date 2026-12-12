@@ -3,7 +3,7 @@ import { PRODUCT_NAME } from "@dvl/core/brand";
 import type { Usage } from "../core/types.js";
 import { ApiError, AuthError, api, getPasscode, type ContractResponse } from "./api.js";
 import { Passcode } from "./Passcode.js";
-import { isReplay } from "./replay.js";
+import { exportRecording, isRecording, isReplay, resetReplay } from "./replay.js";
 import { useSession, type Saved, type Stage } from "./session-store.js";
 import { RequestStep } from "./steps/RequestStep.js";
 import { BreakdownStep } from "./steps/BreakdownStep.js";
@@ -76,8 +76,9 @@ export function App() {
           <span className="chip muted">{(usage.inputTokens + usage.outputTokens).toLocaleString()} tokens</span>
           <button className="btn small" onClick={() => setShowLog((v) => !v)}>Decision log ({saved.session.log.length})</button>
           <button className="btn small" onClick={() => exportSession(saved)}>Export</button>
+          {isRecording() && <button className="btn small" onClick={exportRecording}>Export recording</button>}
           <ImportButton onLoad={replace} />
-          <button className="btn small" onClick={() => { if (saved.session.log.length === 0 || window.confirm("Start a new session? This one is cleared.")) reset(); }}>New</button>
+          <button className="btn small" onClick={() => { if (saved.session.log.length === 0 || window.confirm("Start a new session? This one is cleared.")) { resetReplay(); reset(); } }}>New</button>
         </div>
       </header>
       {isReplay() && <div className="banner">Replay of a recorded session. Nothing is sent to the model or GitHub.</div>}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { checkUsageTree, type UsageNode } from "@dvl/validator";
 import { checkSpecDraft } from "../../core/checks.js";
 import { printJsx } from "../../core/print-jsx.js";
-import type { MatchOutcome, Need, Session } from "../../core/types.js";
+import type { Attempt, MatchOutcome, Need, Session } from "../../core/types.js";
 import type { StepProps } from "../App.js";
 import { StepShell } from "../StepShell.js";
 import { useStep } from "../useStep.js";
@@ -81,7 +81,7 @@ function VerifyNeed({ saved, contract, update, decide, onUsage, onAuth, item, la
       proposal={
         <>
           {text !== undefined ? <JsonEditor label="Element tree (checked as you type)" value={text} onChange={setText} /> : <Code>{printJsx(tree)}</Code>}
-          {call.result.attempts.length > 1 && <AttemptHistory attempts={call.result.attempts.map((a) => a.findings.filter((f) => f.severity === "error").length)} />}
+          <CaughtByChecker attempts={call.result.attempts} />
         </>
       }
     />
@@ -126,7 +126,10 @@ function ProposeNeed({ saved, contract, update, decide, onUsage, onAuth, item, l
         text !== undefined ? (
           <JsonEditor label="Spec JSON (validated as you type)" value={text} onChange={setText} />
         ) : (
-          <SpecSummary spec={spec} />
+          <>
+            <SpecSummary spec={spec} />
+            <CaughtByChecker attempts={call.result.attempts} />
+          </>
         )
       }
     />
@@ -159,10 +162,24 @@ function SpecSummary({ spec }: { spec: Record<string, any> }) {
   );
 }
 
-function AttemptHistory({ attempts }: { attempts: number[] }) {
+/** The retries the person never had to ask for: what the checker rejected, and that the model then fixed it. */
+function CaughtByChecker({ attempts }: { attempts: Attempt<unknown>[] }) {
+  const earlier = attempts.slice(0, -1).filter((a) => a.findings.some((f) => f.severity === "error"));
+  if (earlier.length === 0) return null;
   return (
-    <p className="attempts muted small">
-      Attempts: {attempts.map((errors, i) => <span key={i} className={errors ? "bad" : "good"}>#{i + 1} {errors ? `${errors} error${errors === 1 ? "" : "s"}` : "clean"}</span>)}
-    </p>
+    <div className="caught">
+      <div className="panel-label">Caught by the checker before you saw it</div>
+      {earlier.map((a, i) => (
+        <div key={i} className="caught-attempt">
+          <span className="muted small">Attempt {i + 1}, sent back to the model:</span>
+          <ul>
+            {a.findings.filter((f) => f.severity === "error").map((f, j) => (
+              <li key={j}><code>{f.rule}</code> {f.message}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <span className="good small">Attempt {attempts.length}: all checks pass</span>
+    </div>
   );
 }

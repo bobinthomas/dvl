@@ -8,6 +8,6 @@
     "types": ["vite/client", "@cloudflare/workers-types", "node", "@testing-library/jest-dom/vitest"],
     "resolveJsonModule": true
   },
-  "include": ["src", "worker", "fixtures/*.ts", "vite.config.ts"],
+  "include": ["src", "worker", "fixtures/*.ts", "fixtures/replay/*.json", "vite.config.ts"],
   "references": [{ "path": "../../packages/core" }, { "path": "../../packages/validator" }]
 }

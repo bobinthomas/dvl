@@ -1,0 +1,3602 @@
+{
+  "title": "Account settings",
+  "request": "Account settings page: the user's avatar and name at the top, name and email fields, a checkbox to get product updates by email, a badge showing their plan, a bar showing how much storage they've used, and a save button that shows a saving status.",
+  "calls": [
+    {
+      "path": "contract",
+      "data": {
+        "specs": [
+          {
+            "schemaVersion": 2,
+            "id": "avatar",
+            "name": "Avatar",
+            "category": "data-display",
+            "status": "draft",
+            "version": "1.0.0",
+            "owner": "@ds-lead",
+            "description": "A round image or initials that represents a person.",
+            "guidance": {
+              "use": "Use next to a person's name in profiles, comments and member lists.",
+              "avoid": "Don't use for logos or product images."
+            },
+            "anatomy": {
+              "root": "image container",
+              "parts": [
+                {
+                  "name": "image",
+                  "description": "The person's photo.",
+                  "optional": true
+                },
+                {
+                  "name": "initials",
+                  "description": "Shown when there is no photo.",
+                  "optional": true
+                }
+              ]
+            },
+            "props": [
+              {
+                "name": "name",
+                "type": "string",
+                "description": "The person's full name; used for the initials and the alt text.",
+                "required": true,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              },
+              {
+                "name": "src",
+                "type": "string",
+                "description": "URL of the person's photo.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              },
+              {
+                "name": "size",
+                "type": "enum",
+                "description": "Diameter of the avatar.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "values": [
+                  "small",
+                  "medium",
+                  "large"
+                ],
+                "default": "medium",
+                "valueGuidance": {
+                  "small": {
+                    "use": "Lists and comments."
+                  },
+                  "medium": {
+                    "use": "Headers and cards."
+                  },
+                  "large": {
+                    "use": "Profile pages."
+                  }
+                }
+              }
+            ],
+            "states": [
+              "default"
+            ],
+            "invalidCombinations": [],
+            "tokens": [
+              {
+                "part": "root",
+                "when": {},
+                "properties": {
+                  "borderRadius": "{radius.pill}",
+                  "backgroundColor": "{color.brand.blue.100}"
+                }
+              },
+              {
+                "part": "initials",
+                "when": {},
+                "properties": {
+                  "color": "{color.brand.blue.600}"
+                }
+              },
+              {
+                "part": "initials",
+                "when": {
+                  "size": "small"
+                },
+                "properties": {
+                  "fontSize": "{fontSize.sm}"
+                }
+              },
+              {
+                "part": "initials",
+                "when": {
+                  "size": "medium"
+                },
+                "properties": {
+                  "fontSize": "{fontSize.md}"
+                }
+              },
+              {
+                "part": "initials",
+                "when": {
+                  "size": "large"
+                },
+                "properties": {
+                  "fontSize": "{fontSize.lg}"
+                }
+              }
+            ],
+            "accessibility": {
+              "role": "img",
+              "keyboard": {},
+              "aria": [],
+              "contrast": [],
+              "requirements": [
+                "Has alt text naming the person."
+              ]
+            },
+            "examples": [
+              {
+                "name": "Profile",
+                "props": {
+                  "name": "Ada Lovelace",
+                  "size": "large"
+                },
+                "state": "default"
+              },
+              {
+                "name": "size small",
+                "props": {
+                  "name": "Avatar",
+                  "size": "small"
+                },
+                "state": "default"
+              },
+              {
+                "name": "size medium",
+                "props": {
+                  "name": "Avatar",
+                  "size": "medium"
+                },
+                "state": "default"
+              }
+            ],
+            "overrides": {
+              "imports": []
+            }
+          },
+          {
+            "schemaVersion": 2,
+            "id": "badge",
+            "name": "Badge",
+            "category": "data-display",
+            "status": "draft",
+            "version": "1.0.0",
+            "owner": "@ds-lead",
+            "description": "A small label that shows a status, category or count.",
+            "guidance": {
+              "use": "Use to tag an item with a short status or category, such as a plan name, 'New' or 'Beta'.",
+              "avoid": "Don't use for actions; badges are not clickable. Don't use for long text."
+            },
+            "anatomy": {
+              "root": "inline element",
+              "parts": [
+                {
+                  "name": "label",
+                  "description": "The badge text.",
+                  "optional": false
+                }
+              ]
+            },
+            "props": [
+              {
+                "name": "tone",
+                "type": "enum",
+                "description": "Colour and meaning of the badge.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "values": [
+                  "neutral",
+                  "info",
+                  "success",
+                  "warning",
+                  "error"
+                ],
+                "default": "neutral",
+                "valueGuidance": {
+                  "neutral": {
+                    "use": "Categories and plan names."
+                  },
+                  "info": {
+                    "use": "New or informational tags."
+                  },
+                  "success": {
+                    "use": "Completed or active."
+                  },
+                  "warning": {
+                    "use": "Needs attention soon."
+                  },
+                  "error": {
+                    "use": "Failed or blocked."
+                  }
+                }
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "description": "Badge text, one or two words.",
+                "required": true,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              }
+            ],
+            "states": [
+              "default"
+            ],
+            "invalidCombinations": [],
+            "tokens": [
+              {
+                "part": "root",
+                "when": {},
+                "properties": {
+                  "borderRadius": "{radius.pill}",
+                  "paddingInline": "{spacing.sm}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {},
+                "properties": {
+                  "fontSize": "{fontSize.sm}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "tone": "neutral"
+                },
+                "properties": {
+                  "backgroundColor": "{color.brand.neutral.100}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "tone": "neutral"
+                },
+                "properties": {
+                  "color": "{color.brand.neutral.700}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "tone": "info"
+                },
+                "properties": {
+                  "backgroundColor": "{color.status.primary.bg}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "tone": "info"
+                },
+                "properties": {
+                  "color": "{color.status.primary.fg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "tone": "success"
+                },
+                "properties": {
+                  "backgroundColor": "{color.status.success.bg}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "tone": "success"
+                },
+                "properties": {
+                  "color": "{color.status.success.fg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "tone": "warning"
+                },
+                "properties": {
+                  "backgroundColor": "{color.status.warning.bg}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "tone": "warning"
+                },
+                "properties": {
+                  "color": "{color.status.warning.fg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "tone": "error"
+                },
+                "properties": {
+                  "backgroundColor": "{color.status.error.bg}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "tone": "error"
+                },
+                "properties": {
+                  "color": "{color.status.error.fg}"
+                }
+              }
+            ],
+            "accessibility": {
+              "role": "status",
+              "keyboard": {},
+              "aria": [],
+              "contrast": [
+                {
+                  "part": "label",
+                  "foreground": "{color.status.success.fg}",
+                  "background": "{color.status.success.bg}",
+                  "minRatio": 4.5
+                }
+              ],
+              "requirements": [
+                "Meaning is never conveyed by colour alone; the label says it."
+              ]
+            },
+            "examples": [
+              {
+                "name": "Plan",
+                "props": {
+                  "label": "Pro",
+                  "tone": "neutral"
+                },
+                "state": "default"
+              },
+              {
+                "name": "Active",
+                "props": {
+                  "label": "Active",
+                  "tone": "success"
+                },
+                "state": "default"
+              },
+              {
+                "name": "tone info",
+                "props": {
+                  "label": "Badge",
+                  "tone": "info"
+                },
+                "state": "default"
+              },
+              {
+                "name": "tone warning",
+                "props": {
+                  "label": "Badge",
+                  "tone": "warning"
+                },
+                "state": "default"
+              },
+              {
+                "name": "tone error",
+                "props": {
+                  "label": "Badge",
+                  "tone": "error"
+                },
+                "state": "default"
+              }
+            ],
+            "overrides": {
+              "imports": []
+            }
+          },
+          {
+            "schemaVersion": 2,
+            "id": "button",
+            "name": "Button",
+            "category": "actions",
+            "status": "stable",
+            "version": "1.0.0",
+            "owner": "@ds-lead",
+            "description": "Triggers an action or submits a form. The default choice when the user needs to make something happen right now.",
+            "guidance": {
+              "use": "Use for actions the user takes now: save, submit, continue, delete.",
+              "avoid": "Don't use for navigation to another page; use a link."
+            },
+            "anatomy": {
+              "root": "button element",
+              "parts": [
+                {
+                  "name": "label",
+                  "description": "The button's text content.",
+                  "optional": false
+                },
+                {
+                  "name": "icon",
+                  "description": "Optional leading icon.",
+                  "optional": true
+                },
+                {
+                  "name": "loader",
+                  "description": "Spinner shown in place of the label while loading.",
+                  "optional": true
+                }
+              ]
+            },
+            "props": [
+              {
+                "name": "variant",
+                "type": "enum",
+                "description": "Visual emphasis of the button. Primary for the main action on a screen, secondary for alternative actions, tertiary for low-emphasis inline actions.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "values": [
+                  "primary",
+                  "secondary",
+                  "tertiary"
+                ],
+                "default": "primary",
+                "valueGuidance": {
+                  "primary": {
+                    "use": "The single main action on a screen, such as Save."
+                  },
+                  "secondary": {
+                    "use": "Alternative actions next to a primary one, such as Cancel."
+                  },
+                  "tertiary": {
+                    "use": "Low-emphasis inline actions."
+                  }
+                }
+              },
+              {
+                "name": "size",
+                "type": "enum",
+                "description": "Controls padding and font scale.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "values": [
+                  "small",
+                  "medium",
+                  "large"
+                ],
+                "default": "medium",
+                "valueGuidance": {
+                  "small": {
+                    "use": "Dense tables and toolbars."
+                  },
+                  "medium": {
+                    "use": "Most forms and dialogs."
+                  },
+                  "large": {
+                    "use": "Hero calls to action."
+                  }
+                }
+              },
+              {
+                "name": "loading",
+                "type": "boolean",
+                "description": "Shows a loader in place of the label and disables interaction.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "default": false
+              },
+              {
+                "name": "disabled",
+                "type": "boolean",
+                "description": "Prevents interaction and applies disabled styling.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "default": false
+              },
+              {
+                "name": "onPress",
+                "type": "function",
+                "description": "Callback fired when the button is activated by click, tap, or keyboard.",
+                "required": true,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              }
+            ],
+            "states": [
+              "default",
+              "hover",
+              "active",
+              "focus",
+              "disabled",
+              "loading"
+            ],
+            "invalidCombinations": [
+              {
+                "variant": "tertiary",
+                "size": "large"
+              }
+            ],
+            "tokens": [
+              {
+                "part": "root",
+                "when": {},
+                "properties": {
+                  "borderRadius": "{radius.md}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "size": "small"
+                },
+                "properties": {
+                  "paddingBlock": "{spacing.sm}",
+                  "paddingInline": "{spacing.sm}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "size": "medium"
+                },
+                "properties": {
+                  "paddingBlock": "{spacing.sm}",
+                  "paddingInline": "{spacing.md}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "size": "large"
+                },
+                "properties": {
+                  "paddingBlock": "{spacing.md}",
+                  "paddingInline": "{spacing.lg}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "size": "small"
+                },
+                "properties": {
+                  "fontSize": "{fontSize.sm}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "size": "medium"
+                },
+                "properties": {
+                  "fontSize": "{fontSize.md}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "size": "large"
+                },
+                "properties": {
+                  "fontSize": "{fontSize.lg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "variant": "primary"
+                },
+                "properties": {
+                  "backgroundColor": "{color.action.primary.default.bg}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "variant": "primary"
+                },
+                "properties": {
+                  "color": "{color.action.primary.default.fg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "variant": "primary",
+                  "state": "hover"
+                },
+                "properties": {
+                  "backgroundColor": "{color.action.primary.hover.bg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "variant": "primary",
+                  "state": "disabled"
+                },
+                "properties": {
+                  "backgroundColor": "{color.action.primary.disabled.bg}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "variant": "primary",
+                  "state": "disabled"
+                },
+                "properties": {
+                  "color": "{color.action.primary.disabled.fg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "variant": "secondary"
+                },
+                "properties": {
+                  "backgroundColor": "{color.action.secondary.default.bg}",
+                  "borderColor": "{color.action.secondary.default.border}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "variant": "secondary"
+                },
+                "properties": {
+                  "color": "{color.action.secondary.default.fg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "variant": "secondary",
+                  "state": "hover"
+                },
+                "properties": {
+                  "backgroundColor": "{color.action.secondary.hover.bg}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "variant": "tertiary"
+                },
+                "properties": {
+                  "color": "{color.action.tertiary.default.fg}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "variant": "tertiary",
+                  "state": "hover"
+                },
+                "properties": {
+                  "color": "{color.action.tertiary.hover.fg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "variant": "primary",
+                  "state": "active"
+                },
+                "properties": {
+                  "backgroundColor": "{color.action.primary.hover.bg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "variant": "secondary",
+                  "state": "active"
+                },
+                "properties": {
+                  "backgroundColor": "{color.action.secondary.hover.bg}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "variant": "tertiary",
+                  "state": "active"
+                },
+                "properties": {
+                  "color": "{color.action.tertiary.hover.fg}"
+                }
+              }
+            ],
+            "accessibility": {
+              "role": "button",
+              "keyboard": {
+                "Enter": "activates the button",
+                "Space": "activates the button"
+              },
+              "aria": [
+                {
+                  "attribute": "aria-disabled",
+                  "condition": "true when disabled or loading is true"
+                },
+                {
+                  "attribute": "aria-busy",
+                  "condition": "true when loading is true"
+                }
+              ],
+              "contrast": [
+                {
+                  "part": "root",
+                  "foreground": "{color.action.primary.default.fg}",
+                  "background": "{color.action.primary.default.bg}",
+                  "minRatio": 4.5
+                },
+                {
+                  "part": "root",
+                  "foreground": "{color.action.secondary.default.fg}",
+                  "background": "{color.action.secondary.default.bg}",
+                  "minRatio": 4.5
+                }
+              ],
+              "requirements": [
+                "Minimum touch target 44x44dp on touch devices.",
+                "Color contrast at least 4.5:1 for label against background (WCAG AA).",
+                "Focus indicator visible when reached via keyboard."
+              ]
+            },
+            "examples": [
+              {
+                "name": "Primary / Medium",
+                "props": {
+                  "variant": "primary",
+                  "size": "medium"
+                },
+                "state": "default"
+              },
+              {
+                "name": "Primary / Hover",
+                "props": {
+                  "variant": "primary",
+                  "size": "medium"
+                },
+                "state": "hover"
+              },
+              {
+                "name": "Primary / Disabled",
+                "props": {
+                  "variant": "primary",
+                  "size": "medium",
+                  "disabled": true
+                },
+                "state": "disabled"
+              },
+              {
+                "name": "Primary / Loading",
+                "props": {
+                  "variant": "primary",
+                  "size": "medium",
+                  "loading": true
+                },
+                "state": "loading"
+              },
+              {
+                "name": "Secondary / Medium",
+                "props": {
+                  "variant": "secondary",
+                  "size": "medium"
+                },
+                "state": "default"
+              },
+              {
+                "name": "Tertiary / Small",
+                "props": {
+                  "variant": "tertiary",
+                  "size": "small"
+                },
+                "state": "default"
+              },
+              {
+                "name": "Primary / Large",
+                "props": {
+                  "variant": "primary",
+                  "size": "large"
+                },
+                "state": "default"
+              }
+            ],
+            "overrides": {
+              "imports": []
+            }
+          },
+          {
+            "schemaVersion": 2,
+            "id": "card",
+            "name": "Card",
+            "category": "layout",
+            "status": "draft",
+            "version": "1.0.0",
+            "owner": "@ds-lead",
+            "description": "A bordered surface that groups related content and actions into one unit.",
+            "guidance": {
+              "use": "Use to group a section of a page, such as a settings group, a summary or an item in a grid.",
+              "avoid": "Don't nest cards inside cards; use a Stack inside one card instead."
+            },
+            "anatomy": {
+              "root": "container",
+              "parts": [
+                {
+                  "name": "header",
+                  "description": "Optional title area.",
+                  "optional": true
+                },
+                {
+                  "name": "body",
+                  "description": "The card's content.",
+                  "optional": false
+                }
+              ]
+            },
+            "props": [
+              {
+                "name": "title",
+                "type": "string",
+                "description": "Optional heading shown in the card header.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "guidance": {
+                  "use": "Use a short noun phrase such as 'Profile' or 'Notifications'."
+                }
+              },
+              {
+                "name": "padding",
+                "type": "enum",
+                "description": "Inner spacing of the card.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "values": [
+                  "compact",
+                  "comfortable"
+                ],
+                "default": "comfortable",
+                "valueGuidance": {
+                  "compact": {
+                    "use": "Dense lists and dashboards."
+                  },
+                  "comfortable": {
+                    "use": "Settings pages and forms."
+                  }
+                }
+              },
+              {
+                "name": "children",
+                "type": "node",
+                "description": "The card's content.",
+                "required": true,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              }
+            ],
+            "states": [
+              "default"
+            ],
+            "invalidCombinations": [],
+            "tokens": [
+              {
+                "part": "root",
+                "when": {},
+                "properties": {
+                  "backgroundColor": "{color.brand.neutral.0}",
+                  "borderColor": "{color.brand.neutral.300}",
+                  "borderRadius": "{radius.md}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "padding": "compact"
+                },
+                "properties": {
+                  "padding": "{spacing.sm}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "padding": "comfortable"
+                },
+                "properties": {
+                  "padding": "{spacing.lg}"
+                }
+              }
+            ],
+            "accessibility": {
+              "role": "region",
+              "keyboard": {},
+              "aria": [],
+              "contrast": [],
+              "requirements": []
+            },
+            "examples": [
+              {
+                "name": "Settings section",
+                "props": {
+                  "title": "Profile",
+                  "padding": "comfortable"
+                },
+                "state": "default"
+              },
+              {
+                "name": "padding compact",
+                "props": {
+                  "padding": "compact"
+                },
+                "state": "default"
+              }
+            ],
+            "overrides": {
+              "imports": []
+            }
+          },
+          {
+            "schemaVersion": 2,
+            "id": "checkbox",
+            "name": "Checkbox",
+            "category": "forms",
+            "status": "draft",
+            "version": "1.0.0",
+            "owner": "@ds-lead",
+            "description": "A box the user ticks to turn a single option on or off.",
+            "guidance": {
+              "use": "Use for an independent yes/no choice, such as agreeing to terms or turning on email notifications.",
+              "avoid": "Don't use for an action that takes effect immediately and needs feedback; use a Button."
+            },
+            "anatomy": {
+              "root": "label element",
+              "parts": [
+                {
+                  "name": "box",
+                  "description": "The square control.",
+                  "optional": false
+                },
+                {
+                  "name": "label",
+                  "description": "Text describing the option.",
+                  "optional": false
+                }
+              ]
+            },
+            "props": [
+              {
+                "name": "label",
+                "type": "string",
+                "description": "Text describing what the option does.",
+                "required": true,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              },
+              {
+                "name": "checked",
+                "type": "boolean",
+                "description": "Whether the box is ticked.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "default": false
+              },
+              {
+                "name": "onChange",
+                "type": "function",
+                "description": "Called with the new checked value.",
+                "required": true,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              },
+              {
+                "name": "disabled",
+                "type": "boolean",
+                "description": "Prevents changing the value.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "default": false
+              }
+            ],
+            "states": [
+              "default",
+              "disabled"
+            ],
+            "invalidCombinations": [],
+            "tokens": [
+              {
+                "part": "box",
+                "when": {},
+                "properties": {
+                  "borderColor": "{color.brand.neutral.300}",
+                  "borderRadius": "{radius.md}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {},
+                "properties": {
+                  "color": "{color.brand.neutral.900}",
+                  "fontSize": "{fontSize.md}"
+                }
+              }
+            ],
+            "accessibility": {
+              "role": "checkbox",
+              "keyboard": {
+                "Space": "toggles the checkbox"
+              },
+              "aria": [],
+              "contrast": [],
+              "requirements": [
+                "Clicking the label toggles the box."
+              ]
+            },
+            "examples": [
+              {
+                "name": "Notifications",
+                "props": {
+                  "label": "Email me about updates",
+                  "checked": true
+                },
+                "state": "default"
+              },
+              {
+                "name": "Disabled",
+                "props": {
+                  "label": "Checkbox",
+                  "disabled": true
+                },
+                "state": "disabled"
+              }
+            ],
+            "overrides": {
+              "imports": []
+            }
+          },
+          {
+            "schemaVersion": 2,
+            "id": "input",
+            "name": "Input",
+            "category": "forms",
+            "status": "draft",
+            "version": "1.0.0",
+            "owner": "@ds-lead",
+            "description": "A single-line text field with a label, for names, emails and other short text.",
+            "guidance": {
+              "use": "Use when the user types a short free-form value such as a name, email address or search term.",
+              "avoid": "Don't use for choosing from a fixed list; use Select. Don't use for yes/no; use Checkbox."
+            },
+            "anatomy": {
+              "root": "field",
+              "parts": [
+                {
+                  "name": "label",
+                  "description": "Visible label above the field.",
+                  "optional": false
+                },
+                {
+                  "name": "control",
+                  "description": "The text box.",
+                  "optional": false
+                },
+                {
+                  "name": "hint",
+                  "description": "Help or error text below.",
+                  "optional": true
+                }
+              ]
+            },
+            "props": [
+              {
+                "name": "label",
+                "type": "string",
+                "description": "Visible label for the field.",
+                "required": true,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              },
+              {
+                "name": "type",
+                "type": "enum",
+                "description": "What kind of text the field takes.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "values": [
+                  "text",
+                  "email",
+                  "password",
+                  "search"
+                ],
+                "default": "text",
+                "valueGuidance": {
+                  "text": {
+                    "use": "Names and other free text."
+                  },
+                  "email": {
+                    "use": "Email addresses; enables the email keyboard on mobile."
+                  },
+                  "password": {
+                    "use": "Secrets; hides the typed characters."
+                  },
+                  "search": {
+                    "use": "Search boxes."
+                  }
+                }
+              },
+              {
+                "name": "value",
+                "type": "string",
+                "description": "Current value.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              },
+              {
+                "name": "onChange",
+                "type": "function",
+                "description": "Called with the new value as the user types.",
+                "required": true,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              },
+              {
+                "name": "error",
+                "type": "string",
+                "description": "Error message; shows the field in its error style.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "guidance": {
+                  "use": "Say what is wrong and how to fix it."
+                }
+              },
+              {
+                "name": "disabled",
+                "type": "boolean",
+                "description": "Prevents editing.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "default": false
+              }
+            ],
+            "states": [
+              "default",
+              "disabled"
+            ],
+            "invalidCombinations": [],
+            "tokens": [
+              {
+                "part": "control",
+                "when": {},
+                "properties": {
+                  "borderColor": "{color.brand.neutral.300}",
+                  "borderRadius": "{radius.md}",
+                  "paddingInline": "{spacing.sm}",
+                  "fontSize": "{fontSize.md}"
+                }
+              },
+              {
+                "part": "control",
+                "when": {
+                  "state": "disabled"
+                },
+                "properties": {
+                  "backgroundColor": "{color.brand.neutral.100}"
+                }
+              },
+              {
+                "part": "hint",
+                "when": {},
+                "properties": {
+                  "color": "{color.brand.neutral.500}",
+                  "fontSize": "{fontSize.sm}"
+                }
+              }
+            ],
+            "accessibility": {
+              "role": "textbox",
+              "keyboard": {},
+              "aria": [],
+              "contrast": [],
+              "requirements": [
+                "The label is programmatically associated with the field.",
+                "Errors are announced to screen readers."
+              ]
+            },
+            "examples": [
+              {
+                "name": "Email",
+                "props": {
+                  "label": "Email",
+                  "type": "email"
+                },
+                "state": "default"
+              },
+              {
+                "name": "type text",
+                "props": {
+                  "label": "Input",
+                  "type": "text"
+                },
+                "state": "default"
+              },
+              {
+                "name": "type password",
+                "props": {
+                  "label": "Input",
+                  "type": "password"
+                },
+                "state": "default"
+              },
+              {
+                "name": "type search",
+                "props": {
+                  "label": "Input",
+                  "type": "search"
+                },
+                "state": "default"
+              },
+              {
+                "name": "Disabled",
+                "props": {
+                  "label": "Input",
+                  "disabled": true
+                },
+                "state": "disabled"
+              }
+            ],
+            "overrides": {
+              "imports": []
+            }
+          },
+          {
+            "schemaVersion": 2,
+            "id": "select",
+            "name": "Select",
+            "category": "forms",
+            "status": "draft",
+            "version": "1.0.0",
+            "owner": "@ds-lead",
+            "description": "Lets the user pick one option from a list in a dropdown.",
+            "guidance": {
+              "use": "Use when the user chooses one value from a known list of four or more options, such as a country or a plan.",
+              "avoid": "Don't use for two or three options that fit on screen, or for a yes/no choice; use Checkbox."
+            },
+            "anatomy": {
+              "root": "field",
+              "parts": [
+                {
+                  "name": "label",
+                  "description": "Visible label.",
+                  "optional": false
+                },
+                {
+                  "name": "trigger",
+                  "description": "The closed control showing the current value.",
+                  "optional": false
+                },
+                {
+                  "name": "menu",
+                  "description": "The list of options.",
+                  "optional": false
+                }
+              ]
+            },
+            "props": [
+              {
+                "name": "label",
+                "type": "string",
+                "description": "Visible label for the field.",
+                "required": true,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              },
+              {
+                "name": "options",
+                "type": "string",
+                "description": "Comma-separated list of options to choose from.",
+                "required": true,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              },
+              {
+                "name": "value",
+                "type": "string",
+                "description": "The selected option.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              },
+              {
+                "name": "onChange",
+                "type": "function",
+                "description": "Called with the newly selected option.",
+                "required": true,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              },
+              {
+                "name": "disabled",
+                "type": "boolean",
+                "description": "Prevents changing the value.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "default": false
+              }
+            ],
+            "states": [
+              "default",
+              "disabled"
+            ],
+            "invalidCombinations": [],
+            "tokens": [
+              {
+                "part": "trigger",
+                "when": {},
+                "properties": {
+                  "borderColor": "{color.brand.neutral.300}",
+                  "borderRadius": "{radius.md}",
+                  "paddingInline": "{spacing.sm}",
+                  "fontSize": "{fontSize.md}"
+                }
+              }
+            ],
+            "accessibility": {
+              "role": "combobox",
+              "keyboard": {
+                "ArrowDown": "opens the menu and moves to the next option",
+                "Enter": "selects the focused option",
+                "Escape": "closes the menu"
+              },
+              "aria": [],
+              "contrast": [],
+              "requirements": [
+                "Fully operable with the keyboard."
+              ]
+            },
+            "examples": [
+              {
+                "name": "Plan",
+                "props": {
+                  "label": "Plan",
+                  "options": "Free,Pro,Team"
+                },
+                "state": "default"
+              },
+              {
+                "name": "Disabled",
+                "props": {
+                  "label": "Select",
+                  "options": "One,Two,Three",
+                  "disabled": true
+                },
+                "state": "disabled"
+              }
+            ],
+            "overrides": {
+              "imports": []
+            }
+          },
+          {
+            "schemaVersion": 2,
+            "id": "stack",
+            "name": "Stack",
+            "category": "layout",
+            "status": "draft",
+            "version": "1.0.0",
+            "owner": "@ds-lead",
+            "description": "Arranges children in a row or column with consistent spacing between them.",
+            "guidance": {
+              "use": "Use to lay out a group of components vertically or horizontally: form fields, button groups, lists of cards.",
+              "avoid": "Don't use to add spacing around a single element."
+            },
+            "anatomy": {
+              "root": "container",
+              "parts": [
+                {
+                  "name": "item",
+                  "description": "Each child placed in the stack.",
+                  "optional": false
+                }
+              ]
+            },
+            "props": [
+              {
+                "name": "direction",
+                "type": "enum",
+                "description": "Whether children flow vertically or horizontally.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "values": [
+                  "vertical",
+                  "horizontal"
+                ],
+                "default": "vertical",
+                "valueGuidance": {
+                  "vertical": {
+                    "use": "Forms, settings lists and page sections."
+                  },
+                  "horizontal": {
+                    "use": "Button groups, toolbars and inline chips."
+                  }
+                }
+              },
+              {
+                "name": "gap",
+                "type": "enum",
+                "description": "Space between children.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "values": [
+                  "small",
+                  "medium",
+                  "large"
+                ],
+                "default": "medium",
+                "valueGuidance": {
+                  "small": {
+                    "use": "Tightly related items such as a label and its value."
+                  },
+                  "medium": {
+                    "use": "Fields in a form."
+                  },
+                  "large": {
+                    "use": "Separate sections of a page."
+                  }
+                }
+              },
+              {
+                "name": "children",
+                "type": "node",
+                "description": "The items to arrange.",
+                "required": true,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              }
+            ],
+            "states": [
+              "default"
+            ],
+            "invalidCombinations": [],
+            "tokens": [
+              {
+                "part": "root",
+                "when": {
+                  "gap": "small"
+                },
+                "properties": {
+                  "gap": "{spacing.sm}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "gap": "medium"
+                },
+                "properties": {
+                  "gap": "{spacing.md}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "gap": "large"
+                },
+                "properties": {
+                  "gap": "{spacing.lg}"
+                }
+              }
+            ],
+            "accessibility": {
+              "role": "group",
+              "keyboard": {},
+              "aria": [],
+              "contrast": [],
+              "requirements": []
+            },
+            "examples": [
+              {
+                "name": "Vertical form",
+                "props": {
+                  "direction": "vertical",
+                  "gap": "medium"
+                },
+                "state": "default"
+              },
+              {
+                "name": "Button row",
+                "props": {
+                  "direction": "horizontal",
+                  "gap": "small"
+                },
+                "state": "default"
+              },
+              {
+                "name": "gap large",
+                "props": {
+                  "gap": "large"
+                },
+                "state": "default"
+              }
+            ],
+            "overrides": {
+              "imports": []
+            }
+          },
+          {
+            "schemaVersion": 2,
+            "id": "status-indicator",
+            "name": "StatusIndicator",
+            "category": "feedback",
+            "status": "draft",
+            "version": "1.0.0",
+            "owner": "product team",
+            "description": "A standardized status indicator to provide visual cues for ongoing actions, such as saving, loading, or processing, to keep users informed about the progress of their requests.",
+            "guidance": {
+              "use": "Use to show the progress or result of an ongoing action, such as saving, loading or an error after submit.",
+              "avoid": "Don't use for permanent labels; use Badge."
+            },
+            "anatomy": {
+              "root": "status-indicator",
+              "parts": [
+                {
+                  "name": "icon",
+                  "description": "The icon representing the status",
+                  "optional": false
+                },
+                {
+                  "name": "label",
+                  "description": "The text label describing the status",
+                  "optional": true
+                }
+              ]
+            },
+            "props": [
+              {
+                "name": "variant",
+                "type": "enum",
+                "description": "The variant of the status indicator",
+                "required": true,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "values": [
+                  "primary",
+                  "success",
+                  "error",
+                  "loading",
+                  "warning"
+                ],
+                "valueGuidance": {
+                  "primary": {
+                    "use": "Neutral information."
+                  },
+                  "success": {
+                    "use": "The action finished, such as 'Saved'."
+                  },
+                  "error": {
+                    "use": "The action failed."
+                  },
+                  "loading": {
+                    "use": "The action is in progress, such as 'Saving…'."
+                  },
+                  "warning": {
+                    "use": "Something needs attention."
+                  }
+                }
+              },
+              {
+                "name": "size",
+                "type": "enum",
+                "description": "The size of the status indicator",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "values": [
+                  "small",
+                  "medium",
+                  "large"
+                ]
+              }
+            ],
+            "states": [
+              "default",
+              "loading"
+            ],
+            "invalidCombinations": [
+              {
+                "state": "loading",
+                "variant": "success"
+              },
+              {
+                "state": "loading",
+                "variant": "error"
+              }
+            ],
+            "tokens": [
+              {
+                "part": "root",
+                "when": {},
+                "properties": {
+                  "borderRadius": "{radius.pill}",
+                  "paddingBlock": "{spacing.xs}",
+                  "paddingInline": "{spacing.md}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "variant": "primary"
+                },
+                "properties": {
+                  "backgroundColor": "{color.status.primary.bg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "variant": "success"
+                },
+                "properties": {
+                  "backgroundColor": "{color.status.success.bg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "variant": "error"
+                },
+                "properties": {
+                  "backgroundColor": "{color.status.error.bg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "variant": "warning"
+                },
+                "properties": {
+                  "backgroundColor": "{color.status.warning.bg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": {
+                  "variant": "loading"
+                },
+                "properties": {
+                  "backgroundColor": "{color.status.loading.bg}"
+                }
+              },
+              {
+                "part": "icon",
+                "when": {
+                  "variant": "primary"
+                },
+                "properties": {
+                  "color": "{color.status.primary.fg}",
+                  "size": "{fontSize.sm}"
+                }
+              },
+              {
+                "part": "icon",
+                "when": {
+                  "variant": "success"
+                },
+                "properties": {
+                  "color": "{color.status.success.fg}",
+                  "size": "{fontSize.sm}"
+                }
+              },
+              {
+                "part": "icon",
+                "when": {
+                  "variant": "error"
+                },
+                "properties": {
+                  "color": "{color.status.error.fg}",
+                  "size": "{fontSize.sm}"
+                }
+              },
+              {
+                "part": "icon",
+                "when": {
+                  "variant": "warning"
+                },
+                "properties": {
+                  "color": "{color.status.warning.fg}",
+                  "size": "{fontSize.sm}"
+                }
+              },
+              {
+                "part": "icon",
+                "when": {
+                  "variant": "loading"
+                },
+                "properties": {
+                  "color": "{color.status.loading.fg}",
+                  "size": "{fontSize.sm}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "variant": "primary"
+                },
+                "properties": {
+                  "color": "{color.status.primary.fg}",
+                  "fontSize": "{fontSize.sm}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "variant": "success"
+                },
+                "properties": {
+                  "color": "{color.status.success.fg}",
+                  "fontSize": "{fontSize.sm}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "variant": "error"
+                },
+                "properties": {
+                  "color": "{color.status.error.fg}",
+                  "fontSize": "{fontSize.sm}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "variant": "warning"
+                },
+                "properties": {
+                  "color": "{color.status.warning.fg}",
+                  "fontSize": "{fontSize.sm}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {
+                  "variant": "loading"
+                },
+                "properties": {
+                  "color": "{color.status.loading.fg}",
+                  "fontSize": "{fontSize.sm}"
+                }
+              }
+            ],
+            "accessibility": {
+              "role": "status",
+              "keyboard": {},
+              "aria": [
+                {
+                  "attribute": "aria-label",
+                  "condition": "label is present"
+                }
+              ],
+              "contrast": [
+                {
+                  "part": "icon",
+                  "foreground": "{color.status.primary.fg}",
+                  "background": "{color.status.primary.bg}",
+                  "minRatio": 4.5
+                },
+                {
+                  "part": "icon",
+                  "foreground": "{color.status.success.fg}",
+                  "background": "{color.status.success.bg}",
+                  "minRatio": 4.5
+                },
+                {
+                  "part": "icon",
+                  "foreground": "{color.status.error.fg}",
+                  "background": "{color.status.error.bg}",
+                  "minRatio": 4.5
+                },
+                {
+                  "part": "icon",
+                  "foreground": "{color.status.warning.fg}",
+                  "background": "{color.status.warning.bg}",
+                  "minRatio": 4.5
+                },
+                {
+                  "part": "icon",
+                  "foreground": "{color.status.loading.fg}",
+                  "background": "{color.status.loading.bg}",
+                  "minRatio": 4.5
+                },
+                {
+                  "part": "label",
+                  "foreground": "{color.status.primary.fg}",
+                  "background": "{color.status.primary.bg}",
+                  "minRatio": 4.5
+                },
+                {
+                  "part": "label",
+                  "foreground": "{color.status.success.fg}",
+                  "background": "{color.status.success.bg}",
+                  "minRatio": 4.5
+                },
+                {
+                  "part": "label",
+                  "foreground": "{color.status.error.fg}",
+                  "background": "{color.status.error.bg}",
+                  "minRatio": 4.5
+                },
+                {
+                  "part": "label",
+                  "foreground": "{color.status.warning.fg}",
+                  "background": "{color.status.warning.bg}",
+                  "minRatio": 4.5
+                },
+                {
+                  "part": "label",
+                  "foreground": "{color.status.loading.fg}",
+                  "background": "{color.status.loading.bg}",
+                  "minRatio": 4.5
+                }
+              ],
+              "requirements": []
+            },
+            "examples": [
+              {
+                "name": "Loading status indicator",
+                "description": "A status indicator showing a loading state",
+                "props": {
+                  "variant": "loading",
+                  "size": "medium"
+                },
+                "state": "loading"
+              },
+              {
+                "name": "Success status indicator",
+                "description": "A status indicator showing a success state",
+                "props": {
+                  "variant": "success",
+                  "size": "small"
+                },
+                "state": "default"
+              },
+              {
+                "name": "Primary status indicator",
+                "description": "A status indicator showing the primary state, large size",
+                "props": {
+                  "variant": "primary",
+                  "size": "large"
+                },
+                "state": "default"
+              },
+              {
+                "name": "Error status indicator",
+                "description": "A status indicator showing an error state",
+                "props": {
+                  "variant": "error"
+                },
+                "state": "default"
+              },
+              {
+                "name": "Warning status indicator",
+                "description": "A status indicator showing a warning state",
+                "props": {
+                  "variant": "warning"
+                },
+                "state": "default"
+              }
+            ],
+            "overrides": {
+              "imports": []
+            }
+          },
+          {
+            "schemaVersion": 2,
+            "id": "text",
+            "name": "Text",
+            "category": "data-display",
+            "status": "draft",
+            "version": "1.0.0",
+            "owner": "@ds-lead",
+            "description": "Displays a run of text in one of the type styles: headings, body copy, labels and captions.",
+            "guidance": {
+              "use": "Use for any text on a screen: page titles, section headings, paragraphs, field labels, help text and captions.",
+              "avoid": "Don't use for text inside another component that already has a label or content slot."
+            },
+            "anatomy": {
+              "root": "text element",
+              "parts": [
+                {
+                  "name": "content",
+                  "description": "The text itself.",
+                  "optional": false
+                }
+              ]
+            },
+            "props": [
+              {
+                "name": "variant",
+                "type": "enum",
+                "description": "Which type style the text uses.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "values": [
+                  "heading",
+                  "body",
+                  "label",
+                  "caption"
+                ],
+                "default": "body",
+                "valueGuidance": {
+                  "heading": {
+                    "use": "Page or section titles."
+                  },
+                  "body": {
+                    "use": "Paragraphs and general reading text."
+                  },
+                  "label": {
+                    "use": "Short labels next to values or controls."
+                  },
+                  "caption": {
+                    "use": "Secondary help text, hints and metadata."
+                  }
+                }
+              },
+              {
+                "name": "tone",
+                "type": "enum",
+                "description": "Text colour emphasis.",
+                "required": false,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ],
+                "values": [
+                  "default",
+                  "muted"
+                ],
+                "default": "default",
+                "valueGuidance": {
+                  "default": {
+                    "use": "Primary reading text."
+                  },
+                  "muted": {
+                    "use": "Secondary or supporting text such as hints and timestamps."
+                  }
+                }
+              },
+              {
+                "name": "children",
+                "type": "node",
+                "description": "The text content.",
+                "required": true,
+                "platforms": [
+                  "react",
+                  "react-native"
+                ]
+              }
+            ],
+            "states": [
+              "default"
+            ],
+            "invalidCombinations": [],
+            "tokens": [
+              {
+                "part": "content",
+                "when": {
+                  "tone": "default"
+                },
+                "properties": {
+                  "color": "{color.brand.neutral.900}"
+                }
+              },
+              {
+                "part": "content",
+                "when": {
+                  "tone": "muted"
+                },
+                "properties": {
+                  "color": "{color.brand.neutral.500}"
+                }
+              },
+              {
+                "part": "content",
+                "when": {
+                  "variant": "heading"
+                },
+                "properties": {
+                  "fontSize": "{fontSize.lg}"
+                }
+              },
+              {
+                "part": "content",
+                "when": {
+                  "variant": "body"
+                },
+                "properties": {
+                  "fontSize": "{fontSize.md}"
+                }
+              },
+              {
+                "part": "content",
+                "when": {
+                  "variant": "label"
+                },
+                "properties": {
+                  "fontSize": "{fontSize.sm}"
+                }
+              },
+              {
+                "part": "content",
+                "when": {
+                  "variant": "caption"
+                },
+                "properties": {
+                  "fontSize": "{fontSize.sm}"
+                }
+              }
+            ],
+            "accessibility": {
+              "role": "text",
+              "keyboard": {},
+              "aria": [],
+              "contrast": [
+                {
+                  "part": "content",
+                  "foreground": "{color.brand.neutral.900}",
+                  "background": "{color.brand.neutral.0}",
+                  "minRatio": 4.5
+                }
+              ],
+              "requirements": [
+                "Text colour meets 4.5:1 against the page background."
+              ]
+            },
+            "examples": [
+              {
+                "name": "Heading",
+                "props": {
+                  "variant": "heading"
+                },
+                "state": "default"
+              },
+              {
+                "name": "Muted caption",
+                "props": {
+                  "variant": "caption",
+                  "tone": "muted"
+                },
+                "state": "default"
+              },
+              {
+                "name": "variant body",
+                "props": {
+                  "variant": "body"
+                },
+                "state": "default"
+              },
+              {
+                "name": "variant label",
+                "props": {
+                  "variant": "label"
+                },
+                "state": "default"
+              }
+            ],
+            "overrides": {
+              "imports": []
+            }
+          }
+        ],
+        "tokens": {
+          "color": {
+            "brand": {
+              "blue": {
+                "100": {
+                  "$value": "#E6EEFF",
+                  "$type": "color"
+                },
+                "500": {
+                  "$value": "#0052CC",
+                  "$type": "color"
+                },
+                "600": {
+                  "$value": "#003D99",
+                  "$type": "color"
+                }
+              },
+              "neutral": {
+                "0": {
+                  "$value": "#FFFFFF",
+                  "$type": "color"
+                },
+                "100": {
+                  "$value": "#F4F5F7",
+                  "$type": "color"
+                },
+                "300": {
+                  "$value": "#DFE1E6",
+                  "$type": "color"
+                },
+                "500": {
+                  "$value": "#6B778C",
+                  "$type": "color"
+                },
+                "700": {
+                  "$value": "#42526E",
+                  "$type": "color"
+                },
+                "900": {
+                  "$value": "#172B4D",
+                  "$type": "color"
+                }
+              }
+            },
+            "status": {
+              "primary": {
+                "fg": {
+                  "$value": "#1D4ED8",
+                  "$type": "color"
+                },
+                "bg": {
+                  "$value": "#EFF6FF",
+                  "$type": "color"
+                }
+              },
+              "success": {
+                "fg": {
+                  "$value": "#15803D",
+                  "$type": "color"
+                },
+                "bg": {
+                  "$value": "#F0FDF4",
+                  "$type": "color"
+                }
+              },
+              "error": {
+                "fg": {
+                  "$value": "#B91C1C",
+                  "$type": "color"
+                },
+                "bg": {
+                  "$value": "#FEF2F2",
+                  "$type": "color"
+                }
+              },
+              "warning": {
+                "fg": {
+                  "$value": "#B45309",
+                  "$type": "color"
+                },
+                "bg": {
+                  "$value": "#FFFBEB",
+                  "$type": "color"
+                }
+              },
+              "loading": {
+                "fg": {
+                  "$value": "#475569",
+                  "$type": "color"
+                },
+                "bg": {
+                  "$value": "#F1F5F9",
+                  "$type": "color"
+                }
+              }
+            },
+            "action": {
+              "primary": {
+                "default": {
+                  "bg": {
+                    "$value": "{color.brand.blue.500}",
+                    "$type": "color"
+                  },
+                  "fg": {
+                    "$value": "{color.brand.neutral.0}",
+                    "$type": "color"
+                  }
+                },
+                "hover": {
+                  "bg": {
+                    "$value": "{color.brand.blue.600}",
+                    "$type": "color"
+                  }
+                },
+                "disabled": {
+                  "bg": {
+                    "$value": "{color.brand.neutral.300}",
+                    "$type": "color"
+                  },
+                  "fg": {
+                    "$value": "{color.brand.neutral.500}",
+                    "$type": "color"
+                  }
+                }
+              },
+              "secondary": {
+                "default": {
+                  "bg": {
+                    "$value": "{color.brand.neutral.0}",
+                    "$type": "color"
+                  },
+                  "fg": {
+                    "$value": "{color.brand.blue.500}",
+                    "$type": "color"
+                  },
+                  "border": {
+                    "$value": "{color.brand.blue.500}",
+                    "$type": "color"
+                  }
+                },
+                "hover": {
+                  "bg": {
+                    "$value": "{color.brand.blue.100}",
+                    "$type": "color"
+                  }
+                }
+              },
+              "tertiary": {
+                "default": {
+                  "fg": {
+                    "$value": "{color.brand.blue.500}",
+                    "$type": "color"
+                  }
+                },
+                "hover": {
+                  "fg": {
+                    "$value": "{color.brand.blue.600}",
+                    "$type": "color"
+                  }
+                }
+              }
+            }
+          },
+          "spacing": {
+            "xs": {
+              "$value": "6px",
+              "$type": "dimension"
+            },
+            "sm": {
+              "$value": "8px",
+              "$type": "dimension"
+            },
+            "md": {
+              "$value": "12px",
+              "$type": "dimension"
+            },
+            "lg": {
+              "$value": "16px",
+              "$type": "dimension"
+            }
+          },
+          "fontSize": {
+            "sm": {
+              "$value": "13px",
+              "$type": "dimension"
+            },
+            "md": {
+              "$value": "14px",
+              "$type": "dimension"
+            },
+            "lg": {
+              "$value": "16px",
+              "$type": "dimension"
+            }
+          },
+          "radius": {
+            "md": {
+              "$value": "6px",
+              "$type": "dimension"
+            },
+            "pill": {
+              "$value": "16px",
+              "$type": "dimension"
+            }
+          }
+        },
+        "ref": "bobinthomas/dvl-demo@main"
+      }
+    },
+    {
+      "path": "breakdown",
+      "data": {
+        "proposal": [
+          {
+            "id": "profile-header",
+            "title": "Profile header",
+            "description": "The user's photo and full name at the top of the page",
+            "content": [
+              "avatar",
+              "full name"
+            ],
+            "behaviours": [
+              "shows initials when there is no photo"
+            ]
+          },
+          {
+            "id": "name-field",
+            "title": "Name field",
+            "description": "Edit the user's display name",
+            "content": [
+              "Name"
+            ],
+            "behaviours": [
+              "required"
+            ]
+          },
+          {
+            "id": "email-field",
+            "title": "Email field",
+            "description": "Edit the user's email address",
+            "content": [
+              "Email"
+            ],
+            "behaviours": [
+              "shows an error for an invalid address"
+            ]
+          },
+          {
+            "id": "updates-optin",
+            "title": "Product updates opt-in",
+            "description": "Choose whether to get product updates by email",
+            "content": [
+              "Email me about product updates"
+            ],
+            "behaviours": [
+              "on or off"
+            ]
+          },
+          {
+            "id": "plan-badge",
+            "title": "Plan badge",
+            "description": "Shows the user's current plan",
+            "content": [
+              "Pro"
+            ],
+            "behaviours": []
+          },
+          {
+            "id": "storage-meter",
+            "title": "Storage usage",
+            "description": "A bar showing how much of the storage quota is used",
+            "content": [
+              "7.2 GB of 10 GB"
+            ],
+            "behaviours": [
+              "turns to a warning colour above 90%"
+            ]
+          },
+          {
+            "id": "save-action",
+            "title": "Save with status",
+            "description": "Save the settings and show progress while saving",
+            "content": [
+              "Save",
+              "Saving…",
+              "Saved"
+            ],
+            "behaviours": [
+              "disabled while saving",
+              "shows success or error after"
+            ]
+          }
+        ],
+        "findings": [],
+        "attempts": [
+          {
+            "proposal": [
+              {
+                "id": "profile-header",
+                "title": "Profile header",
+                "description": "The user's photo and full name at the top of the page",
+                "content": [
+                  "avatar",
+                  "full name"
+                ],
+                "behaviours": [
+                  "shows initials when there is no photo"
+                ]
+              },
+              {
+                "id": "name-field",
+                "title": "Name field",
+                "description": "Edit the user's display name",
+                "content": [
+                  "Name"
+                ],
+                "behaviours": [
+                  "required"
+                ]
+              },
+              {
+                "id": "email-field",
+                "title": "Email field",
+                "description": "Edit the user's email address",
+                "content": [
+                  "Email"
+                ],
+                "behaviours": [
+                  "shows an error for an invalid address"
+                ]
+              },
+              {
+                "id": "updates-optin",
+                "title": "Product updates opt-in",
+                "description": "Choose whether to get product updates by email",
+                "content": [
+                  "Email me about product updates"
+                ],
+                "behaviours": [
+                  "on or off"
+                ]
+              },
+              {
+                "id": "plan-badge",
+                "title": "Plan badge",
+                "description": "Shows the user's current plan",
+                "content": [
+                  "Pro"
+                ],
+                "behaviours": []
+              },
+              {
+                "id": "storage-meter",
+                "title": "Storage usage",
+                "description": "A bar showing how much of the storage quota is used",
+                "content": [
+                  "7.2 GB of 10 GB"
+                ],
+                "behaviours": [
+                  "turns to a warning colour above 90%"
+                ]
+              },
+              {
+                "id": "save-action",
+                "title": "Save with status",
+                "description": "Save the settings and show progress while saving",
+                "content": [
+                  "Save",
+                  "Saving…",
+                  "Saved"
+                ],
+                "behaviours": [
+                  "disabled while saving",
+                  "shows success or error after"
+                ]
+              }
+            ],
+            "findings": []
+          }
+        ],
+        "usage": {
+          "inputTokens": 5392,
+          "outputTokens": 397
+        },
+        "calls": 1
+      }
+    },
+    {
+      "path": "match",
+      "data": {
+        "proposal": [
+          {
+            "needId": "profile-header",
+            "kind": "compose",
+            "components": [
+              "Stack",
+              "Avatar",
+              "Text"
+            ],
+            "rationale": "Avatar for the photo or initials, Text as a heading for the name, in a horizontal Stack."
+          },
+          {
+            "needId": "name-field",
+            "kind": "reuse",
+            "components": [
+              "Input"
+            ],
+            "rationale": "A single-line text field with a label."
+          },
+          {
+            "needId": "email-field",
+            "kind": "reuse",
+            "components": [
+              "Input"
+            ],
+            "rationale": "Input with type email gives the email keyboard and an error slot."
+          },
+          {
+            "needId": "updates-optin",
+            "kind": "reuse",
+            "components": [
+              "Checkbox"
+            ],
+            "rationale": "An independent yes/no choice."
+          },
+          {
+            "needId": "plan-badge",
+            "kind": "reuse",
+            "components": [
+              "Badge"
+            ],
+            "rationale": "A short label for a category such as a plan name."
+          },
+          {
+            "needId": "storage-meter",
+            "kind": "gap",
+            "components": [],
+            "rationale": "Nothing in the system shows a quantity against a limit; StatusIndicator is for the state of an action, not a measure."
+          },
+          {
+            "needId": "save-action",
+            "kind": "compose",
+            "components": [
+              "Stack",
+              "Button",
+              "StatusIndicator"
+            ],
+            "rationale": "A primary Button for the action next to a StatusIndicator for saving, saved or failed."
+          }
+        ],
+        "findings": [],
+        "attempts": [
+          {
+            "proposal": [
+              {
+                "needId": "profile-header",
+                "kind": "compose",
+                "components": [
+                  "Stack",
+                  "Avatar",
+                  "Text"
+                ],
+                "rationale": "Avatar for the photo or initials, Text as a heading for the name, in a horizontal Stack."
+              },
+              {
+                "needId": "name-field",
+                "kind": "reuse",
+                "components": [
+                  "Input"
+                ],
+                "rationale": "A single-line text field with a label."
+              },
+              {
+                "needId": "email-field",
+                "kind": "reuse",
+                "components": [
+                  "Input"
+                ],
+                "rationale": "Input with type email gives the email keyboard and an error slot."
+              },
+              {
+                "needId": "updates-optin",
+                "kind": "reuse",
+                "components": [
+                  "Checkbox"
+                ],
+                "rationale": "An independent yes/no choice."
+              },
+              {
+                "needId": "plan-badge",
+                "kind": "reuse",
+                "components": [
+                  "Badge"
+                ],
+                "rationale": "A short label for a category such as a plan name."
+              },
+              {
+                "needId": "storage-meter",
+                "kind": "gap",
+                "components": [],
+                "rationale": "Nothing in the system shows a quantity against a limit; StatusIndicator is for the state of an action, not a measure."
+              },
+              {
+                "needId": "save-action",
+                "kind": "compose",
+                "components": [
+                  "Stack",
+                  "Button",
+                  "StatusIndicator"
+                ],
+                "rationale": "A primary Button for the action next to a StatusIndicator for saving, saved or failed."
+              }
+            ],
+            "findings": []
+          }
+        ],
+        "usage": {
+          "inputTokens": 5322,
+          "outputTokens": 403
+        },
+        "calls": 2
+      }
+    },
+    {
+      "path": "verify",
+      "data": {
+        "proposal": {
+          "component": "Stack",
+          "props": {
+            "direction": "horizontal",
+            "gap": "medium"
+          },
+          "children": [
+            {
+              "component": "Avatar",
+              "props": {
+                "name": "Ada Lovelace",
+                "size": "large"
+              }
+            },
+            {
+              "component": "Text",
+              "props": {
+                "variant": "heading"
+              },
+              "children": [
+                "Ada Lovelace"
+              ]
+            }
+          ]
+        },
+        "findings": [],
+        "attempts": [
+          {
+            "proposal": {
+              "component": "Stack",
+              "props": {
+                "direction": "horizontal",
+                "gap": "medium"
+              },
+              "children": [
+                {
+                  "component": "Avatar",
+                  "props": {
+                    "name": "Ada Lovelace",
+                    "size": "large"
+                  }
+                },
+                {
+                  "component": "Text",
+                  "props": {
+                    "variant": "title"
+                  },
+                  "children": [
+                    "Ada Lovelace"
+                  ]
+                }
+              ]
+            },
+            "findings": [
+              {
+                "rule": "DVL-C003",
+                "severity": "error",
+                "file": "proposal",
+                "pointer": "/children/1/props/variant",
+                "message": "title is not a value of variant",
+                "fix": "use one of [heading, body, label, caption]"
+              }
+            ]
+          },
+          {
+            "proposal": {
+              "component": "Stack",
+              "props": {
+                "direction": "horizontal",
+                "gap": "medium"
+              },
+              "children": [
+                {
+                  "component": "Avatar",
+                  "props": {
+                    "name": "Ada Lovelace",
+                    "size": "large"
+                  }
+                },
+                {
+                  "component": "Text",
+                  "props": {
+                    "variant": "heading"
+                  },
+                  "children": [
+                    "Ada Lovelace"
+                  ]
+                }
+              ]
+            },
+            "findings": []
+          }
+        ],
+        "usage": {
+          "inputTokens": 10799,
+          "outputTokens": 750
+        },
+        "calls": 4
+      }
+    },
+    {
+      "path": "verify",
+      "data": {
+        "proposal": {
+          "component": "Input",
+          "props": {
+            "label": "Name",
+            "type": "text",
+            "onChange": "setName"
+          }
+        },
+        "findings": [],
+        "attempts": [
+          {
+            "proposal": {
+              "component": "Input",
+              "props": {
+                "label": "Name",
+                "type": "text",
+                "onChange": "setName"
+              }
+            },
+            "findings": []
+          }
+        ],
+        "usage": {
+          "inputTokens": 5503,
+          "outputTokens": 431
+        },
+        "calls": 5
+      }
+    },
+    {
+      "path": "verify",
+      "data": {
+        "proposal": {
+          "component": "Input",
+          "props": {
+            "label": "Email",
+            "type": "email",
+            "onChange": "setEmail"
+          }
+        },
+        "findings": [],
+        "attempts": [
+          {
+            "proposal": {
+              "component": "Input",
+              "props": {
+                "label": "Email",
+                "type": "email",
+                "onChange": "setEmail"
+              }
+            },
+            "findings": []
+          }
+        ],
+        "usage": {
+          "inputTokens": 5254,
+          "outputTokens": 426
+        },
+        "calls": 6
+      }
+    },
+    {
+      "path": "verify",
+      "data": {
+        "proposal": {
+          "component": "Checkbox",
+          "props": {
+            "label": "Email me about product updates",
+            "checked": true,
+            "onChange": "setUpdates"
+          }
+        },
+        "findings": [],
+        "attempts": [
+          {
+            "proposal": {
+              "component": "Checkbox",
+              "props": {
+                "label": "Email me about product updates",
+                "checked": true,
+                "onChange": "setUpdates"
+              }
+            },
+            "findings": []
+          }
+        ],
+        "usage": {
+          "inputTokens": 5264,
+          "outputTokens": 376
+        },
+        "calls": 7
+      }
+    },
+    {
+      "path": "verify",
+      "data": {
+        "proposal": {
+          "component": "Badge",
+          "props": {
+            "label": "Pro",
+            "tone": "neutral"
+          }
+        },
+        "findings": [],
+        "attempts": [
+          {
+            "proposal": {
+              "component": "Badge",
+              "props": {
+                "label": "Pro",
+                "tone": "neutral"
+              }
+            },
+            "findings": []
+          }
+        ],
+        "usage": {
+          "inputTokens": 5430,
+          "outputTokens": 399
+        },
+        "calls": 8
+      }
+    },
+    {
+      "path": "propose",
+      "data": {
+        "proposal": {
+          "schemaVersion": 2,
+          "id": "usage-meter",
+          "name": "UsageMeter",
+          "category": "data-display",
+          "status": "draft",
+          "version": "1.0.0",
+          "owner": "@ds-lead",
+          "description": "A horizontal bar that shows how much of a limit is used, such as storage or seats.",
+          "guidance": {
+            "use": "Use to show a quantity against a fixed limit: storage used, seats taken, API calls this month.",
+            "avoid": "Don't use for the progress of an action; use StatusIndicator."
+          },
+          "anatomy": {
+            "root": "meter element",
+            "parts": [
+              {
+                "name": "track",
+                "description": "The full-width background bar.",
+                "optional": false
+              },
+              {
+                "name": "fill",
+                "description": "The used portion.",
+                "optional": false
+              },
+              {
+                "name": "label",
+                "description": "Text such as 7.2 GB of 10 GB.",
+                "optional": false
+              }
+            ]
+          },
+          "props": [
+            {
+              "name": "value",
+              "type": "number",
+              "description": "Amount used.",
+              "required": true,
+              "platforms": [
+                "react",
+                "react-native"
+              ]
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "description": "The limit.",
+              "required": true,
+              "platforms": [
+                "react",
+                "react-native"
+              ]
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "description": "Text describing the amount, such as 7.2 GB of 10 GB.",
+              "required": true,
+              "platforms": [
+                "react",
+                "react-native"
+              ]
+            },
+            {
+              "name": "tone",
+              "type": "enum",
+              "values": [
+                "normal",
+                "warning"
+              ],
+              "default": "normal",
+              "description": "Colour of the fill.",
+              "required": false,
+              "platforms": [
+                "react",
+                "react-native"
+              ],
+              "valueGuidance": {
+                "normal": {
+                  "use": "Below the warning threshold."
+                },
+                "warning": {
+                  "use": "Close to the limit, such as above 90%."
+                }
+              }
+            }
+          ],
+          "states": [
+            "default"
+          ],
+          "invalidCombinations": [],
+          "tokens": [
+            {
+              "part": "track",
+              "when": {},
+              "properties": {
+                "backgroundColor": "{color.brand.neutral.100}",
+                "borderRadius": "{radius.pill}"
+              }
+            },
+            {
+              "part": "fill",
+              "when": {
+                "tone": "normal"
+              },
+              "properties": {
+                "backgroundColor": "{color.brand.blue.500}"
+              }
+            },
+            {
+              "part": "fill",
+              "when": {
+                "tone": "warning"
+              },
+              "properties": {
+                "backgroundColor": "{color.status.warning.fg}"
+              }
+            },
+            {
+              "part": "label",
+              "when": {},
+              "properties": {
+                "color": "{color.brand.neutral.700}",
+                "fontSize": "{fontSize.sm}"
+              }
+            }
+          ],
+          "accessibility": {
+            "role": "meter",
+            "keyboard": {},
+            "aria": [
+              {
+                "attribute": "aria-valuenow",
+                "condition": "always, set to value"
+              },
+              {
+                "attribute": "aria-valuemax",
+                "condition": "always, set to max"
+              }
+            ],
+            "contrast": [],
+            "requirements": [
+              "The label states the amount in words; colour is never the only signal."
+            ]
+          },
+          "examples": [
+            {
+              "name": "Normal",
+              "props": {
+                "value": 7.2,
+                "max": 10,
+                "label": "7.2 GB of 10 GB",
+                "tone": "normal"
+              },
+              "state": "default"
+            },
+            {
+              "name": "Warning",
+              "props": {
+                "value": 9.4,
+                "max": 10,
+                "label": "9.4 GB of 10 GB",
+                "tone": "warning"
+              },
+              "state": "default"
+            }
+          ],
+          "overrides": {
+            "imports": []
+          }
+        },
+        "findings": [],
+        "attempts": [
+          {
+            "proposal": {
+              "schemaVersion": 2,
+              "id": "usage-meter",
+              "name": "UsageMeter",
+              "category": "data-display",
+              "status": "draft",
+              "version": "1.0.0",
+              "owner": "@ds-lead",
+              "description": "A horizontal bar that shows how much of a limit is used, such as storage or seats.",
+              "guidance": {
+                "use": "Use to show a quantity against a fixed limit: storage used, seats taken, API calls this month.",
+                "avoid": "Don't use for the progress of an action; use StatusIndicator."
+              },
+              "anatomy": {
+                "root": "meter element",
+                "parts": [
+                  {
+                    "name": "track",
+                    "description": "The full-width background bar.",
+                    "optional": false
+                  },
+                  {
+                    "name": "fill",
+                    "description": "The used portion.",
+                    "optional": false
+                  },
+                  {
+                    "name": "label",
+                    "description": "Text such as 7.2 GB of 10 GB.",
+                    "optional": false
+                  }
+                ]
+              },
+              "props": [
+                {
+                  "name": "value",
+                  "type": "number",
+                  "description": "Amount used.",
+                  "required": true,
+                  "platforms": [
+                    "react",
+                    "react-native"
+                  ]
+                },
+                {
+                  "name": "max",
+                  "type": "number",
+                  "description": "The limit.",
+                  "required": true,
+                  "platforms": [
+                    "react",
+                    "react-native"
+                  ]
+                },
+                {
+                  "name": "label",
+                  "type": "string",
+                  "description": "Text describing the amount, such as 7.2 GB of 10 GB.",
+                  "required": true,
+                  "platforms": [
+                    "react",
+                    "react-native"
+                  ]
+                },
+                {
+                  "name": "tone",
+                  "type": "enum",
+                  "values": [
+                    "normal",
+                    "warning"
+                  ],
+                  "default": "normal",
+                  "description": "Colour of the fill.",
+                  "required": false,
+                  "platforms": [
+                    "react",
+                    "react-native"
+                  ],
+                  "valueGuidance": {
+                    "normal": {
+                      "use": "Below the warning threshold."
+                    },
+                    "warning": {
+                      "use": "Close to the limit, such as above 90%."
+                    }
+                  }
+                }
+              ],
+              "states": [
+                "default"
+              ],
+              "invalidCombinations": [],
+              "tokens": [
+                {
+                  "part": "track",
+                  "when": {},
+                  "properties": {
+                    "backgroundColor": "{color.brand.neutral.100}",
+                    "borderRadius": "{radius.pill}"
+                  }
+                },
+                {
+                  "part": "fill",
+                  "when": {
+                    "tone": "normal"
+                  },
+                  "properties": {
+                    "backgroundColor": "{color.brand.blue.500}"
+                  }
+                },
+                {
+                  "part": "fill",
+                  "when": {
+                    "tone": "warning"
+                  },
+                  "properties": {
+                    "backgroundColor": "{color.status.warning.fg}"
+                  }
+                },
+                {
+                  "part": "label",
+                  "when": {},
+                  "properties": {
+                    "color": "#42526E",
+                    "fontSize": "{fontSize.sm}"
+                  }
+                }
+              ],
+              "accessibility": {
+                "role": "meter",
+                "keyboard": {},
+                "aria": [
+                  {
+                    "attribute": "aria-valuenow",
+                    "condition": "always, set to value"
+                  },
+                  {
+                    "attribute": "aria-valuemax",
+                    "condition": "always, set to max"
+                  }
+                ],
+                "contrast": [],
+                "requirements": [
+                  "The label states the amount in words; colour is never the only signal."
+                ]
+              },
+              "examples": [
+                {
+                  "name": "Normal",
+                  "props": {
+                    "value": 7.2,
+                    "max": 10,
+                    "label": "7.2 GB of 10 GB",
+                    "tone": "normal"
+                  },
+                  "state": "default"
+                },
+                {
+                  "name": "Warning",
+                  "props": {
+                    "value": 9.4,
+                    "max": 10,
+                    "label": "9.4 GB of 10 GB",
+                    "tone": "warning"
+                  },
+                  "state": "default"
+                }
+              ],
+              "overrides": {
+                "imports": []
+              }
+            },
+            "findings": [
+              {
+                "rule": "DVL-S002",
+                "severity": "error",
+                "file": "components/usage-meter/spec.json",
+                "pointer": "/tokens/3/properties/color",
+                "message": "\"color\" has a raw value (\"#42526E\") — specs may only reference tokens, never literal hex/px/rem/numeric values",
+                "fix": "replace \"#42526E\" with a token reference, e.g. \"{color.action.primary.default.bg}\", pointing at a matching entry in tokens/tokens.json"
+              }
+            ]
+          },
+          {
+            "proposal": {
+              "schemaVersion": 2,
+              "id": "usage-meter",
+              "name": "UsageMeter",
+              "category": "data-display",
+              "status": "draft",
+              "version": "1.0.0",
+              "owner": "@ds-lead",
+              "description": "A horizontal bar that shows how much of a limit is used, such as storage or seats.",
+              "guidance": {
+                "use": "Use to show a quantity against a fixed limit: storage used, seats taken, API calls this month.",
+                "avoid": "Don't use for the progress of an action; use StatusIndicator."
+              },
+              "anatomy": {
+                "root": "meter element",
+                "parts": [
+                  {
+                    "name": "track",
+                    "description": "The full-width background bar.",
+                    "optional": false
+                  },
+                  {
+                    "name": "fill",
+                    "description": "The used portion.",
+                    "optional": false
+                  },
+                  {
+                    "name": "label",
+                    "description": "Text such as 7.2 GB of 10 GB.",
+                    "optional": false
+                  }
+                ]
+              },
+              "props": [
+                {
+                  "name": "value",
+                  "type": "number",
+                  "description": "Amount used.",
+                  "required": true,
+                  "platforms": [
+                    "react",
+                    "react-native"
+                  ]
+                },
+                {
+                  "name": "max",
+                  "type": "number",
+                  "description": "The limit.",
+                  "required": true,
+                  "platforms": [
+                    "react",
+                    "react-native"
+                  ]
+                },
+                {
+                  "name": "label",
+                  "type": "string",
+                  "description": "Text describing the amount, such as 7.2 GB of 10 GB.",
+                  "required": true,
+                  "platforms": [
+                    "react",
+                    "react-native"
+                  ]
+                },
+                {
+                  "name": "tone",
+                  "type": "enum",
+                  "values": [
+                    "normal",
+                    "warning"
+                  ],
+                  "default": "normal",
+                  "description": "Colour of the fill.",
+                  "required": false,
+                  "platforms": [
+                    "react",
+                    "react-native"
+                  ],
+                  "valueGuidance": {
+                    "normal": {
+                      "use": "Below the warning threshold."
+                    },
+                    "warning": {
+                      "use": "Close to the limit, such as above 90%."
+                    }
+                  }
+                }
+              ],
+              "states": [
+                "default"
+              ],
+              "invalidCombinations": [],
+              "tokens": [
+                {
+                  "part": "track",
+                  "when": {},
+                  "properties": {
+                    "backgroundColor": "{color.brand.neutral.100}",
+                    "borderRadius": "{radius.pill}"
+                  }
+                },
+                {
+                  "part": "fill",
+                  "when": {
+                    "tone": "normal"
+                  },
+                  "properties": {
+                    "backgroundColor": "{color.brand.blue.500}"
+                  }
+                },
+                {
+                  "part": "fill",
+                  "when": {
+                    "tone": "warning"
+                  },
+                  "properties": {
+                    "backgroundColor": "{color.status.warning.fg}"
+                  }
+                },
+                {
+                  "part": "label",
+                  "when": {},
+                  "properties": {
+                    "color": "{color.brand.neutral.700}",
+                    "fontSize": "{fontSize.sm}"
+                  }
+                }
+              ],
+              "accessibility": {
+                "role": "meter",
+                "keyboard": {},
+                "aria": [
+                  {
+                    "attribute": "aria-valuenow",
+                    "condition": "always, set to value"
+                  },
+                  {
+                    "attribute": "aria-valuemax",
+                    "condition": "always, set to max"
+                  }
+                ],
+                "contrast": [],
+                "requirements": [
+                  "The label states the amount in words; colour is never the only signal."
+                ]
+              },
+              "examples": [
+                {
+                  "name": "Normal",
+                  "props": {
+                    "value": 7.2,
+                    "max": 10,
+                    "label": "7.2 GB of 10 GB",
+                    "tone": "normal"
+                  },
+                  "state": "default"
+                },
+                {
+                  "name": "Warning",
+                  "props": {
+                    "value": 9.4,
+                    "max": 10,
+                    "label": "9.4 GB of 10 GB",
+                    "tone": "warning"
+                  },
+                  "state": "default"
+                }
+              ],
+              "overrides": {
+                "imports": []
+              }
+            },
+            "findings": []
+          }
+        ],
+        "usage": {
+          "inputTokens": 10829,
+          "outputTokens": 849
+        },
+        "calls": 10
+      }
+    },
+    {
+      "path": "verify",
+      "data": {
+        "proposal": {
+          "component": "Stack",
+          "props": {
+            "direction": "horizontal",
+            "gap": "small"
+          },
+          "children": [
+            {
+              "component": "Button",
+              "props": {
+                "variant": "primary",
+                "size": "medium",
+                "onPress": "onSave"
+              },
+              "children": [
+                "Save"
+              ]
+            },
+            {
+              "component": "StatusIndicator",
+              "props": {
+                "variant": "loading"
+              }
+            }
+          ]
+        },
+        "findings": [],
+        "attempts": [
+          {
+            "proposal": {
+              "component": "Stack",
+              "props": {
+                "direction": "horizontal",
+                "gap": "small"
+              },
+              "children": [
+                {
+                  "component": "Button",
+                  "props": {
+                    "variant": "primary",
+                    "size": "large",
+                    "onPress": "onSave",
+                    "tone": "brand"
+                  },
+                  "children": [
+                    "Save"
+                  ]
+                },
+                {
+                  "component": "StatusIndicator",
+                  "props": {
+                    "variant": "saving"
+                  }
+                }
+              ]
+            },
+            "findings": [
+              {
+                "rule": "DVL-C002",
+                "severity": "error",
+                "file": "proposal",
+                "pointer": "/children/0/props/tone",
+                "message": "tone is not a declared prop of Button",
+                "fix": "use one of [variant, size, loading, disabled, onPress]"
+              },
+              {
+                "rule": "DVL-C003",
+                "severity": "error",
+                "file": "proposal",
+                "pointer": "/children/1/props/variant",
+                "message": "saving is not a value of variant",
+                "fix": "use one of [primary, success, error, loading, warning]"
+              }
+            ]
+          },
+          {
+            "proposal": {
+              "component": "Stack",
+              "props": {
+                "direction": "horizontal",
+                "gap": "small"
+              },
+              "children": [
+                {
+                  "component": "Button",
+                  "props": {
+                    "variant": "primary",
+                    "size": "medium",
+                    "onPress": "onSave"
+                  },
+                  "children": [
+                    "Save"
+                  ]
+                },
+                {
+                  "component": "StatusIndicator",
+                  "props": {
+                    "variant": "loading"
+                  }
+                }
+              ]
+            },
+            "findings": []
+          }
+        ],
+        "usage": {
+          "inputTokens": 10696,
+          "outputTokens": 911
+        },
+        "calls": 12
+      }
+    },
+    {
+      "path": "pr",
+      "data": {
+        "url": "https://github.com/bobinthomas/dvl-demo/pulls",
+        "branch": "studio/account-settings"
+      }
+    }
+  ]
+}

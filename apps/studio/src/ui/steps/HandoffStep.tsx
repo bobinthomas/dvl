@@ -61,7 +61,7 @@ export function HandoffStep({ saved, contract, update, onAuth }: StepProps) {
       {findings.length > 0 && <RefereePanel findings={findings} />}
       <div className="sheet">
         <div className="panel-label">BUILD.md (the pull request body)</div>
-        <Code>{sheet.markdown}</Code>
+        <pre className="code wrap">{sheet.markdown}</pre>
         {newSpecs.map((path) => (
           <details key={path}>
             <summary>{path}</summary>
