@@ -167,6 +167,9 @@ importers:
       '@figma/plugin-typings':
         specifier: ^1.133.0
         version: 1.133.0
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
       tsx:
         specifier: ^4.19.0
         version: 4.23.11
