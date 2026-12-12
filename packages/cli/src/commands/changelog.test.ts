@@ -16,6 +16,7 @@ function writeSpec(cwd: string, spec: unknown): void {
 }
 
 const V1 = {
+  schemaVersion: 2,
   id: "widget",
   name: "Widget",
   category: "actions",
@@ -128,5 +129,26 @@ describe("runChangelog", () => {
     vi.restoreAllMocks();
 
     expect(ok).toBe(true);
+  });
+});
+
+describe("FR-CON-02 changelog across a schema migration", () => {
+  it("diffs a v2 working-tree spec against a v1 spec at the base ref without a false change", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "changelog-migrate-"));
+    try {
+      git(cwd, "init", "-q");
+      git(cwd, "config", "user.email", "test@example.com");
+      git(cwd, "config", "user.name", "Test");
+      writeFileSync(join(cwd, CONFIG_FILE), JSON.stringify({ components: "components", tokens: "tokens/tokens.json" }), "utf-8");
+      const { schemaVersion: _drop, ...legacy } = V1;
+      writeSpec(cwd, legacy as typeof V1);
+      git(cwd, "add", ".");
+      git(cwd, "commit", "-q", "-m", "v1 schema");
+      writeSpec(cwd, V1);
+      expect(runChangelog("widget", { cwd, base: "HEAD", today: "2026-12-12" })).toBe(true);
+      expect(existsSync(join(cwd, "components", "widget", "CHANGELOG.md"))).toBe(false);
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
   });
 });

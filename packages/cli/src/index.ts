@@ -5,6 +5,7 @@ import { runValidate } from "./commands/validate.js";
 import { runBuild } from "./commands/build.js";
 import { runCheck } from "./commands/check.js";
 import { runChangelog } from "./commands/changelog.js";
+import { runMigrateSpec } from "./commands/migrate-spec.js";
 
 /** Exit codes from PRD section 8.2: 0 clean, 1 findings, 2 usage or config error. */
 async function run(action: () => boolean | Promise<boolean>): Promise<void> {
@@ -50,6 +51,12 @@ program
   .action((component: string, cmdOptions: { base: string }) =>
     run(() => runChangelog(component, { cwd: process.cwd(), base: cmdOptions.base }))
   );
+
+program
+  .command("migrate-spec")
+  .description("Convert v1 specs to schema v2 in place")
+  .option("--dry-run", "report what would change without writing")
+  .action((cmdOptions: { dryRun?: boolean }) => run(() => runMigrateSpec({ cwd: process.cwd(), dryRun: cmdOptions.dryRun })));
 
 program.parseAsync().catch((err: unknown) => {
   console.error(process.env[DEBUG_ENV] === "1" ? err : (err as Error).message);

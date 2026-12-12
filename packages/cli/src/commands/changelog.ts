@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ComponentSpecSchema, loadProjectConfig, specPathForId, type ComponentSpec } from "@dvl/core";
+import { ComponentSpecSchema, loadProjectConfig, specPathForId, upgradeSpecObject, type ComponentSpec } from "@dvl/core";
 import { diffSpecs, deriveBump, bumpVersion, buildMigrationGuide, prependChangelogEntry } from "@dvl/governance";
 
 export interface ChangelogOptions {
@@ -25,7 +25,8 @@ function readSpecAtRef(cwd: string, id: string, ref: string): ComponentSpec | un
   } catch {
     return undefined; // the spec didn't exist at that ref — nothing to diff against
   }
-  return ComponentSpecSchema.parse(JSON.parse(raw));
+  // A spec committed before a schema migration is upgraded in memory, so the diff sees only real changes.
+  return ComponentSpecSchema.parse(upgradeSpecObject(JSON.parse(raw)));
 }
 
 function readWorkingTreeSpec(cwd: string, id: string): ComponentSpec {
