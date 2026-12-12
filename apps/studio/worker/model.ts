@@ -13,6 +13,19 @@ export interface ModelRequest<T> {
   schema: z.ZodType<T>;
 }
 
+export const PROVIDER_IDS = ["anthropic", "openai", "gemini", "openrouter", "custom"] as const;
+export type ProviderId = (typeof PROVIDER_IDS)[number];
+
+/** Which model to call and with whose key. Built per request from the visitor's settings. */
+export interface ModelConfig {
+  provider: ProviderId;
+  apiKey: string;
+  /** Empty means the provider's default; only Anthropic has one. */
+  model: string;
+  /** Only for "custom". */
+  baseUrl: string;
+}
+
 export type ModelResult<T> = { output: T; usage: Usage } | { error: string };
 
 /** The only thing the step handlers know about the model, so tests run without one. */
@@ -28,13 +41,13 @@ function apiMessage(err: InstanceType<typeof Anthropic.APIError>): string {
 }
 
 /** `fetchImpl` lets tests answer as the API would. */
-export function anthropicClient(apiKey: string, fetchImpl?: typeof fetch): ModelClient {
+export function anthropicClient(apiKey: string, fetchImpl?: typeof fetch, model: string = MODEL): ModelClient {
   const client = new Anthropic({ apiKey, maxRetries: 2, ...(fetchImpl ? { fetch: fetchImpl } : {}) });
   return {
     async parse<T>(req: ModelRequest<T>): Promise<ModelResult<T>> {
       try {
         const response = await client.beta.messages.parse({
-          model: MODEL,
+          model,
           max_tokens: 16000,
           betas: ["server-side-fallback-2026-07-01"],
           fallbacks: "default",

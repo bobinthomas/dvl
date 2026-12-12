@@ -3,7 +3,8 @@ import { buildSheet, slugify } from "../src/core/build-sheet.js";
 import { isError, type MatchOutcome, type Need, type Session, type StepResult } from "../src/core/types.js";
 import { ContractUnavailable, loadContract, validTarget, type FetchFn, type GitHubEnv } from "./contract.js";
 import { openPullRequest, shortHash } from "./github-pr.js";
-import { anthropicClient, type ModelClient } from "./model.js";
+import { anthropicClient, PROVIDER_IDS, type ModelClient, type ModelConfig, type ProviderId } from "./model.js";
+import { openAiCompatibleClient, PROVIDERS } from "./openai-compat.js";
 import { breakdown, checkSpecObject, match, propose, verify } from "./steps.js";
 
 /**
@@ -21,12 +22,44 @@ export interface Env {
 
 export interface Deps {
   fetchFn: FetchFn;
-  /** Builds a model client from the visitor's key. */
-  model: (apiKey: string) => ModelClient;
+  /** Builds a model client from the visitor's provider, model and key. */
+  model: (config: ModelConfig) => ModelClient;
   now?: number;
 }
 
 const MODEL_STEPS = ["breakdown", "match", "verify", "propose"];
+
+/** A custom endpoint must be public https: no localhost, private ranges or IP literals. */
+function publicHttpsUrl(value: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  const host = url.hostname.toLowerCase();
+  if (url.protocol !== "https:" || url.username || url.password) return false;
+  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return false;
+  if (/^\[.*\]$/.test(host) || /^\d+(\.\d+){3}$/.test(host)) return false;
+  return host.includes(".");
+}
+
+/** The model settings from the request headers, or why they can't be used. */
+function modelConfig(header: (name: string) => string): ModelConfig | { error: string } {
+  const provider = (header("x-model-provider") || "anthropic") as ProviderId;
+  if (!PROVIDER_IDS.includes(provider)) return { error: `Unknown model provider "${provider}".` };
+  const config: ModelConfig = { provider, apiKey: header("x-model-key"), model: header("x-model-name"), baseUrl: provider === "custom" ? header("x-model-base-url") : "" };
+  if (provider !== "anthropic" && !config.model) return { error: "Name the model to use in Settings." };
+  if (provider === "custom" && !publicHttpsUrl(config.baseUrl)) return { error: "The custom base URL must be a public https address." };
+  return config;
+}
+
+/** The real client for a provider. */
+export function modelFor(config: ModelConfig): ModelClient {
+  if (config.provider === "anthropic") return anthropicClient(config.apiKey, undefined, config.model || undefined);
+  const preset = config.provider === "custom" ? { label: "The custom endpoint", baseUrl: config.baseUrl } : PROVIDERS[config.provider];
+  return openAiCompatibleClient({ name: preset.label, baseUrl: preset.baseUrl, apiKey: config.apiKey, model: config.model });
+}
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const fail = (status: number, error: string, extra: Record<string, unknown> = {}) => json({ error, ...extra }, status);
@@ -84,8 +117,11 @@ async function route(request: Request, env: Env, deps: Deps): Promise<Response> 
   if (step === "config") return json({ repo: env.CONTRACT_REPO, branch: env.CONTRACT_BRANCH });
 
   const header = (name: string) => request.headers.get(name)?.trim() ?? "";
-  const apiKey = header("x-anthropic-key");
-  if (MODEL_STEPS.includes(step) && !apiKey) return fail(401, "Add your Anthropic API key in Settings to run the model.");
+  const modelSettings = modelConfig(header);
+  if (MODEL_STEPS.includes(step)) {
+    if ("error" in modelSettings) return fail(400, modelSettings.error);
+    if (!modelSettings.apiKey) return fail(401, "Add your API key in Settings to run the model.");
+  }
   const gh: GitHubEnv = {
     GITHUB_TOKEN: header("x-github-token"),
     CONTRACT_REPO: header("x-contract-repo") || env.CONTRACT_REPO,
@@ -114,7 +150,7 @@ async function route(request: Request, env: Env, deps: Deps): Promise<Response> 
     if (err instanceof ContractUnavailable) return fail(err.status, err.message);
     throw err;
   }
-  const model = () => deps.model(apiKey);
+  const model = () => deps.model(modelSettings as ModelConfig);
   const note = typeof body.note === "string" && body.note.trim() ? body.note : undefined;
 
   switch (step) {
@@ -147,6 +183,6 @@ async function route(request: Request, env: Env, deps: Deps): Promise<Response> 
 
 export default {
   fetch(request: Request, env: Env): Promise<Response> {
-    return handle(request, env, { fetchFn: fetch, model: anthropicClient });
+    return handle(request, env, { fetchFn: fetch, model: modelFor });
   },
 } satisfies ExportedHandler<Env>;

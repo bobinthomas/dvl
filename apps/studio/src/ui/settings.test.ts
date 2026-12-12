@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { getSettings, saveSettings, settingsHeaders, targetChanged } from "./settings.js";
+import { getSettings, saveSettings, settingsHeaders, targetChanged, type Settings } from "./settings.js";
 
-const full = { anthropicKey: "sk-ant-x", githubToken: "ghp_y", repo: "acme/parts", branch: "main" };
+const full: Settings = { provider: "openrouter", apiKey: "sk-or-x", model: "vendor/model:free", baseUrl: "", githubToken: "ghp_y", repo: "acme/parts", branch: "main" };
 
 beforeEach(() => {
   sessionStorage.clear();
@@ -21,27 +21,43 @@ describe("BYOK settings", () => {
   });
 
   it("values are trimmed", () => {
-    saveSettings({ anthropicKey: "  sk-ant-x \n", githubToken: " ", repo: " acme/parts ", branch: " main " });
-    expect(getSettings()).toEqual({ anthropicKey: "sk-ant-x", githubToken: "", repo: "acme/parts", branch: "main" });
+    saveSettings({ ...full, apiKey: "  sk-or-x \n", githubToken: " ", repo: " acme/parts ", model: " vendor/model:free " });
+    expect(getSettings()).toEqual({ ...full, githubToken: "" });
   });
 
-  it("a corrupted stored value is ignored", () => {
+  it("a corrupted or old-shaped stored value is ignored", () => {
     saveSettings(full);
-    sessionStorage.setItem(sessionStorage.key(0)!, "{not json");
+    const key = sessionStorage.key(0)!;
+    sessionStorage.setItem(key, "{not json");
+    expect(getSettings()).toBeUndefined();
+    sessionStorage.setItem(key, JSON.stringify({ anthropicKey: "x", githubToken: "", repo: "a/b", branch: "main" }));
     expect(getSettings()).toBeUndefined();
   });
 
-  it("headers carry only what was given", () => {
+  it("headers carry the provider, key, model and repo; nothing empty", () => {
     saveSettings({ ...full, githubToken: "" });
-    expect(settingsHeaders()).toEqual({ "x-anthropic-key": "sk-ant-x", "x-contract-repo": "acme/parts", "x-contract-branch": "main" });
+    expect(settingsHeaders()).toEqual({
+      "x-model-provider": "openrouter",
+      "x-model-key": "sk-or-x",
+      "x-model-name": "vendor/model:free",
+      "x-contract-repo": "acme/parts",
+      "x-contract-branch": "main",
+    });
+  });
+
+  it("the base URL is sent only for a custom endpoint", () => {
+    saveSettings({ ...full, baseUrl: "https://llm.example.com/v1" });
+    expect(settingsHeaders()["x-model-base-url"]).toBeUndefined();
+    saveSettings({ ...full, provider: "custom", baseUrl: "https://llm.example.com/v1" });
+    expect(settingsHeaders()["x-model-base-url"]).toBe("https://llm.example.com/v1");
   });
 
   it("no settings, no headers", () => {
     expect(settingsHeaders()).toEqual({});
   });
 
-  it("changing the repo or branch is a new target; changing keys is not", () => {
-    expect(targetChanged(full, { ...full, anthropicKey: "other" })).toBe(false);
+  it("changing the repo or branch is a new target; changing keys or model is not", () => {
+    expect(targetChanged(full, { ...full, apiKey: "other", provider: "gemini" })).toBe(false);
     expect(targetChanged(full, { ...full, branch: "next" })).toBe(true);
     expect(targetChanged(full, { ...full, repo: "acme/other" })).toBe(true);
     expect(targetChanged(undefined, full)).toBe(false);

@@ -1,12 +1,26 @@
 import { CLI_COMMAND } from "@dvl/core/brand";
 
+export const PROVIDER_OPTIONS = [
+  { id: "anthropic", label: "Anthropic", modelHint: "default: claude-opus-5-5" },
+  { id: "gemini", label: "Google Gemini", modelHint: "a Gemini model id from Google AI Studio" },
+  { id: "openrouter", label: "OpenRouter", modelHint: "e.g. vendor/model, or a :free model" },
+  { id: "openai", label: "OpenAI", modelHint: "an OpenAI model id" },
+  { id: "custom", label: "Other (OpenAI-compatible)", modelHint: "the model id your endpoint expects" },
+] as const;
+export type Provider = (typeof PROVIDER_OPTIONS)[number]["id"];
+
 /**
- * What the visitor brings: their Anthropic key, an optional GitHub token, and
+ * What the visitor brings: a model provider and key, an optional GitHub token, and
  * the design system to work against. Kept in sessionStorage, so it is gone
  * when the tab closes, and sent to the Studio server on each request only.
  */
 export interface Settings {
-  anthropicKey: string;
+  provider: Provider;
+  apiKey: string;
+  /** Empty uses the provider's default (Anthropic only). */
+  model: string;
+  /** Only for a custom endpoint. */
+  baseUrl: string;
   githubToken: string;
   repo: string;
   branch: string;
@@ -15,8 +29,12 @@ export interface Settings {
 const SETTINGS_KEY = `${CLI_COMMAND}-studio-settings`;
 let memory: Settings | undefined;
 
+const FIELDS = ["provider", "apiKey", "model", "baseUrl", "githubToken", "repo", "branch"] as const;
 const isSettings = (v: unknown): v is Settings =>
-  typeof v === "object" && v !== null && ["anthropicKey", "githubToken", "repo", "branch"].every((k) => typeof (v as Record<string, unknown>)[k] === "string");
+  typeof v === "object" &&
+  v !== null &&
+  FIELDS.every((k) => typeof (v as Record<string, unknown>)[k] === "string") &&
+  PROVIDER_OPTIONS.some((p) => p.id === (v as Settings).provider);
 
 export function getSettings(): Settings | undefined {
   let raw: string | null;
@@ -35,12 +53,7 @@ export function getSettings(): Settings | undefined {
 }
 
 export function saveSettings(value: Settings | undefined): void {
-  memory = value && {
-    anthropicKey: value.anthropicKey.trim(),
-    githubToken: value.githubToken.trim(),
-    repo: value.repo.trim(),
-    branch: value.branch.trim(),
-  };
+  memory = value && (Object.fromEntries(FIELDS.map((k) => [k, value[k].trim()])) as unknown as Settings);
   try {
     if (memory) sessionStorage.setItem(SETTINGS_KEY, JSON.stringify(memory));
     else sessionStorage.removeItem(SETTINGS_KEY);
@@ -53,7 +66,10 @@ export function settingsHeaders(): Record<string, string> {
   const s = getSettings();
   if (!s) return {};
   const headers: Record<string, string> = {};
-  if (s.anthropicKey) headers["x-anthropic-key"] = s.anthropicKey;
+  headers["x-model-provider"] = s.provider;
+  if (s.apiKey) headers["x-model-key"] = s.apiKey;
+  if (s.model) headers["x-model-name"] = s.model;
+  if (s.provider === "custom" && s.baseUrl) headers["x-model-base-url"] = s.baseUrl;
   if (s.githubToken) headers["x-github-token"] = s.githubToken;
   if (s.repo) headers["x-contract-repo"] = s.repo;
   if (s.branch) headers["x-contract-branch"] = s.branch;

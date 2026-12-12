@@ -1,15 +1,23 @@
 import { useEffect, useState } from "react";
 import { PRODUCT_NAME } from "@dvl/core/brand";
 import { api } from "./api.js";
-import { getSettings, type Settings } from "./settings.js";
+import { getSettings, PROVIDER_OPTIONS, type Provider, type Settings } from "./settings.js";
+
+const KEY_LINKS: Record<Provider, { label: string; href: string } | undefined> = {
+  anthropic: { label: "Anthropic Console", href: "https://console.anthropic.com/settings/keys" },
+  gemini: { label: "Google AI Studio", href: "https://aistudio.google.com/apikey" },
+  openrouter: { label: "OpenRouter", href: "https://openrouter.ai/keys" },
+  openai: { label: "OpenAI", href: "https://platform.openai.com/api-keys" },
+  custom: undefined,
+};
 
 /**
- * Bring your own key: the visitor's Anthropic key pays for the model, an
+ * Bring your own key: the visitor's key, from any supported provider, pays for the model, an
  * optional GitHub token reads private repos and opens the pull request, and
  * the repo is whichever design system they want to work against.
  */
 export function Setup({ message, onSave, onCancel }: { message?: string; onSave: (s: Settings) => void; onCancel?: () => void }) {
-  const [form, setForm] = useState<Settings>(() => getSettings() ?? { anthropicKey: "", githubToken: "", repo: "", branch: "" });
+  const [form, setForm] = useState<Settings>(() => getSettings() ?? { provider: "anthropic", apiKey: "", model: "", baseUrl: "", githubToken: "", repo: "", branch: "" });
   const [defaults, setDefaults] = useState<{ repo: string; branch: string }>();
 
   useEffect(() => {
@@ -21,8 +29,16 @@ export function Setup({ message, onSave, onCancel }: { message?: string; onSave:
       .catch(() => undefined);
   }, []);
 
-  const set = (key: keyof Settings) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [key]: e.target.value }));
-  const ready = form.anthropicKey.trim() !== "" && form.repo.trim() !== "" && form.branch.trim() !== "";
+  const set = (key: keyof Settings) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const filled = (v: string) => v.trim() !== "";
+  const provider = PROVIDER_OPTIONS.find((p) => p.id === form.provider) ?? PROVIDER_OPTIONS[0];
+  const keyLink = KEY_LINKS[form.provider];
+  const ready =
+    filled(form.apiKey) &&
+    filled(form.repo) &&
+    filled(form.branch) &&
+    (form.provider === "anthropic" || filled(form.model)) &&
+    (form.provider !== "custom" || filled(form.baseUrl));
 
   return (
     <div className="gate">
@@ -37,10 +53,31 @@ export function Setup({ message, onSave, onCancel }: { message?: string; onSave:
         <p>From a product request to components your design system already has, checked at every step.</p>
         {message && <p className="error-box" role="alert">{message}</p>}
 
-        <label htmlFor="anthropic-key">Anthropic API key</label>
-        <input id="anthropic-key" type="password" autoComplete="off" spellCheck={false} autoFocus={!form.anthropicKey} value={form.anthropicKey} onChange={set("anthropicKey")} placeholder="sk-ant-…" />
+        <div className="setup-row model-row">
+          <div>
+            <label htmlFor="provider">Model provider</label>
+            <select id="provider" value={form.provider} onChange={set("provider")}>
+              {PROVIDER_OPTIONS.map((p) => (
+                <option key={p.id} value={p.id}>{p.label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="model">Model{form.provider === "anthropic" && <span className="muted"> (optional)</span>}</label>
+            <input id="model" spellCheck={false} value={form.model} onChange={set("model")} placeholder={provider.modelHint} />
+          </div>
+        </div>
+        {form.provider === "custom" && (
+          <>
+            <label htmlFor="base-url">Base URL</label>
+            <input id="base-url" spellCheck={false} value={form.baseUrl} onChange={set("baseUrl")} placeholder="https://…/v1 (the part before /chat/completions)" />
+          </>
+        )}
+
+        <label htmlFor="api-key">API key</label>
+        <input id="api-key" type="password" autoComplete="off" spellCheck={false} autoFocus={!form.apiKey} value={form.apiKey} onChange={set("apiKey")} />
         <p className="muted small">
-          Pays for the model calls. Get one from the <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer">Anthropic Console</a>.
+          Pays for the model calls.{keyLink && <> Get one from <a href={keyLink.href} target="_blank" rel="noreferrer">{keyLink.label}</a>.</>} Every proposal is checked the same way whichever model you use; weaker models just get sent back more often.
         </p>
 
         <div className="setup-row">

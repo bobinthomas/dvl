@@ -84,7 +84,7 @@ a { color: var(--accent); }
 .step-actions { border-top: 1px solid var(--line); padding-top: 1rem; }
 .gate-note { color: var(--danger); font-size: 0.85rem; }
 .reject-box { display: grid; gap: 0.4rem; max-width: 600px; }
-.reject-box textarea, .request-form textarea, .request-form input, .json-editor textarea, .need.editing input, .need.editing textarea, .matches input, .matches select, .gate input {
+.reject-box textarea, .request-form textarea, .request-form input, .json-editor textarea, .need.editing input, .need.editing textarea, .matches input, .matches select, .gate input, .gate select {
   font: inherit; padding: 0.5rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: #fff; width: 100%;
 }
 
@@ -138,3 +138,5 @@ a { color: var(--accent); }
 .setup-row > div { display: grid; gap: 0.3rem; }
 .gate-card.setup { width: min(520px, 100%); }
 .gate-card .error-box { display: block; }
+.setup-row.model-row { grid-template-columns: 1fr 1.4fr; }
+@media (max-width: 480px) { .setup-row, .setup-row.model-row { grid-template-columns: 1fr; } }

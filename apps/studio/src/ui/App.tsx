@@ -3,7 +3,7 @@ import { PRODUCT_NAME } from "@dvl/core/brand";
 import type { Usage } from "../core/types.js";
 import { ApiError, AuthError, api, type ContractResponse } from "./api.js";
 import { Setup } from "./Setup.js";
-import { getSettings, saveSettings, targetChanged, type Settings } from "./settings.js";
+import { getSettings, PROVIDER_OPTIONS, saveSettings, targetChanged, type Settings } from "./settings.js";
 import { exportRecording, isRecording, isReplay, resetReplay } from "./replay.js";
 import { parseSaved, useSession, type Saved, type Stage } from "./session-store.js";
 import { RequestStep } from "./steps/RequestStep.js";
@@ -86,6 +86,7 @@ export function App() {
         </div>
         <div className="meta">
           {contract && <span className="chip muted" title="Design system the Studio reads">{contract.ref} · {contract.specs.length} components</span>}
+          {!isReplay() && <span className="chip muted" title="Model provider and model">{modelLabel(getSettings())}</span>}
           <span className="chip muted">{saved.session.calls} model calls</span>
           <span className="chip muted">{(usage.inputTokens + usage.outputTokens).toLocaleString()} tokens</span>
           {!isReplay() && <button className="btn small" onClick={() => setSetup({ open: true })}>Settings</button>}
@@ -144,6 +145,12 @@ export function App() {
       )}
     </div>
   );
+}
+
+function modelLabel(s: Settings | undefined): string {
+  if (!s) return "no model";
+  const provider = PROVIDER_OPTIONS.find((p) => p.id === s.provider)?.label ?? s.provider;
+  return s.model ? `${provider} · ${s.model}` : provider;
 }
 
 function exportSession(saved: Saved) {

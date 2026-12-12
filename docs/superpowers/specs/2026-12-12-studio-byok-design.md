@@ -21,6 +21,10 @@ The Studio should not be limited to one person or one design system. Anyone can 
 - **Replay** (`?replay=demo`) is unchanged and needs no key.
 - **PRD** FR-STU-05 changes to: BYOK, rate limit, server-side re-check of the pull request.
 
+## Any provider (added the same day)
+
+The key can come from Anthropic or any OpenAI-compatible provider: OpenAI, Google Gemini, OpenRouter, or a custom public https endpoint. Anthropic keeps its SDK and structured outputs; the others share one fetch-based client that asks for the JSON schema, falls back to plain JSON mode where a provider rejects schemas, and sends a malformed answer back once with the parse error. Headers: `x-model-provider`, `x-model-key`, `x-model-name`, `x-model-base-url`. The checker is unchanged, so a weaker model is simply sent back more often.
+
 ## Left to the builder
 
 Copy on the setup screen, exact error wording, layout.
