@@ -9,5 +9,5 @@
     "resolveJsonModule": true
   },
   "include": ["src", "worker", "fixtures/*.ts", "fixtures/replay/*.json", "vite.config.ts"],
-  "references": [{ "path": "../../packages/core" }, { "path": "../../packages/validator" }]
+  "references": [{ "path": "../../packages/core" }, { "path": "../../packages/validator" }, { "path": "../../packages/generators/stories" }]
 }

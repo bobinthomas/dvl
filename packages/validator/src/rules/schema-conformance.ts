@@ -1,4 +1,5 @@
-import { ComponentSpecSchema, type ComponentSpec } from "@dvl/core";
+import { ComponentSpecSchema } from "@dvl/core/schema";
+import type { ComponentSpec } from "@dvl/core/schema";
 import type { ZodIssue } from "zod";
 import { toPointer, type RuleFinding } from "../issue.js";
 

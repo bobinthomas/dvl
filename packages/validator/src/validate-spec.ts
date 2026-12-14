@@ -1,4 +1,5 @@
-import { ruleId, type TokenTree } from "@dvl/core";
+import { ruleId } from "@dvl/core/brand";
+import type { TokenTree } from "@dvl/core/tokens";
 import type { RuleFinding, ValidationIssue, ValidationResult } from "./issue.js";
 import { checkSchemaConformance } from "./rules/schema-conformance.js";
 import { checkRawValues } from "./rules/raw-values.js";

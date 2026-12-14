@@ -1,5 +1,5 @@
 import { ruleId } from "@dvl/core/brand";
-import { toPointer, validateSpec } from "@dvl/validator";
+import { toPointer, validateSpec } from "@dvl/validator/browser";
 import type { ComponentSpec } from "@dvl/core/schema";
 import type { Contract, MatchOutcome, ValidationIssue } from "./types.js";
 

@@ -1,4 +1,6 @@
-import { tokenResolves, type ComponentSpec, type TokenTree } from "@dvl/core";
+import { tokenResolves } from "@dvl/core/tokens";
+import type { ComponentSpec } from "@dvl/core/schema";
+import type { TokenTree } from "@dvl/core/tokens";
 import { toPointer, type RuleFinding } from "../issue.js";
 
 /** Every token reference in the spec must resolve against tokens/tokens.json. */

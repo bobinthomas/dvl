@@ -1,3 +1,5 @@
+import type { ComponentSpec } from "@dvl/core/schema";
+import { generateStories } from "@dvl/generator-stories";
 import { PRODUCT_NAME } from "@dvl/core/brand";
 import { printJsx } from "./print-jsx.js";
 import type { Contract, Session } from "./types.js";
@@ -15,10 +17,20 @@ function specId(spec: unknown): string {
   return typeof id === "string" && id ? id : "unnamed";
 }
 
+/** Only a spec that passed the spec rules can make a Storybook story. */
+function fullSpec(spec: unknown): spec is ComponentSpec {
+  const s = spec as Partial<ComponentSpec> | undefined;
+  return Boolean(
+    s && typeof s.id === "string" && typeof s.name === "string" && typeof s.category === "string" &&
+    Array.isArray(s.props) && Array.isArray(s.examples) && Array.isArray(s.anatomy?.parts)
+  );
+}
+
 /**
- * Everything the session produced: one spec file per new component plus
- * BUILD.md, which is also the pull request body. Byte-stable for the same
- * session: needs keep their order, and nothing time-dependent is written.
+ * Everything the session produced: one spec file per new component, its
+ * Storybook story, and BUILD.md, which is also the pull request body.
+ * Byte-stable for the same session: needs keep their order, and nothing
+ * time-dependent is written.
  */
 export function buildSheet(session: Session, contract: Contract): { files: Record<string, string>; markdown: string } {
   const files: Record<string, string> = {};
@@ -37,15 +49,23 @@ export function buildSheet(session: Session, contract: Contract): { files: Recor
   section("Composed", "compose");
 
   const gaps = session.needs.filter((n) => session.specs[n.id] !== undefined);
+  let stories = 0;
   if (gaps.length > 0) {
     lines.push("## New components", "");
     for (const need of gaps) {
       const spec = session.specs[need.id];
       const id = specId(spec);
       files[`components/${id}/spec.json`] = JSON.stringify(spec, null, 2) + "\n";
+      if (fullSpec(spec)) {
+        for (const story of generateStories(spec)) {
+          files[`generated/stories/${story.filePath}`] = story.contents;
+          stories += 1;
+        }
+      }
       lines.push(`- \`${id}\` for **${need.title}**: ${session.matches[need.id]?.rationale ?? need.description}`);
     }
     lines.push("");
+    if (stories > 0) lines.push(`Each new component comes with a Storybook story in \`generated/stories/\`.`, "");
   }
 
   lines.push("## Decision log", "");

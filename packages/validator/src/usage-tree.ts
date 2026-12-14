@@ -1,4 +1,6 @@
-import { ruleId, violatesInvalidCombination, type ComponentSpec } from "@dvl/core";
+import { ruleId } from "@dvl/core/brand";
+import { violatesInvalidCombination } from "@dvl/core/invalid-combinations";
+import type { ComponentSpec } from "@dvl/core/schema";
 import { toPointer, type Severity, type ValidationIssue } from "./issue.js";
 
 /**

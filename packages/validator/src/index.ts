@@ -1,12 +1,10 @@
 import { readFileSync } from "node:fs";
 import { loadTokens } from "@dvl/core";
 import type { ValidationResult } from "./issue.js";
-import { validateSpec } from "./validate-spec.js";
+import { validateSpec } from "./browser.js";
 
-export * from "./issue.js";
-export { formatResult, formatResultsJson } from "./format.js";
-export { SPEC_RULES, validateSpec } from "./validate-spec.js";
-export { USAGE_RULES, checkUsageTree, type UsageNode } from "./usage-tree.js";
+/** Everything browser clients get, plus the file-system helper below. */
+export * from "./browser.js";
 
 /**
  * Runs every validation rule against one spec file. This is the gate: if

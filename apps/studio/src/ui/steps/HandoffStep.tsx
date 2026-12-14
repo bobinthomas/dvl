@@ -40,15 +40,17 @@ export function HandoffStep({ saved, contract, update, onAuth }: StepProps) {
     }
   };
 
-  const newSpecs = Object.keys(sheet.files).filter((f) => f !== "BUILD.md");
+  /** The spec and story files that go with the build sheet. */
+  const extraFiles = Object.keys(sheet.files).filter((f) => f !== "BUILD.md");
+  const newComponents = Object.keys(saved.session.specs).length;
   const canOpenPr = isReplay() || Boolean(getSettings()?.githubToken);
 
   return (
     <section className="step">
       <header className="step-head">
-        <h2>Hand-off</h2>
+        <h2>Storybook hand-off</h2>
         <p className="step-intro">
-          Everything approved, in one build sheet. {newSpecs.length > 0 ? `${newSpecs.length} new component spec${newSpecs.length === 1 ? "" : "s"}` : "No new components"}; the rest is reuse. Opening a pull request re-checks everything on the server first, then the design system's CI checks it again.
+          Everything approved, in one build sheet. {newComponents > 0 ? `${newComponents} new component${newComponents === 1 ? "" : "s"}, each with its spec and a Storybook story` : "No new components"}; the rest is reuse. Opening a pull request re-checks everything on the server first, then the design system's CI checks it again.
         </p>
       </header>
       <div className="row">
@@ -64,9 +66,9 @@ export function HandoffStep({ saved, contract, update, onAuth }: StepProps) {
       {error && <ErrorBox message={error} />}
       {findings.length > 0 && <RefereePanel findings={findings} />}
       <div className="sheet">
-        <div className="panel-label">BUILD.md (the pull request body)</div>
+        <div className="panel-label">Files ({extraFiles.length + 1}): BUILD.md (the pull request body), new specs and their stories</div>
         <pre className="code wrap">{sheet.markdown}</pre>
-        {newSpecs.map((path) => (
+        {extraFiles.map((path) => (
           <details key={path}>
             <summary>{path}</summary>
             <Code>{sheet.files[path]}</Code>

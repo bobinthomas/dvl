@@ -1,4 +1,5 @@
-import { violatesInvalidCombination, type ComponentSpec } from "@dvl/core";
+import { violatesInvalidCombination } from "@dvl/core/invalid-combinations";
+import type { ComponentSpec } from "@dvl/core/schema";
 import { toPointer, type RuleFinding } from "../issue.js";
 
 /** Every example must use props/state that are declared, legal, and not a forbidden combination. */

@@ -94,6 +94,9 @@ importers:
       '@dvl/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@dvl/generator-stories':
+        specifier: workspace:*
+        version: link:../../packages/generators/stories
       '@dvl/validator':
         specifier: workspace:*
         version: link:../../packages/validator

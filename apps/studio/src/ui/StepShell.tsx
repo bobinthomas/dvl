@@ -11,6 +11,8 @@ export interface StepShellProps {
   attempts: number;
   usage?: Usage;
   onApprove: () => void;
+  /** Overrides the Approve label, e.g. when the next step is creating a component. */
+  approveLabel?: string;
   onEdit: () => void;
   onReject: (note: string) => void;
   /** Hidden when the step has nothing to edit by hand. */
@@ -61,7 +63,7 @@ export function StepShell(props: StepShellProps) {
         ) : (
           <div className="row">
             <button className="btn primary" disabled={errors > 0 || props.busy} onClick={props.onApprove}>
-              Approve
+              {props.approveLabel ?? "Approve"}
             </button>
             {props.editLabel !== null && (
               <button className="btn" disabled={props.busy} onClick={props.onEdit}>

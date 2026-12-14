@@ -104,6 +104,8 @@ a { color: var(--accent); }
 .kind.compose { background: var(--accent-soft); color: var(--accent); }
 .kind.gap { background: var(--warn-soft); color: var(--warn); }
 .comp { display: inline-block; margin: 0 0.25rem 0.25rem 0; background: #f1efea; padding: 0.05rem 0.4rem; border-radius: 4px; }
+.missing { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
+.missing-list { margin: 0.4rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.2rem; }
 
 .code { background: var(--code-bg); color: var(--code-fg); padding: 1rem; border-radius: var(--radius); overflow-x: auto; margin: 0; white-space: pre; }
 .spec-summary { display: grid; gap: 0.5rem; }

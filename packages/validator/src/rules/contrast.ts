@@ -1,4 +1,7 @@
-import { resolveToken, contrastRatio, type ComponentSpec, type TokenTree } from "@dvl/core";
+import { contrastRatio } from "@dvl/core/contrast";
+import { resolveToken } from "@dvl/core/tokens";
+import type { ComponentSpec } from "@dvl/core/schema";
+import type { TokenTree } from "@dvl/core/tokens";
 import { toPointer, type RuleFinding } from "../issue.js";
 
 /** Every declared contrast pair must meet its minRatio using real WCAG math on resolved token values. */

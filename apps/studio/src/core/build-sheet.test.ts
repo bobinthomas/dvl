@@ -45,6 +45,15 @@ describe("FR-STU-02 buildSheet", () => {
   it("is byte-stable for the same session", () => {
     expect(buildSheet(session, demoContract())).toEqual(buildSheet(session, demoContract()));
   });
+
+  it("adds the Storybook story of a new component that passed the spec rules", () => {
+    const contract = demoContract();
+    const badge = contract.specs.find((s) => s.id === "badge")!;
+    const withBadge: Session = { ...session, specs: { n2: badge } };
+    const { files, markdown } = buildSheet(withBadge, contract);
+    expect(files["generated/stories/Badge.stories.tsx"]).toContain("export default meta;");
+    expect(markdown).toContain("Storybook story");
+  });
 });
 
 describe("slugify", () => {

@@ -9,15 +9,17 @@ import { parseSaved, useSession, type Saved, type Stage } from "./session-store.
 import { RequestStep } from "./steps/RequestStep.js";
 import { BreakdownStep } from "./steps/BreakdownStep.js";
 import { MatchStep } from "./steps/MatchStep.js";
-import { BuildStep, buildQueue } from "./steps/BuildStep.js";
+import { gapQueue, verifyQueue } from "../core/queues.js";
+import { CreateStep, VerifyStep } from "./steps/BuildStep.js";
 import { HandoffStep } from "./steps/HandoffStep.js";
 
 const STAGES: { id: Stage; label: string }[] = [
   { id: "request", label: "Request" },
   { id: "breakdown", label: "Breakdown" },
-  { id: "match", label: "Match" },
-  { id: "build", label: "Verify & propose" },
-  { id: "handoff", label: "Hand-off" },
+  { id: "match", label: "Scan" },
+  { id: "verify", label: "Verify" },
+  { id: "create", label: "Review new" },
+  { id: "handoff", label: "Storybook" },
 ];
 
 export interface StepProps {
@@ -75,7 +77,8 @@ export function App() {
   if (setup.open) return <Setup message={setup.message} onSave={saveSetup} onCancel={getSettings() ? () => setSetup({ open: false }) : undefined} />;
 
   const stageIndex = STAGES.findIndex((s) => s.id === saved.stage);
-  const queue = buildQueue(saved.session);
+  const verifying = verifyQueue(saved.session);
+  const creating = gapQueue(saved.session);
 
   return (
     <div className="app">
@@ -104,7 +107,8 @@ export function App() {
           <li key={s.id} className={i < stageIndex ? "done" : i === stageIndex ? "current" : ""}>
             <span className="dot">{i + 1}</span>
             {s.label}
-            {s.id === "build" && saved.stage === "build" && queue.length > 0 && <span className="sub"> {Math.min(saved.cursor + 1, queue.length)}/{queue.length}</span>}
+            {s.id === "verify" && saved.stage === "verify" && verifying.length > 0 && <span className="sub"> {Math.min(saved.cursor + 1, verifying.length)}/{verifying.length}</span>}
+            {s.id === "create" && saved.stage === "create" && creating.length > 0 && <span className="sub"> {Math.min(saved.createCursor + 1, creating.length)}/{creating.length}</span>}
           </li>
         ))}
       </ol>
@@ -123,7 +127,8 @@ export function App() {
         {props && saved.stage === "request" && <RequestStep {...props} />}
         {props && saved.stage === "breakdown" && <BreakdownStep {...props} />}
         {props && saved.stage === "match" && <MatchStep {...props} />}
-        {props && saved.stage === "build" && <BuildStep {...props} />}
+        {props && saved.stage === "verify" && <VerifyStep {...props} />}
+        {props && saved.stage === "create" && <CreateStep {...props} />}
         {props && saved.stage === "handoff" && <HandoffStep {...props} />}
       </main>
 

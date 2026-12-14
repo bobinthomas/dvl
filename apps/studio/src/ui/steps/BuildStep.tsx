@@ -1,38 +1,46 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { checkUsageTree, type UsageNode } from "@dvl/validator";
+import { checkUsageTree, type UsageNode } from "@dvl/validator/browser";
 import { checkSpecDraft } from "../../core/checks.js";
 import { printJsx } from "../../core/print-jsx.js";
-import type { Attempt, MatchOutcome, Need, Session } from "../../core/types.js";
+import { afterVerify, gapQueue, verifyQueue, type QueueItem } from "../../core/queues.js";
+import type { Attempt } from "../../core/types.js";
 import type { StepProps } from "../App.js";
 import { StepShell } from "../StepShell.js";
 import { useStep } from "../useStep.js";
 import { Code, ErrorBox, JsonEditor, Working, useAutoStart } from "./common.js";
 
-export interface QueueItem {
-  need: Need;
-  match: MatchOutcome;
+export function VerifyStep(props: StepProps) {
+  const items = verifyQueue(props.saved.session);
+  const item = items[props.saved.cursor];
+  const { update } = props;
+  useEffect(() => {
+    if (!item) update((s) => ({ ...s, stage: afterVerify(s.session), pending: undefined }));
+  }, [item, update]);
+  if (!item) return null;
+  return <VerifyNeed key={item.need.id} {...props} item={item} last={props.saved.cursor === items.length - 1} />;
 }
 
-/** Needs in breakdown order; each one is verified (reuse, compose) or proposed (gap). */
-export function buildQueue(session: Session): QueueItem[] {
-  return session.needs.filter((n) => session.matches[n.id]).map((n) => ({ need: n, match: session.matches[n.id] }));
-}
-
-export function BuildStep(props: StepProps) {
-  const queue = buildQueue(props.saved.session);
-  const item = queue[props.saved.cursor];
+export function CreateStep(props: StepProps) {
+  const items = gapQueue(props.saved.session);
+  const item = items[props.saved.createCursor];
   const { update } = props;
   useEffect(() => {
     if (!item) update((s) => ({ ...s, stage: "handoff", pending: undefined }));
   }, [item, update]);
   if (!item) return null;
-  return item.match.kind === "gap" ? <ProposeNeed key={item.need.id} {...props} item={item} last={props.saved.cursor === queue.length - 1} /> : <VerifyNeed key={item.need.id} {...props} item={item} last={props.saved.cursor === queue.length - 1} />;
+  return <ProposeNeed key={item.need.id} {...props} item={item} last={props.saved.createCursor === items.length - 1} index={props.saved.createCursor} total={items.length} />;
 }
 
 type NeedProps = StepProps & { item: QueueItem; last: boolean };
 
-function advance(last: boolean) {
-  return (s: StepProps["saved"]) => ({ ...s, pending: undefined, cursor: s.cursor + 1, stage: last ? ("handoff" as const) : s.stage });
+function advanceVerify(last: boolean) {
+  return (s: StepProps["saved"]): StepProps["saved"] =>
+    ({ ...s, pending: undefined, cursor: s.cursor + 1, stage: last ? afterVerify(s.session) : s.stage });
+}
+
+function advanceCreate(last: boolean) {
+  return (s: StepProps["saved"]): StepProps["saved"] =>
+    ({ ...s, pending: undefined, createCursor: s.createCursor + 1, stage: last ? "handoff" : s.stage });
 }
 
 function VerifyNeed({ saved, contract, update, decide, onUsage, onAuth, item, last }: NeedProps) {
@@ -70,7 +78,7 @@ function VerifyNeed({ saved, contract, update, decide, onUsage, onAuth, item, la
       onApprove={() =>
         decide(
           { step: "verify", needId: need.id, action: text === undefined ? "approve" : "edit", summary: `${match.components.join(", ")} for "${need.title}"${call.result!.attempts.length > 1 ? ` after ${call.result!.attempts.length} attempts` : ""}` },
-          (s) => advance(last)({ ...s, session: { ...s.session, trees: { ...s.session.trees, [need.id]: tree } } })
+          (s) => advanceVerify(last)({ ...s, session: { ...s.session, trees: { ...s.session.trees, [need.id]: tree } } })
         )
       }
       onReject={async (note) => {
@@ -88,7 +96,7 @@ function VerifyNeed({ saved, contract, update, decide, onUsage, onAuth, item, la
   );
 }
 
-function ProposeNeed({ saved, contract, update, decide, onUsage, onAuth, item, last }: NeedProps) {
+function ProposeNeed({ saved, contract, update, decide, onUsage, onAuth, item, last, index, total }: NeedProps & { index: number; total: number }) {
   const { need } = item;
   const call = useStep<unknown>("propose", `propose:${need.id}`, saved, update, onUsage, onAuth);
   const start = useCallback(() => void call.run({ need }), [call, need]);
@@ -96,7 +104,7 @@ function ProposeNeed({ saved, contract, update, decide, onUsage, onAuth, item, l
   const [text, setText] = useState<string>();
   const edited = useMemo(() => (text === undefined ? undefined : checkSpecDraft(text, contract)), [text, contract]);
 
-  if (call.busy) return <Working what={`Drafting a new component for "${need.title}" and validating it…`} />;
+  if (call.busy) return <Working what={`Creating a new component for "${need.title}" and checking its spec…`} />;
   if (!call.result) return <ErrorBox message={call.error ?? "No proposal yet."} onRetry={start} />;
 
   const spec = (edited?.proposal ?? call.result.proposal) as Record<string, any>;
@@ -104,8 +112,8 @@ function ProposeNeed({ saved, contract, update, decide, onUsage, onAuth, item, l
 
   return (
     <StepShell
-      title={`Propose: ${need.title}`}
-      intro="Nothing in the design system covers this need, so the model drafted a new component spec. The checker runs the spec rules and rejects ids that already exist."
+      title={`Review new component ${index + 1} of ${total}: ${need.title}`}
+      intro="The design system has no component for this need, so the model created a spec. The checker ran the spec rules and rejected ids that already exist. Approve it to add the component and its Storybook story to the hand-off."
       findings={findings}
       attempts={call.result.attempts.length}
       usage={call.result.usage}
@@ -114,7 +122,7 @@ function ProposeNeed({ saved, contract, update, decide, onUsage, onAuth, item, l
       onApprove={() =>
         decide(
           { step: "propose", needId: need.id, action: text === undefined ? "approve" : "edit", summary: `New component ${spec?.name ?? "?"} (${spec?.id ?? "?"}) for "${need.title}"` },
-          (s) => advance(last)({ ...s, session: { ...s.session, specs: { ...s.session.specs, [need.id]: spec } } })
+          (s) => advanceCreate(last)({ ...s, session: { ...s.session, specs: { ...s.session.specs, [need.id]: spec } } })
         )
       }
       onReject={async (note) => {

@@ -1,4 +1,5 @@
-import { CLI_COMMAND, type ComponentSpec } from "@dvl/core";
+import { CLI_COMMAND } from "@dvl/core/brand";
+import type { ComponentSpec } from "@dvl/core/schema";
 
 export interface GeneratedFile {
   /** Relative to generated/stories/ */

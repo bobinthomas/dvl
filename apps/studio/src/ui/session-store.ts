@@ -6,14 +6,16 @@ import { isReplay } from "./replay.js";
 /** A replay never touches a real session: it uses its own key and always starts fresh. */
 export const SESSION_KEY = `${CLI_COMMAND}-studio-session${isReplay() ? "-replay" : ""}`;
 
-export type Stage = "request" | "breakdown" | "match" | "build" | "handoff";
+export type Stage = "request" | "breakdown" | "match" | "verify" | "create" | "handoff";
 
 /** What the browser keeps: the session itself, where the person is, and the last step response so a reload resumes. */
 export interface Saved {
   session: Session;
   stage: Stage;
-  /** Index into the build queue during the build stage. */
+  /** Index into the verify queue (reuse and compose needs) during the verify stage. */
   cursor: number;
+  /** Index into the create queue (gap needs) during the create stage. */
+  createCursor: number;
   pending?: unknown;
   prUrl?: string;
 }
@@ -24,10 +26,13 @@ export function newSession(): Saved {
     session: { id, title: "", request: "", needs: [], matches: {}, trees: {}, specs: {}, log: [], calls: 0 },
     stage: "request",
     cursor: 0,
+    createCursor: 0,
   };
 }
 
-const STAGES: Stage[] = ["request", "breakdown", "match", "build", "handoff"];
+const STAGES: Stage[] = ["request", "breakdown", "match", "verify", "create", "handoff"];
+/** Sessions saved before the gap needs got their own stage used "build" for verify and create. */
+const LEGACY_STAGES: Record<string, Stage> = { build: "verify" };
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** A stored or imported session, or undefined when it isn't one. Never trusts the shape. */
@@ -38,12 +43,15 @@ export function parseSaved(text: string): Saved | undefined {
   } catch {
     return undefined;
   }
-  if (!isObj(v) || !isObj(v.session) || !STAGES.includes(v.stage as Stage) || typeof v.cursor !== "number") return undefined;
+  if (!isObj(v) || !isObj(v.session) || typeof v.cursor !== "number") return undefined;
+  const stage = LEGACY_STAGES[String(v.stage)] ?? (v.stage as Stage);
+  if (!STAGES.includes(stage)) return undefined;
   const s = v.session;
   const ok =
     typeof s.id === "string" && typeof s.title === "string" && typeof s.request === "string" && typeof s.calls === "number" &&
     Array.isArray(s.needs) && Array.isArray(s.log) && isObj(s.matches) && isObj(s.trees) && isObj(s.specs);
-  return ok ? (v as unknown as Saved) : undefined;
+  if (!ok) return undefined;
+  return { ...(v as unknown as Saved), stage, createCursor: typeof v.createCursor === "number" ? v.createCursor : 0 };
 }
 
 function load(): Saved {
