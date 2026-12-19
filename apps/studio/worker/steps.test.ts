@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod/v4";
 import { ruleId } from "@dvl/core/brand";
 import { demoContract } from "../fixtures/contract.js";
-import { isError, type Need, type MatchOutcome } from "../src/core/types.js";
-import type { ModelClient, ModelRequest } from "./model.js";
+import { isError, type Need, type MatchOutcome, type ValidationIssue } from "../src/core/types.js";
+import { runWithReferee, type ModelClient, type ModelRequest } from "./model.js";
 import { breakdown, match, propose, verify, flatToTree, type FlatTree } from "./steps.js";
 
 const contract = demoContract();
@@ -108,6 +109,76 @@ describe("FR-STU-04 step handlers", () => {
     const model = fakeModel([{ needs: [need] }]);
     await breakdown(model, contract, { request: "x", note: "split the header into two needs" });
     expect(model.requests[0].user).toContain("split the header into two needs");
+  });
+});
+
+describe("the referee loop that lets a failed attempt repair itself", () => {
+  const issue = (rule: string, severity: ValidationIssue["severity"] = "error"): ValidationIssue => ({
+    rule,
+    severity,
+    file: "proposal",
+    pointer: "/",
+    message: `bad ${rule}`,
+    fix: `fix ${rule}`,
+  });
+
+  it("feeds the error findings back to the model and stops as soon as an attempt is clean", async () => {
+    const model = fakeModel([{ ok: 1 }, { ok: 2 }]);
+    const r = await runWithReferee<{ ok: number }, number>(
+      model,
+      (feedback) => ({ system: "s", user: feedback.length ? `retry: ${feedback.map((f) => f.rule).join(",")}` : "first", schema: z.any() }),
+      (raw) => ({ proposal: raw.ok, findings: raw.ok === 1 ? [issue(ruleId("C", 2))] : [] })
+    );
+    if (isError(r)) throw new Error(r.error);
+    expect(r.proposal).toBe(2);
+    expect(r.attempts).toHaveLength(2);
+    expect(r.findings).toEqual([]);
+    expect(r.usage).toEqual({ inputTokens: 200, outputTokens: 40 });
+    expect(model.requests.map((q) => q.user)).toEqual(["first", `retry: ${ruleId("C", 2)}`]);
+  });
+
+  it("stops at the limit and returns the last proposal with its findings", async () => {
+    const model = fakeModel([{ ok: 1 }, { ok: 2 }, { ok: 3 }, { ok: 4 }]);
+    const r = await runWithReferee<{ ok: number }, number>(
+      model,
+      () => ({ system: "s", user: "u", schema: z.any() }),
+      (raw) => ({ proposal: raw.ok, findings: [issue(ruleId("C", 2))] }),
+      2
+    );
+    if (isError(r)) throw new Error(r.error);
+    expect(r.attempts).toHaveLength(2);
+    expect(r.proposal).toBe(2);
+    expect(r.findings.map((f) => f.rule)).toEqual([ruleId("C", 2)]);
+    expect(model.requests).toHaveLength(2);
+  });
+
+  it("never retries for warnings alone", async () => {
+    const model = fakeModel([{ ok: 1 }, { ok: 2 }]);
+    const r = await runWithReferee<{ ok: number }, number>(
+      model,
+      () => ({ system: "s", user: "u", schema: z.any() }),
+      (raw) => ({ proposal: raw.ok, findings: [issue(ruleId("C", 6), "warn")] })
+    );
+    if (isError(r)) throw new Error(r.error);
+    expect(r.attempts).toHaveLength(1);
+    expect(model.requests).toHaveLength(1);
+    expect(r.findings[0].severity).toBe("warn");
+  });
+
+  it("stops at once when the model call itself fails", async () => {
+    const model = fakeModel([{ error: "The model is rate limited." }, { ok: 2 }]);
+    let checked = 0;
+    const r = await runWithReferee<{ ok: number }, number>(
+      model,
+      () => ({ system: "s", user: "u", schema: z.any() }),
+      (raw) => {
+        checked += 1;
+        return { proposal: raw.ok, findings: [] };
+      }
+    );
+    expect(r).toEqual({ error: "The model is rate limited." });
+    expect(checked).toBe(0);
+    expect(model.requests).toHaveLength(1);
   });
 });
 

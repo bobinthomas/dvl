@@ -26,7 +26,7 @@ The Studio is a separate app that does this. It is a client of dvl, like Claude 
 ## Non-goals
 
 - No user accounts, teams, or server-side history. One passcode, state kept in the browser.
-- No Figma output from the Studio (the v0.4 Figma builder can consume its specs later).
+- No Figma drawing: the Studio posts a spec as a comment and reads the designer's reply. Only the Figma Plugin API can create components, so the v0.4 builder still does the drawing.
 - No React Native preview.
 - No model calls added to dvl's CLI, Action or MCP server. The PRD's rule stays, reworded to name the Studio as a separate client.
 
@@ -86,7 +86,14 @@ Each step is one Worker request. The browser holds the session and sends what ha
 - The facts dvl compiles from the draft are shown next to it, including its gaps (S006, S008).
 - The person edits the spec in an editor that validates as they type. A spec can only be approved when it is valid.
 
-**Step 6. Hand-off.** One build sheet, containing:
+**Step 6. Design.** For each approved new spec:
+
+- The Studio posts the spec to the design system's Figma file as a comment: name, description, props, states, and how to approve. A Figma personal access token can write comments; it cannot draw.
+- A designer designs the component in that file and replies "Approved" to the comment.
+- The person presses **Read the reply and check**. The Studio reads the thread, records who approved and when, and reads the file for a component (or component set) with the spec's name, bound to shared variables. A variant axis the designer named differently is listed, not blocked: the full matrix is `check figma`'s job.
+- The step passes only with both: a person's approval and a matching file. Until then the hand-off is closed, and the Worker's `/api/pr` refuses.
+
+**Step 7. Hand-off.** One build sheet, containing:
 
 - the reused components with their snippets
 - the new specs
@@ -112,6 +119,8 @@ browser (React SPA)                    Worker  apps/studio/worker
 **App.** `apps/studio` is a Vite React SPA and a Worker in one Cloudflare deployment, `dvl-studio`. The Worker serves the assets and the `/api` routes. It is stateless and has no database.
 
 **Contract.** The specs and tokens are bundled at build time, the same way `apps/docs` bundles them. *Later:* the `contract.json` the Action publishes.
+
+**Designer stage.** `POST /api/figma` with `action: send` posts the comment; `action: read` returns the approval reply and the file check. Both use the visitor's Figma token from a header, and need neither the contract nor a model. The session keeps, per new component, the comment id, who approved, and what the file check found.
 
 **dvl in the Worker.** The Studio needs pure, filesystem-free entry points:
 - `validateSpec(spec, tokens)`

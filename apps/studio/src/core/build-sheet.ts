@@ -62,7 +62,9 @@ export function buildSheet(session: Session, contract: Contract): { files: Recor
           stories += 1;
         }
       }
-      lines.push(`- \`${id}\` for **${need.title}**: ${session.matches[need.id]?.rationale ?? need.description}`);
+      const design = session.designs?.[need.id];
+      const drawn = design?.approvedBy ? ` Design approved by ${design.approvedBy} in Figma.` : "";
+      lines.push(`- \`${id}\` for **${need.title}**: ${session.matches[need.id]?.rationale ?? need.description}.${drawn}`);
     }
     lines.push("");
     if (stories > 0) lines.push(`Each new component comes with a Storybook story in \`generated/stories/\`.`, "");

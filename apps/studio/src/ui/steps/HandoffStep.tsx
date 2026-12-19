@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { strToU8, zipSync } from "fflate";
 import { buildSheet, slugify } from "../../core/build-sheet.js";
+import { designsPending } from "../../core/queues.js";
 import type { ValidationIssue } from "../../core/types.js";
 import { ApiError, AuthError, api } from "../api.js";
 import type { StepProps } from "../App.js";
@@ -44,6 +45,8 @@ export function HandoffStep({ saved, contract, update, onAuth }: StepProps) {
   const extraFiles = Object.keys(sheet.files).filter((f) => f !== "BUILD.md");
   const newComponents = Object.keys(saved.session.specs).length;
   const canOpenPr = isReplay() || Boolean(getSettings()?.githubToken);
+  /** Nothing leaves the Studio until every new component has come back from Figma. */
+  const waiting = designsPending(saved.session);
 
   return (
     <section className="step">
@@ -54,13 +57,18 @@ export function HandoffStep({ saved, contract, update, onAuth }: StepProps) {
         </p>
       </header>
       <div className="row">
-        <button className="btn" onClick={download}>Download zip</button>
+        <button className="btn" disabled={waiting.length > 0} onClick={download}>Download zip</button>
         {saved.prUrl ? (
           <a className="btn primary" href={saved.prUrl} target="_blank" rel="noreferrer">Open the pull request ↗</a>
         ) : (
-          <button className="btn primary" disabled={busy || !canOpenPr} onClick={openPr}>Open pull request</button>
+          <button className="btn primary" disabled={busy || !canOpenPr || waiting.length > 0} onClick={openPr}>Open pull request</button>
         )}
       </div>
+      {waiting.length > 0 && (
+        <p className="gate-note">
+          The design for {waiting.map((n) => n.title).join(", ")} has not come back from Figma. Finish the Design stage first.
+        </p>
+      )}
       {!canOpenPr && !saved.prUrl && <p className="muted small">Add a GitHub token in Settings to open the pull request from here, or download the zip and open it yourself.</p>}
       {busy && <Working what="Re-checking every proposal and opening the pull request…" />}
       {error && <ErrorBox message={error} />}

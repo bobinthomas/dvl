@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { PRODUCT_NAME } from "@dvl/core/brand";
+import { detectProvider } from "../core/providers.js";
 import { api } from "./api.js";
 import { getSettings, PROVIDER_OPTIONS, type Provider, type Settings } from "./settings.js";
 
@@ -17,7 +18,7 @@ const KEY_LINKS: Record<Provider, { label: string; href: string } | undefined> =
  * the repo is whichever design system they want to work against.
  */
 export function Setup({ message, onSave, onCancel }: { message?: string; onSave: (s: Settings) => void; onCancel?: () => void }) {
-  const [form, setForm] = useState<Settings>(() => getSettings() ?? { provider: "anthropic", apiKey: "", model: "", baseUrl: "", githubToken: "", repo: "", branch: "" });
+  const [form, setForm] = useState<Settings>(() => getSettings() ?? { provider: "anthropic", apiKey: "", model: "", baseUrl: "", githubToken: "", figmaToken: "", figmaFile: "", repo: "", branch: "" });
   const [defaults, setDefaults] = useState<{ repo: string; branch: string }>();
 
   useEffect(() => {
@@ -30,15 +31,16 @@ export function Setup({ message, onSave, onCancel }: { message?: string; onSave:
   }, []);
 
   const set = (key: keyof Settings) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  /** Any key works: the provider is read from the key unless the visitor chose a custom endpoint. */
+  const setKey = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const apiKey = e.target.value;
+    const detected = detectProvider(apiKey);
+    setForm((f) => ({ ...f, apiKey, provider: f.provider === "custom" || !detected ? f.provider : detected }));
+  };
   const filled = (v: string) => v.trim() !== "";
   const provider = PROVIDER_OPTIONS.find((p) => p.id === form.provider) ?? PROVIDER_OPTIONS[0];
   const keyLink = KEY_LINKS[form.provider];
-  const ready =
-    filled(form.apiKey) &&
-    filled(form.repo) &&
-    filled(form.branch) &&
-    (form.provider === "anthropic" || filled(form.model)) &&
-    (form.provider !== "custom" || filled(form.baseUrl));
+  const ready = filled(form.apiKey) && filled(form.repo) && filled(form.branch) && (form.provider !== "custom" || filled(form.baseUrl));
 
   return (
     <div className="gate">
@@ -63,10 +65,11 @@ export function Setup({ message, onSave, onCancel }: { message?: string; onSave:
             </select>
           </div>
           <div>
-            <label htmlFor="model">Model{form.provider === "anthropic" && <span className="muted"> (optional)</span>}</label>
+            <label htmlFor="model">Model <span className="muted">(optional)</span></label>
             <input id="model" spellCheck={false} value={form.model} onChange={set("model")} placeholder={provider.modelHint} />
           </div>
         </div>
+        <p className="muted small">Leave the model empty and the Studio uses the first model your key can use.</p>
         {form.provider === "custom" && (
           <>
             <label htmlFor="base-url">Base URL</label>
@@ -75,9 +78,9 @@ export function Setup({ message, onSave, onCancel }: { message?: string; onSave:
         )}
 
         <label htmlFor="api-key">API key</label>
-        <input id="api-key" type="password" autoComplete="off" spellCheck={false} autoFocus={!form.apiKey} value={form.apiKey} onChange={set("apiKey")} />
+        <input id="api-key" type="password" autoComplete="off" spellCheck={false} autoFocus={!form.apiKey} value={form.apiKey} onChange={setKey} />
         <p className="muted small">
-          Pays for the model calls.{keyLink && <> Get one from <a href={keyLink.href} target="_blank" rel="noreferrer">{keyLink.label}</a>.</>} Every proposal is checked the same way whichever model you use; weaker models just get sent back more often.
+          The provider is read from the key, and you can change it above. Pays for the model calls.{keyLink && <> Get one from <a href={keyLink.href} target="_blank" rel="noreferrer">{keyLink.label}</a>.</>} Every proposal is checked the same way whichever model you use; weaker models just get sent back more often.
         </p>
 
         <div className="setup-row">
@@ -96,6 +99,21 @@ export function Setup({ message, onSave, onCancel }: { message?: string; onSave:
         <p className="muted small">
           Needed for a private repo and to open the pull request. Use a{" "}
           <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">fine-grained token</a> for this repo only, with read and write on Contents and Pull requests. Without one you can still download the result as a zip.
+        </p>
+
+        <div className="setup-row">
+          <div>
+            <label htmlFor="figma-token">Figma token <span className="muted">(optional)</span></label>
+            <input id="figma-token" type="password" autoComplete="off" spellCheck={false} value={form.figmaToken} onChange={set("figmaToken")} placeholder="figd_…" />
+          </div>
+          <div>
+            <label htmlFor="figma-file">Figma file <span className="muted">(optional)</span></label>
+            <input id="figma-file" spellCheck={false} value={form.figmaFile} onChange={set("figmaFile")} placeholder="https://www.figma.com/design/…" />
+          </div>
+        </div>
+        <p className="muted small">
+          Needed to send a new component to a designer. Use a Figma personal access token with read and write on file comments, and the file the design system lives in.
+          The Studio posts the spec as a comment there, and reads the designer's reply and the component.
         </p>
 
         <p className="muted small">Your keys stay in this browser tab and are cleared when you close it. The Studio server uses them for each request and never stores them.</p>

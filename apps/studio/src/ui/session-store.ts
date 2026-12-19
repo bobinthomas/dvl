@@ -1,12 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
 import { CLI_COMMAND } from "@dvl/core/brand";
-import type { Decision, Session } from "../core/types.js";
+import type { AgentAnswer, AgentTraceEntry, Decision, DesignRecord, Session } from "../core/types.js";
 import { isReplay } from "./replay.js";
 
 /** A replay never touches a real session: it uses its own key and always starts fresh. */
 export const SESSION_KEY = `${CLI_COMMAND}-studio-session${isReplay() ? "-replay" : ""}`;
 
-export type Stage = "request" | "breakdown" | "match" | "verify" | "create" | "handoff";
+export type Stage = "request" | "breakdown" | "match" | "verify" | "create" | "design" | "handoff";
+
+/** What the last agent run and its questions left behind. */
+export interface SavedAgent {
+  trace: AgentTraceEntry[];
+  /** Set while the agent waits for an answer. */
+  question?: string;
+  answers: AgentAnswer[];
+  message?: string;
+}
 
 /** What the browser keeps: the session itself, where the person is, and the last step response so a reload resumes. */
 export interface Saved {
@@ -18,19 +27,20 @@ export interface Saved {
   createCursor: number;
   pending?: unknown;
   prUrl?: string;
+  agent?: SavedAgent;
 }
 
 export function newSession(): Saved {
   const id = Math.random().toString(36).slice(2, 10);
   return {
-    session: { id, title: "", request: "", needs: [], matches: {}, trees: {}, specs: {}, log: [], calls: 0 },
+    session: { id, title: "", request: "", needs: [], matches: {}, trees: {}, specs: {}, designs: {}, log: [], calls: 0 },
     stage: "request",
     cursor: 0,
     createCursor: 0,
   };
 }
 
-const STAGES: Stage[] = ["request", "breakdown", "match", "verify", "create", "handoff"];
+const STAGES: Stage[] = ["request", "breakdown", "match", "verify", "create", "design", "handoff"];
 /** Sessions saved before the gap needs got their own stage used "build" for verify and create. */
 const LEGACY_STAGES: Record<string, Stage> = { build: "verify" };
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -51,7 +61,24 @@ export function parseSaved(text: string): Saved | undefined {
     typeof s.id === "string" && typeof s.title === "string" && typeof s.request === "string" && typeof s.calls === "number" &&
     Array.isArray(s.needs) && Array.isArray(s.log) && isObj(s.matches) && isObj(s.trees) && isObj(s.specs);
   if (!ok) return undefined;
-  return { ...(v as unknown as Saved), stage, createCursor: typeof v.createCursor === "number" ? v.createCursor : 0 };
+  const session = s as unknown as Session;
+  const rawAgent = v.agent;
+  const agent: SavedAgent | undefined = isObj(rawAgent)
+    ? {
+        trace: Array.isArray(rawAgent.trace) ? (rawAgent.trace as AgentTraceEntry[]) : [],
+        answers: Array.isArray(rawAgent.answers) ? (rawAgent.answers as AgentAnswer[]) : [],
+        ...(typeof rawAgent.question === "string" ? { question: rawAgent.question } : {}),
+        ...(typeof rawAgent.message === "string" ? { message: rawAgent.message } : {}),
+      }
+    : undefined;
+  return {
+    ...(v as unknown as Saved),
+    stage,
+    createCursor: typeof v.createCursor === "number" ? v.createCursor : 0,
+    ...(agent ? { agent } : { agent: undefined }),
+    // Sessions saved before the designer stage had no designs: an empty record is the safe reading.
+    session: { ...session, designs: isObj(s.designs) ? (s.designs as Record<string, DesignRecord>) : {} },
+  };
 }
 
 function load(): Saved {

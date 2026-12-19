@@ -22,6 +22,45 @@ export interface CompatConfig {
 
 type Message = { role: "system" | "user" | "assistant"; content: string };
 
+/** Not chat models, so never chosen when the visitor names none. */
+const NOT_CHAT = /embed|image|audio|tts|whisper|moderation|transcribe|realtime|dall-e|rerank|guard/i;
+
+/** Families known to follow a JSON schema well enough for the steps, best first. */
+const STRONG = [/gpt-5/i, /claude/i, /gemini-3/i, /gpt-4\.1/i, /gemini-2\.5/i, /gpt-4o/i, /(^|\/)o[34](-|$)/i];
+
+/**
+ * A model to use when the visitor names none: the cheapest in the strongest
+ * family the key can see, so a small balance still works. Prices are per
+ * token; a model without one keeps the provider's order.
+ */
+export function pickModel(models: { id: string; price?: number }[]): string | undefined {
+  const family = STRONG.map((re) => models.filter((m) => re.test(m.id))).find((group) => group.length > 0);
+  return [...(family ?? models)].sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity))[0]?.id;
+}
+
+/** The model the visitor named, or the first chat model the key can use. */
+async function namedOrFirstModel(fetchFn: typeof fetch, config: CompatConfig): Promise<string> {
+  if (config.model) return config.model;
+  const base = config.baseUrl.replace(/\/+$/, "");
+  let res: Response;
+  try {
+    res = await fetchFn(`${base}/models`, { headers: { authorization: `Bearer ${config.apiKey}` } });
+  } catch {
+    throw new ProviderError(0, `Couldn't reach ${config.name} to list its models. Retry.`);
+  }
+  const body = (await res.json().catch(() => undefined)) as { data?: { id?: unknown }[] } | undefined;
+  if (!res.ok) throw new ProviderError(res.status, errorMessage(body) ?? `HTTP ${res.status}`);
+  const models = (body?.data ?? [])
+    .map((m) => {
+      const price = Number((m as { pricing?: { prompt?: unknown } }).pricing?.prompt);
+      return { id: typeof m.id === "string" ? m.id : "", price: Number.isFinite(price) ? price : undefined };
+    })
+    .filter((m) => m.id !== "" && !NOT_CHAT.test(m.id));
+  const id = pickModel(models);
+  if (!id) throw new ProviderError(0, `${config.name} listed no chat model for this key. Name one in Settings.`);
+  return id;
+}
+
 class ProviderError extends Error {
   constructor(readonly status: number, message: string) {
     super(message);
@@ -48,13 +87,13 @@ function extractJson(text: string): unknown {
 export function openAiCompatibleClient(config: CompatConfig, fetchFn: typeof fetch = fetch): ModelClient {
   const url = `${config.baseUrl.replace(/\/+$/, "")}/chat/completions`;
 
-  async function complete(messages: Message[], responseFormat: unknown) {
+  async function complete(model: string, messages: Message[], responseFormat: unknown) {
     let res: Response;
     try {
       res = await fetchFn(url, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${config.apiKey}` },
-        body: JSON.stringify({ model: config.model, messages, response_format: responseFormat }),
+        body: JSON.stringify({ model, messages, response_format: responseFormat }),
       });
     } catch {
       throw new ProviderError(0, `Couldn't reach ${config.name}. Retry.`);
@@ -83,16 +122,17 @@ export function openAiCompatibleClient(config: CompatConfig, fetchFn: typeof fet
       const usage = { inputTokens: 0, outputTokens: 0 };
 
       try {
+        const model = await namedOrFirstModel(fetchFn, config);
         for (let attempt = 0; attempt < 2; attempt++) {
           let reply;
           try {
-            reply = await complete(messages, format);
+            reply = await complete(model, messages, format);
           } catch (err) {
             // Some providers don't take a JSON schema: ask again for plain JSON, with the schema in the instructions.
             if (err instanceof ProviderError && err.status === 400 && /response_format|json_schema|schema/i.test(err.message) && attempt === 0) {
               format = { type: "json_object" };
               messages = [{ role: "system", content: `${req.system}\n\nAnswer with one JSON object that matches this JSON Schema, and nothing else:\n${schemaText}` }, messages[1]];
-              reply = await complete(messages, format);
+              reply = await complete(model, messages, format);
             } else throw err;
           }
           usage.inputTokens += reply.usage.inputTokens;

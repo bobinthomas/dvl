@@ -11,7 +11,9 @@ import { BreakdownStep } from "./steps/BreakdownStep.js";
 import { MatchStep } from "./steps/MatchStep.js";
 import { gapQueue, verifyQueue } from "../core/queues.js";
 import { CreateStep, VerifyStep } from "./steps/BuildStep.js";
+import { DesignStep } from "./steps/DesignStep.js";
 import { HandoffStep } from "./steps/HandoffStep.js";
+import { AgentBar } from "./AgentBar.js";
 
 const STAGES: { id: Stage; label: string }[] = [
   { id: "request", label: "Request" },
@@ -19,6 +21,7 @@ const STAGES: { id: Stage; label: string }[] = [
   { id: "match", label: "Scan" },
   { id: "verify", label: "Verify" },
   { id: "create", label: "Review new" },
+  { id: "design", label: "Design" },
   { id: "handoff", label: "Storybook" },
 ];
 
@@ -124,11 +127,13 @@ export function App() {
           </div>
         )}
         {!contract && !contractError && <p className="loading">Loading the design system…</p>}
+        {props && !isReplay() && <AgentBar {...props} />}
         {props && saved.stage === "request" && <RequestStep {...props} />}
         {props && saved.stage === "breakdown" && <BreakdownStep {...props} />}
         {props && saved.stage === "match" && <MatchStep {...props} />}
         {props && saved.stage === "verify" && <VerifyStep {...props} />}
         {props && saved.stage === "create" && <CreateStep {...props} />}
+        {props && saved.stage === "design" && <DesignStep {...props} />}
         {props && saved.stage === "handoff" && <HandoffStep {...props} />}
       </main>
 

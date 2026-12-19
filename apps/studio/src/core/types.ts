@@ -43,15 +43,40 @@ export type StepResult<T> =
   | { proposal: T; findings: ValidationIssue[]; attempts: Attempt<T>[]; usage: Usage }
   | { error: string };
 
-export type StepName = "request" | "breakdown" | "match" | "verify" | "propose" | "handoff";
+export type StepName = "request" | "breakdown" | "match" | "verify" | "propose" | "design" | "handoff";
 
-/** Every human decision, in order. It ends up in the build sheet and the PR body. */
+/** Every decision, in order. It ends up in the build sheet and the PR body. */
 export interface Decision {
   step: StepName;
   needId?: string;
-  action: "approve" | "edit" | "reject";
+  /** "agent" means the agent did this step alone and a deterministic check passed it. */
+  action: "approve" | "edit" | "reject" | "agent";
   note?: string;
   summary: string;
+}
+
+/** What the Studio found in Figma for one new component. */
+export interface DesignCheck {
+  ok: boolean;
+  /** Variant axes from the spec that a Figma variant name mentions. */
+  matched: string[];
+  /** Variant axes from the spec that no Figma variant name mentions. Reported, not blocking. */
+  missing: string[];
+  issues: string[];
+}
+
+/** The Figma side of a new component: the comment sent to a designer, and what came back. */
+export interface DesignRecord {
+  fileKey: string;
+  /** Empty until the brief reaches Figma. */
+  commentId: string;
+  sentAt: string;
+  /** The comment text, kept so the person can read what the designer was asked for. */
+  brief?: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  approvalNote?: string;
+  check?: DesignCheck;
 }
 
 export interface Session {
@@ -62,7 +87,53 @@ export interface Session {
   matches: Record<string, MatchOutcome>;
   trees: Record<string, UsageNode>;
   specs: Record<string, unknown>;
+  /** Keyed by need id, for the needs that got a new spec. */
+  designs: Record<string, DesignRecord>;
   log: Decision[];
+  calls: number;
+}
+
+/** The tools the agent can pick from. Each one has a precondition the checker enforces. */
+export const AGENT_TOOLS = ["breakdown", "match", "verify", "propose", "ask", "stop"] as const;
+export type AgentTool = (typeof AGENT_TOOLS)[number];
+
+/** Why the agent stopped. "review", "design" and "handoff" are the three human gates. */
+export type AgentStatus = "review" | "design" | "handoff" | "question" | "blocked" | "stopped";
+
+export interface AgentAnswer {
+  question: string;
+  answer: string;
+}
+
+/** One check result. A pick the checker rejected is recorded as `rejections`. */
+export interface AgentTraceEntry {
+  tool: AgentTool;
+  needId?: string;
+  reason: string;
+  ok: boolean;
+  summary: string;
+  /** Messages from picks the checker sent back before this one was accepted. */
+  rejections?: string[];
+  attempts?: number;
+}
+
+/** A proposal an agent run left for a person to review in the usual step screen. */
+export interface AgentPending {
+  /** Same key the step uses, e.g. "verify:n1" or "propose:n2". */
+  key: string;
+  result: Exclude<StepResult<unknown>, { error: string }>;
+}
+
+/** What POST /api/agent returns. */
+export interface AgentResponse {
+  status: AgentStatus;
+  message: string;
+  question?: string;
+  session: { needs: Need[]; matches: Record<string, MatchOutcome>; trees: Record<string, UsageNode> };
+  decisions: Decision[];
+  trace: AgentTraceEntry[];
+  pending?: AgentPending;
+  usage: Usage;
   calls: number;
 }
 

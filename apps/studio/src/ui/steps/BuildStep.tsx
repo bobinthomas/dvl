@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { checkUsageTree, type UsageNode } from "@dvl/validator/browser";
 import { checkSpecDraft } from "../../core/checks.js";
 import { printJsx } from "../../core/print-jsx.js";
-import { afterVerify, gapQueue, verifyQueue, type QueueItem } from "../../core/queues.js";
+import { afterCreate, afterVerify, gapQueue, verifyQueue, type QueueItem } from "../../core/queues.js";
 import type { Attempt } from "../../core/types.js";
 import type { StepProps } from "../App.js";
 import { StepShell } from "../StepShell.js";
@@ -25,7 +25,7 @@ export function CreateStep(props: StepProps) {
   const item = items[props.saved.createCursor];
   const { update } = props;
   useEffect(() => {
-    if (!item) update((s) => ({ ...s, stage: "handoff", pending: undefined }));
+    if (!item) update((s) => ({ ...s, stage: afterCreate(s.session), pending: undefined }));
   }, [item, update]);
   if (!item) return null;
   return <ProposeNeed key={item.need.id} {...props} item={item} last={props.saved.createCursor === items.length - 1} index={props.saved.createCursor} total={items.length} />;
@@ -40,7 +40,7 @@ function advanceVerify(last: boolean) {
 
 function advanceCreate(last: boolean) {
   return (s: StepProps["saved"]): StepProps["saved"] =>
-    ({ ...s, pending: undefined, createCursor: s.createCursor + 1, stage: last ? "handoff" : s.stage });
+    ({ ...s, pending: undefined, createCursor: s.createCursor + 1, stage: last ? afterCreate(s.session) : s.stage });
 }
 
 function VerifyNeed({ saved, contract, update, decide, onUsage, onAuth, item, last }: NeedProps) {
@@ -174,6 +174,8 @@ function SpecSummary({ spec }: { spec: Record<string, any> }) {
 function CaughtByChecker({ attempts }: { attempts: Attempt<unknown>[] }) {
   const earlier = attempts.slice(0, -1).filter((a) => a.findings.some((f) => f.severity === "error"));
   if (earlier.length === 0) return null;
+  const last = attempts[attempts.length - 1];
+  const clean = !last.findings.some((f) => f.severity === "error");
   return (
     <div className="caught">
       <div className="panel-label">Caught by the checker before you saw it</div>
@@ -187,7 +189,11 @@ function CaughtByChecker({ attempts }: { attempts: Attempt<unknown>[] }) {
           </ul>
         </div>
       ))}
-      <span className="good small">Attempt {attempts.length}: all checks pass</span>
+      {clean ? (
+        <span className="good small">Attempt {attempts.length}: all checks pass</span>
+      ) : (
+        <span className="gate-note">Attempt {attempts.length} still has errors; fix them below.</span>
+      )}
     </div>
   );
 }

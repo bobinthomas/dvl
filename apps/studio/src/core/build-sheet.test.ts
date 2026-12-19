@@ -17,9 +17,11 @@ const session: Session = {
   },
   trees: { n1: { component: "Button", props: { variant: "primary" }, children: ["Confirm"] } },
   specs: { n2: { id: "date-chip", name: "DateChip" } },
+  designs: {},
   log: [
     { step: "breakdown", action: "approve", summary: "Approved 2 needs" },
     { step: "propose", needId: "n2", action: "edit", summary: "Renamed to DateChip" },
+    { step: "design", needId: "n2", action: "approve", summary: "Design approved by dana in Figma" },
   ],
   calls: 4,
 };
@@ -44,6 +46,16 @@ describe("FR-STU-02 buildSheet", () => {
 
   it("is byte-stable for the same session", () => {
     expect(buildSheet(session, demoContract())).toEqual(buildSheet(session, demoContract()));
+  });
+
+  it("names the designer who approved each new component, and says so in the log", () => {
+    const drawn: Session = {
+      ...session,
+      designs: { n2: { fileKey: "K", commentId: "c1", sentAt: "", approvedBy: "dana", approvedAt: "2026-12-14T11:00:00Z", check: { ok: true, matched: [], missing: [], issues: [] } } },
+    };
+    const { markdown } = buildSheet(drawn, demoContract());
+    expect(markdown).toContain("Design approved by dana in Figma.");
+    expect(markdown).toContain("**design**");
   });
 
   it("adds the Storybook story of a new component that passed the spec rules", () => {

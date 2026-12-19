@@ -20,6 +20,8 @@ export function RequestStep({ saved, update, decide, onUsage, onAuth }: StepProp
   const [title, setTitle] = useState(saved.session.title || (isReplay() ? replayRequest().title : ""));
   const [request, setRequest] = useState(saved.session.request || (isReplay() ? replayRequest().request : ""));
   const call = useStep<Need[]>("breakdown", "breakdown", saved, update, onUsage, onAuth);
+  // Kept in the session as you type, so the agent bar can start from here.
+  const remember = (patch: { title?: string; request?: string }) => update((s) => ({ ...s, session: { ...s.session, ...patch } }));
 
   const submit = async () => {
     if (isRecording()) setRecordedRequest(title, request);
@@ -41,11 +43,11 @@ export function RequestStep({ saved, update, decide, onUsage, onAuth }: StepProp
       <div className="request-form">
         <label>
           <span>Title</span>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Account settings" />
+          <input value={title} onChange={(e) => { setTitle(e.target.value); remember({ title: e.target.value }); }} placeholder="Account settings" />
         </label>
         <label>
           <span>Request</span>
-          <textarea rows={6} value={request} onChange={(e) => setRequest(e.target.value)} placeholder="A settings page where the user can…" />
+          <textarea rows={6} value={request} onChange={(e) => { setRequest(e.target.value); remember({ request: e.target.value }); }} placeholder="A settings page where the user can…" />
         </label>
         <div className="row">
           <button className="btn primary" disabled={!title.trim() || !request.trim() || call.busy} onClick={submit}>
@@ -53,7 +55,7 @@ export function RequestStep({ saved, update, decide, onUsage, onAuth }: StepProp
           </button>
           <span className="muted small">Try an example:</span>
           {EXAMPLES.map((ex) => (
-            <button key={ex.title} className="btn small" onClick={() => { setTitle(ex.title); setRequest(ex.request); }}>
+            <button key={ex.title} className="btn small" onClick={() => { setTitle(ex.title); setRequest(ex.request); remember({ title: ex.title, request: ex.request }); }}>
               {ex.title}
             </button>
           ))}

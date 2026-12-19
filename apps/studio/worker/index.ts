@@ -1,7 +1,10 @@
 import { checkUsageTree, type ValidationIssue } from "@dvl/validator";
 import { buildSheet, slugify } from "../src/core/build-sheet.js";
-import { isError, type MatchOutcome, type Need, type Session, type StepResult } from "../src/core/types.js";
+import { designApproved, figmaFileKey } from "../src/core/design.js";
+import { isError, type AgentResponse, type MatchOutcome, type Need, type Session, type StepResult } from "../src/core/types.js";
+import { runAgent } from "./agent.js";
 import { ContractUnavailable, loadContract, validTarget, type FetchFn, type GitHubEnv } from "./contract.js";
+import { FigmaError, postDesignComment, readDesign } from "./figma.js";
 import { openPullRequest, shortHash } from "./github-pr.js";
 import { anthropicClient, PROVIDER_IDS, type ModelClient, type ModelConfig, type ProviderId } from "./model.js";
 import { openAiCompatibleClient, PROVIDERS } from "./openai-compat.js";
@@ -27,7 +30,7 @@ export interface Deps {
   now?: number;
 }
 
-const MODEL_STEPS = ["breakdown", "match", "verify", "propose"];
+const MODEL_STEPS = ["breakdown", "match", "verify", "propose", "agent"];
 
 /** A custom endpoint must be public https: no localhost, private ranges or IP literals. */
 function publicHttpsUrl(value: string): boolean {
@@ -49,7 +52,6 @@ function modelConfig(header: (name: string) => string): ModelConfig | { error: s
   const provider = (header("x-model-provider") || "anthropic") as ProviderId;
   if (!PROVIDER_IDS.includes(provider)) return { error: `Unknown model provider "${provider}".` };
   const config: ModelConfig = { provider, apiKey: header("x-model-key"), model: header("x-model-name"), baseUrl: provider === "custom" ? header("x-model-base-url") : "" };
-  if (provider !== "anthropic" && !config.model) return { error: "Name the model to use in Settings." };
   if (provider === "custom" && !publicHttpsUrl(config.baseUrl)) return { error: "The custom base URL must be a public https address." };
   return config;
 }
@@ -98,6 +100,7 @@ function missingFields(step: string, body: Record<string, unknown>): string | un
   if (step === "match" && !Array.isArray(body.needs)) return "needs";
   if ((step === "verify" || step === "propose") && !isObject(body.need)) return "need";
   if (step === "verify" && !(isObject(body.match) && Array.isArray(body.match.components))) return "match";
+  if (step === "agent" && !(isObject(body.session) && typeof body.session.request === "string" && Array.isArray(body.session.needs) && isObject(body.session.trees) && isObject(body.session.specs) && isObject(body.session.matches))) return "session";
   if (step === "pr" && !(isObject(body.session) && Array.isArray(body.session.needs) && isObject(body.session.trees) && isObject(body.session.specs) && isObject(body.session.matches))) return "session";
   return undefined;
 }
@@ -143,6 +146,26 @@ async function route(request: Request, env: Env, deps: Deps): Promise<Response> 
   if (missing) return fail(400, `The request is missing a valid "${missing}".`);
   if (step === "pr" && !gh.GITHUB_TOKEN) return fail(400, "Add a GitHub token in Settings to open a pull request, or download the zip instead.");
 
+  // The designer stage talks to Figma, not to GitHub: it needs neither the contract nor a model.
+  if (step === "figma") {
+    const token = header("x-figma-token");
+    if (!token) return fail(400, "Add a Figma token in Settings to send the spec to a designer.");
+    const fileKey = figmaFileKey(typeof body.fileKey === "string" ? body.fileKey : header("x-figma-file"));
+    if (!fileKey) return fail(400, '"fileKey" must be a Figma file URL or key.');
+    if (!isObject(body.spec)) return fail(400, 'The request is missing a valid "spec".');
+    try {
+      if (body.action === "send") return json({ fileKey, ...(await postDesignComment(deps.fetchFn, token, fileKey, body.spec)) });
+      if (body.action === "read") {
+        const commentId = typeof body.commentId === "string" && body.commentId ? body.commentId : undefined;
+        return json({ fileKey, ...(await readDesign(deps.fetchFn, token, fileKey, body.spec, commentId)) });
+      }
+      return fail(400, `Unknown Figma action "${String(body.action)}".`);
+    } catch (err) {
+      if (err instanceof FigmaError) return fail(err.status, err.message);
+      throw err;
+    }
+  }
+
   let contract;
   try {
     contract = await loadContract(gh, deps.fetchFn, deps.now);
@@ -164,8 +187,39 @@ async function route(request: Request, env: Env, deps: Deps): Promise<Response> 
       return withCalls(await verify(model(), contract, { need: body.need as Need, match: body.match as MatchOutcome, note }), calls);
     case "propose":
       return withCalls(await propose(model(), contract, { need: body.need as Need, note }), calls);
+    case "agent": {
+      const session = body.session as Session;
+      const answers = (Array.isArray(body.answers) ? body.answers : [])
+        .filter(isObject)
+        .filter((a) => typeof a.question === "string" && typeof a.answer === "string")
+        .map((a) => ({ question: String(a.question).slice(0, 500), answer: String(a.answer).slice(0, 2000) }));
+      const maxTurns = typeof body.maxTurns === "number" && Number.isFinite(body.maxTurns) ? body.maxTurns : undefined;
+      const { calls: used, ...result } = await runAgent(model(), contract, {
+        session: {
+          request: session.request,
+          title: typeof session.title === "string" ? session.title : "",
+          needs: session.needs,
+          matches: session.matches,
+          trees: session.trees,
+          specs: session.specs,
+          designs: isObject(session.designs) ? session.designs : {},
+        },
+        answers,
+        note,
+        maxTurns,
+      });
+      const out: AgentResponse = { ...result, calls: calls + used };
+      return json(out);
+    }
     case "pr": {
       const session = body.session as Session;
+      // The design gate: a new component can't leave until a person approved it in Figma and Figma has it.
+      const designs = session.designs ?? {};
+      const undrawn = session.needs.filter((need) => session.specs[need.id] !== undefined && !designApproved(designs[need.id]));
+      if (undrawn.length > 0) {
+        const names = undrawn.map((need) => String((session.specs[need.id] as { name?: string } | undefined)?.name ?? need.title));
+        return fail(422, `The design for ${names.join(", ")} has not come back from Figma. Send it in the Design stage and read the approval before opening a pull request.`);
+      }
       const findings = gateFindings(session, contract);
       if (findings.length > 0) return fail(422, "Some proposals still have errors. Fix them before opening a pull request.", { findings });
       const { files, markdown } = buildSheet(session, contract);

@@ -100,6 +100,51 @@ describe("OpenAI-compatible providers", () => {
     expect(p.sent[0].url).toBe("https://example.test/v1/chat/completions");
   });
 
+  it("with no model named, asks the provider which models the key can use and picks a chat model", async () => {
+    const sent: Sent[] = [];
+    const fetchFn = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      sent.push({ url: String(input), auth: new Headers(init?.headers).get("authorization"), body: init?.body ? JSON.parse(String(init.body)) : undefined });
+      if (String(input).endsWith("/models")) {
+        return Response.json({ data: [{ id: "text-embedding-3-small" }, { id: "dall-e-3" }, { id: "gpt-4.1-mini" }, { id: "gpt-4o" }] });
+      }
+      return Response.json(answer(good).body);
+    }) as typeof fetch;
+    const r = openAiCompatibleClient({ name: "OpenAI", baseUrl: PROVIDERS.openai.baseUrl, apiKey: "sk-test", model: "" }, fetchFn);
+    expect("output" in (await r.parse(req))).toBe(true);
+    expect(sent[0].url).toBe("https://api.openai.com/v1/models");
+    expect(sent[0].auth).toBe("Bearer sk-test");
+    expect(sent[1].body.model).toBe("gpt-4.1-mini");
+  });
+
+  it("picks the cheapest model of the strongest family, so a small balance still works", async () => {
+    const fetchFn = (async (input: RequestInfo | URL) => {
+      if (String(input).endsWith("/models")) {
+        return Response.json({
+          data: [
+            { id: "openai/gpt-5.6", pricing: { prompt: "0.00001" } },
+            { id: "openai/gpt-5-mini", pricing: { prompt: "0.00000025" } },
+            { id: "some/older", pricing: { prompt: "0.00000001" } },
+          ],
+        });
+      }
+      return Response.json(answer(good).body);
+    }) as typeof fetch;
+    const sent: Sent[] = [];
+    const counting = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (!String(input).endsWith("/models")) sent.push({ url: String(input), auth: null, body: JSON.parse(String(init?.body)) });
+      return fetchFn(input, init);
+    }) as typeof fetch;
+    const r = openAiCompatibleClient({ name: "OpenAI", baseUrl: PROVIDERS.openai.baseUrl, apiKey: "sk-test", model: "" }, counting);
+    expect("output" in (await r.parse(req))).toBe(true);
+    expect(sent[0].body.model).toBe("openai/gpt-5-mini");
+  });
+
+  it("a key whose model list has no chat model says so", async () => {
+    const fetchFn = (async () => Response.json({ data: [{ id: "text-embedding-3" }] })) as typeof fetch;
+    const r = await openAiCompatibleClient({ name: "OpenAI", baseUrl: PROVIDERS.openai.baseUrl, apiKey: "sk-test", model: "" }, fetchFn).parse(req);
+    expect("error" in r && r.error).toMatch(/no chat model/);
+  });
+
   it("an answer cut off by the token limit says so", async () => {
     const p = fakeProvider([{ body: { choices: [{ message: { content: '{"needs": [' }, finish_reason: "length" }], usage: { prompt_tokens: 1, completion_tokens: 1 } } }]);
     const r = await client(p.fetchFn).parse(req);

@@ -28,4 +28,54 @@ describe("FR-STU-02 printJsx", () => {
   it("self-closes an element with no props or children", () => {
     expect(printJsx({ component: "Avatar", props: {} })).toBe("<Avatar />");
   });
+
+  it("prints a path, a call, an index and an arrow as expressions", () => {
+    const jsx = printJsx({
+      component: "Input",
+      props: {
+        value: "user.name",
+        onSave: "save()",
+        items: "rows[0]",
+        onChange: "() => setOpen(true)",
+        format: "name => name.trim()",
+      },
+    });
+    expect(jsx).toBe(
+      '<Input format={name => name.trim()} items={rows[0]} onChange={() => setOpen(true)} onSave={save()} value={user.name} />'
+    );
+  });
+
+  it("prints any event-handler prop value as an expression", () => {
+    const jsx = printJsx({
+      component: "Button",
+      props: { onPress: "onSave", onChange: "onSave", onChangeNote: "onSave" },
+    });
+    expect(jsx).toBe('<Button onChange={onSave} onChangeNote={onSave} onPress={onSave} />');
+  });
+
+  it("keeps text-like strings quoted", () => {
+    const jsx = printJsx({
+      component: "Card",
+      props: {
+        title: "Email me",
+        hint: "e.g. name@example.com",
+        version: "1.0.0",
+        href: "https://example.com/path",
+        variant: "primary",
+        size: "text-sm",
+        label: "Save",
+        count: 3,
+        disabled: false,
+      },
+    });
+    expect(jsx).toBe(
+      '<Card count={3} disabled={false} hint="e.g. name@example.com" href="https://example.com/path" label="Save" size="text-sm" title="Email me" variant="primary" version="1.0.0" />'
+    );
+  });
+
+  it("does not double the braces of an expression that is already braced", () => {
+    expect(printJsx({ component: "Badge", props: { label: "{item.label}" } })).toBe(
+      "<Badge label={item.label} />"
+    );
+  });
 });
