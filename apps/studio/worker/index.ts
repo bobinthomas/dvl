@@ -1,7 +1,7 @@
 import { checkUsageTree, type ValidationIssue } from "@dvl/validator";
 import { buildSheet, slugify } from "../src/core/build-sheet.js";
 import { designApproved, figmaFileKey } from "../src/core/design.js";
-import { isError, type AgentResponse, type MatchOutcome, type Need, type Session, type StepResult } from "../src/core/types.js";
+import { isError, type AgentResponse, type AgentStreamEvent, type MatchOutcome, type Need, type Session, type StepResult } from "../src/core/types.js";
 import { runAgent } from "./agent.js";
 import { ContractUnavailable, loadContract, validTarget, type FetchFn, type GitHubEnv } from "./contract.js";
 import { FigmaError, postDesignComment, readDesign } from "./figma.js";
@@ -87,7 +87,12 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   try {
     return await route(request, env, deps);
   } catch (err) {
-    console.error(err);
+    console.error(JSON.stringify({
+      message: "request failed",
+      method: request.method,
+      path: new URL(request.url).pathname,
+      error: err instanceof Error ? err.message : String(err),
+    }));
     return fail(500, `Something went wrong on the server: ${(err as Error).message}`);
   }
 }
@@ -157,7 +162,8 @@ async function route(request: Request, env: Env, deps: Deps): Promise<Response> 
       if (body.action === "send") return json({ fileKey, ...(await postDesignComment(deps.fetchFn, token, fileKey, body.spec)) });
       if (body.action === "read") {
         const commentId = typeof body.commentId === "string" && body.commentId ? body.commentId : undefined;
-        return json({ fileKey, ...(await readDesign(deps.fetchFn, token, fileKey, body.spec, commentId)) });
+        const tokens = isObject(body.tokens) ? body.tokens : undefined;
+        return json({ fileKey, ...(await readDesign(deps.fetchFn, token, fileKey, body.spec, commentId, tokens)) });
       }
       return fail(400, `Unknown Figma action "${String(body.action)}".`);
     } catch (err) {
@@ -194,7 +200,8 @@ async function route(request: Request, env: Env, deps: Deps): Promise<Response> 
         .filter((a) => typeof a.question === "string" && typeof a.answer === "string")
         .map((a) => ({ question: String(a.question).slice(0, 500), answer: String(a.answer).slice(0, 2000) }));
       const maxTurns = typeof body.maxTurns === "number" && Number.isFinite(body.maxTurns) ? body.maxTurns : undefined;
-      const { calls: used, ...result } = await runAgent(model(), contract, {
+      const wantsStream = body.stream === true || (request.headers.get("accept")?.includes("text/event-stream") ?? false);
+      const agentInput = {
         session: {
           request: session.request,
           title: typeof session.title === "string" ? session.title : "",
@@ -207,9 +214,46 @@ async function route(request: Request, env: Env, deps: Deps): Promise<Response> 
         answers,
         note,
         maxTurns,
+      };
+      const startedAt = Date.now();
+      if (!wantsStream) {
+        const { calls: used, ...result } = await runAgent(model(), contract, agentInput);
+        const out: AgentResponse = { ...result, calls: calls + used };
+        console.log(JSON.stringify({ message: "agent completed", status: out.status, turns: out.trace.length, calls: used, durationMs: Date.now() - startedAt }));
+        return json(out);
+      }
+
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream<Uint8Array>({
+        async start(controller) {
+          const send = (event: AgentStreamEvent) => {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+          };
+          try {
+            const { calls: used, ...result } = await runAgent(model(), contract, {
+              ...agentInput,
+              onTrace: (entry) => send({ type: "trace", entry }),
+            });
+            const out: AgentResponse = { ...result, calls: calls + used };
+            console.log(JSON.stringify({ message: "agent completed", stream: true, status: out.status, turns: out.trace.length, calls: used, durationMs: Date.now() - startedAt }));
+            send({ type: "done", response: out });
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            console.error(JSON.stringify({ message: "agent stream failed", error: msg }));
+            send({ type: "error", error: `Something went wrong on the server: ${msg}` });
+          } finally {
+            controller.close();
+          }
+        },
       });
-      const out: AgentResponse = { ...result, calls: calls + used };
-      return json(out);
+      return new Response(stream, {
+        status: 200,
+        headers: {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache",
+          "x-accel-buffering": "no",
+        },
+      });
     }
     case "pr": {
       const session = body.session as Session;

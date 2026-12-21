@@ -29,7 +29,7 @@ describe("FR-REPO-11 working name lives in one module", () => {
       const text = readFileSync(join(REPO_ROOT, file), "utf-8");
       text.split("\n").forEach((line, i) => {
         // The npm scope in import specifiers is renamed with the manifests.
-        const withoutScope = line.replace(new RegExp(`@${PRODUCT_NAME}/[\\w-]+`, "g"), "");
+        const withoutScope = line.replace(new RegExp(`@${CLI_COMMAND}/[\\w-]+`, "g"), "");
         if (pattern.test(withoutScope)) offenders.push(`${file}:${i + 1}: ${line.trim()}`);
       });
     }

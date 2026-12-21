@@ -1,0 +1,412 @@
+{
+  "title": "Team invite card",
+  "request": "A card to invite a teammate: an email field, a role picker, a send button that shows sending status, and an expiry countdown chip on pending invites.",
+  "runs": [
+    {
+      "status": "question",
+      "message": "Should the role picker allow selecting one role per invite or multiple roles?",
+      "question": "Should the role picker allow selecting one role per invite or multiple roles?",
+      "session": {
+        "needs": [
+          {
+            "id": "n1",
+            "title": "Teammate email field",
+            "description": "Single-line email input for entering the teammate's address.",
+            "content": ["Email"],
+            "behaviours": ["updates value on input"]
+          },
+          {
+            "id": "n2",
+            "title": "Role picker",
+            "description": "Dropdown to choose the invited teammate's access level.",
+            "content": ["Viewer", "Editor", "Admin"],
+            "behaviours": ["selects a role"]
+          },
+          {
+            "id": "n3",
+            "title": "Send invite action",
+            "description": "Primary button that sends the invite and shows saving status.",
+            "content": ["Send invite", "Sending…"],
+            "behaviours": ["sends the invite"]
+          },
+          {
+            "id": "n4",
+            "title": "Invite expiry countdown",
+            "description": "Compact pill showing how long until a pending invite expires.",
+            "content": ["Expires in 2d"],
+            "behaviours": ["updates colour when nearing expiry"]
+          }
+        ],
+        "matches": {},
+        "trees": {}
+      },
+      "decisions": [
+        {
+          "step": "breakdown",
+          "action": "agent",
+          "summary": "Broke the request into 4 needs: Teammate email field, Role picker, Send invite action, Invite expiry countdown"
+        }
+      ],
+      "trace": [
+        {
+          "tool": "breakdown",
+          "reason": "The request has not been split into UI needs yet.",
+          "ok": true,
+          "summary": "Broke the request into 4 needs: Teammate email field, Role picker, Send invite action, Invite expiry countdown",
+          "rejections": [
+            "there are no needs to match yet"
+          ],
+          "attempts": 2
+        },
+        {
+          "tool": "ask",
+          "reason": "Role selection cardinality affects whether Select fits or a multi-select component is needed.",
+          "ok": true,
+          "summary": "Should the role picker allow selecting one role per invite or multiple roles?",
+          "attempts": 1
+        }
+      ],
+      "usage": {
+        "inputTokens": 2410,
+        "outputTokens": 420
+      },
+      "calls": 4
+    },
+    {
+      "status": "review",
+      "message": "The agent drafted a new spec for \"Invite expiry countdown\". Review it in Review new.",
+      "session": {
+        "needs": [
+          {
+            "id": "n1",
+            "title": "Teammate email field",
+            "description": "Single-line email input for entering the teammate's address.",
+            "content": ["Email"],
+            "behaviours": ["updates value on input"]
+          },
+          {
+            "id": "n2",
+            "title": "Role picker",
+            "description": "Dropdown to choose the invited teammate's access level.",
+            "content": ["Viewer", "Editor", "Admin"],
+            "behaviours": ["selects a role"]
+          },
+          {
+            "id": "n3",
+            "title": "Send invite action",
+            "description": "Primary button that sends the invite and shows saving status.",
+            "content": ["Send invite", "Sending…"],
+            "behaviours": ["sends the invite"]
+          },
+          {
+            "id": "n4",
+            "title": "Invite expiry countdown",
+            "description": "Compact pill showing how long until a pending invite expires.",
+            "content": ["Expires in 2d"],
+            "behaviours": ["updates colour when nearing expiry"]
+          }
+        ],
+        "matches": {
+          "n1": {
+            "needId": "n1",
+            "kind": "reuse",
+            "components": ["Input"],
+            "rationale": "Input supports email addresses with a visible label."
+          },
+          "n2": {
+            "needId": "n2",
+            "kind": "reuse",
+            "components": ["Select"],
+            "rationale": "One role per invite maps directly to Select."
+          },
+          "n3": {
+            "needId": "n3",
+            "kind": "compose",
+            "components": ["Button", "StatusIndicator"],
+            "rationale": "Button triggers the invite and StatusIndicator shows sending progress."
+          },
+          "n4": {
+            "needId": "n4",
+            "kind": "gap",
+            "components": [],
+            "rationale": "Badge is static; no component handles a live expiring countdown state."
+          }
+        },
+        "trees": {
+          "n1": {
+            "component": "Input",
+            "props": {
+              "label": "Teammate email",
+              "type": "email",
+              "onChange": "setEmail"
+            }
+          },
+          "n2": {
+            "component": "Select",
+            "props": {
+              "label": "Role",
+              "options": "Viewer,Editor,Admin",
+              "value": "Editor",
+              "onChange": "setRole"
+            }
+          },
+          "n3": {
+            "component": "Button",
+            "props": {
+              "variant": "primary",
+              "size": "medium",
+              "onPress": "sendInvite"
+            },
+            "children": ["Send invite"]
+          }
+        }
+      },
+      "decisions": [
+        {
+          "step": "match",
+          "action": "agent",
+          "summary": "Teammate email field: reuse (Input); Role picker: reuse (Select); Send invite action: compose (Button, StatusIndicator); Invite expiry countdown: gap. 1 new component needed"
+        },
+        {
+          "step": "verify",
+          "needId": "n1",
+          "action": "agent",
+          "summary": "Input for \"Teammate email field\""
+        },
+        {
+          "step": "verify",
+          "needId": "n2",
+          "action": "agent",
+          "summary": "Select for \"Role picker\""
+        },
+        {
+          "step": "verify",
+          "needId": "n3",
+          "action": "agent",
+          "summary": "Button, StatusIndicator for \"Send invite action\" after 2 attempts"
+        }
+      ],
+      "trace": [
+        {
+          "tool": "match",
+          "reason": "All 4 needs still require matching against the design system.",
+          "ok": true,
+          "summary": "Teammate email field: reuse (Input); Role picker: reuse (Select); Send invite action: compose (Button, StatusIndicator); Invite expiry countdown: gap. 1 new component needed",
+          "attempts": 1
+        },
+        {
+          "tool": "verify",
+          "needId": "n1",
+          "reason": "Build and check the email field using Input.",
+          "ok": true,
+          "summary": "Input for \"Teammate email field\"",
+          "attempts": 1
+        },
+        {
+          "tool": "verify",
+          "needId": "n2",
+          "reason": "Single-role picker maps directly to Select.",
+          "ok": true,
+          "summary": "Select for \"Role picker\"",
+          "attempts": 1
+        },
+        {
+          "tool": "verify",
+          "needId": "n3",
+          "reason": "Compose Button and StatusIndicator for the invite submission action.",
+          "ok": true,
+          "summary": "Button, StatusIndicator for \"Send invite action\" after 2 attempts",
+          "rejections": [
+            "\"n4\" is not a need waiting for a tree"
+          ],
+          "attempts": 2
+        },
+        {
+          "tool": "propose",
+          "needId": "n4",
+          "reason": "Draft a new ExpiryChip spec for the uncovered gap need.",
+          "ok": true,
+          "summary": "Drafted a new spec: ExpiryChip (expiry-chip). Waiting for review.",
+          "attempts": 1
+        }
+      ],
+      "pending": {
+        "key": "propose:n4",
+        "result": {
+          "proposal": {
+            "schemaVersion": 2,
+            "id": "expiry-chip",
+            "name": "ExpiryChip",
+            "category": "data-display",
+            "status": "draft",
+            "version": "1.0.0",
+            "owner": "@ds-lead",
+            "description": "A compact chip showing remaining time before a pending invite or token expires.",
+            "guidance": {
+              "use": "Use on pending invites, links or verification prompts with a deadline.",
+              "avoid": "Don't use for permanent labels; use Badge."
+            },
+            "anatomy": {
+              "root": "inline pill container",
+              "parts": [
+                {
+                  "name": "label",
+                  "description": "Short remaining-time text, such as 'Expires in 2d'.",
+                  "optional": false
+                }
+              ]
+            },
+            "props": [
+              {
+                "name": "label",
+                "type": "string",
+                "description": "Short text displaying the time remaining.",
+                "required": true,
+                "platforms": ["react", "react-native"]
+              },
+              {
+                "name": "urgency",
+                "type": "enum",
+                "description": "Visual tone reflecting how soon the item expires.",
+                "required": false,
+                "platforms": ["react", "react-native"],
+                "values": ["normal", "soon", "expired"],
+                "default": "normal",
+                "valueGuidance": {
+                  "normal": { "use": "More than 24 hours left." },
+                  "soon": { "use": "Less than 24 hours left." },
+                  "expired": { "use": "Deadline has passed." }
+                }
+              }
+            ],
+            "states": ["default", "disabled"],
+            "invalidCombinations": [],
+            "tokens": [
+              {
+                "part": "root",
+                "when": {},
+                "properties": {
+                  "borderRadius": "{radius.pill}",
+                  "paddingBlock": "{spacing.xs}",
+                  "paddingInline": "{spacing.sm}"
+                }
+              },
+              {
+                "part": "label",
+                "when": {},
+                "properties": {
+                  "fontSize": "{fontSize.sm}"
+                }
+              },
+              {
+                "part": "root",
+                "when": { "urgency": "normal" },
+                "properties": {
+                  "backgroundColor": "{color.status.primary.bg}"
+                }
+              },
+              {
+                "part": "label",
+                "when": { "urgency": "normal" },
+                "properties": {
+                  "color": "{color.status.primary.fg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": { "urgency": "soon" },
+                "properties": {
+                  "backgroundColor": "{color.status.warning.bg}"
+                }
+              },
+              {
+                "part": "label",
+                "when": { "urgency": "soon" },
+                "properties": {
+                  "color": "{color.status.warning.fg}"
+                }
+              },
+              {
+                "part": "root",
+                "when": { "urgency": "expired" },
+                "properties": {
+                  "backgroundColor": "{color.status.error.bg}"
+                }
+              },
+              {
+                "part": "label",
+                "when": { "urgency": "expired" },
+                "properties": {
+                  "color": "{color.status.error.fg}"
+                }
+              }
+            ],
+            "accessibility": {
+              "role": "status",
+              "keyboard": {},
+              "aria": [],
+              "contrast": [
+                {
+                  "part": "label",
+                  "foreground": "{color.status.warning.fg}",
+                  "background": "{color.status.warning.bg}",
+                  "minRatio": 4.5
+                }
+              ],
+              "requirements": [
+                "Always state the time remaining in words, not colour alone."
+              ]
+            },
+            "examples": [
+              {
+                "name": "Normal",
+                "props": { "label": "Expires in 2d", "urgency": "normal" },
+                "state": "default"
+              },
+              {
+                "name": "Expiring soon",
+                "props": { "label": "Expires in 3h", "urgency": "soon" },
+                "state": "default"
+              },
+              {
+                "name": "Expired",
+                "props": { "label": "Expired", "urgency": "expired" },
+                "state": "default"
+              }
+            ],
+            "overrides": { "imports": [] }
+          },
+          "findings": [],
+          "attempts": [
+            {
+              "proposal": { "id": "badge", "name": "Badge" },
+              "findings": [
+                {
+                  "rule": "DVL-S001",
+                  "severity": "error",
+                  "file": "new-spec",
+                  "pointer": "/id",
+                  "message": "id \"badge\" already exists in the design system",
+                  "fix": "choose a unique kebab-case component id"
+                }
+              ]
+            },
+            {
+              "proposal": { "id": "expiry-chip", "name": "ExpiryChip" },
+              "findings": []
+            }
+          ],
+          "usage": {
+            "inputTokens": 3180,
+            "outputTokens": 920
+          }
+        }
+      },
+      "usage": {
+        "inputTokens": 8940,
+        "outputTokens": 2310
+      },
+      "calls": 14
+    }
+  ]
+}

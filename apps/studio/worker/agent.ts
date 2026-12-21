@@ -51,6 +51,8 @@ export interface AgentInput {
   answers?: AgentAnswer[];
   note?: string;
   maxTurns?: number;
+  /** Called as each trace entry finishes so streaming transports can emit live progress. */
+  onTrace?: (entry: AgentTraceEntry) => void;
 }
 
 export type AgentResult = AgentResponse;
@@ -220,6 +222,10 @@ export async function runAgent(model: ModelClient, contract: Contract, input: Ag
   const state = (): AgentState => ({ request: input.session.request, title: input.session.title, ...s });
   const answers = input.answers ?? [];
   const trace: AgentTraceEntry[] = [];
+  const emit = (entry: AgentTraceEntry): void => {
+    trace.push(entry);
+    input.onTrace?.(entry);
+  };
   const decisions: Decision[] = [];
   const history: string[] = [];
   const usage: Usage = { inputTokens: 0, outputTokens: 0 };
@@ -275,7 +281,7 @@ export async function runAgent(model: ModelClient, contract: Contract, input: Ag
     if (errors.length > 0) {
       entry.ok = false;
       entry.summary = `The checker rejected the pick: ${errors[0].message}`;
-      trace.push(entry);
+      emit(entry);
       status = "blocked";
       message = `The agent stopped: it could not choose a valid next step (${errors[0].message}).`;
       break;
@@ -284,7 +290,7 @@ export async function runAgent(model: ModelClient, contract: Contract, input: Ag
     if (choice.tool === "ask") {
       question = choice.question!.trim();
       entry.summary = question;
-      trace.push(entry);
+      emit(entry);
       status = "question";
       message = question;
       break;
@@ -292,7 +298,7 @@ export async function runAgent(model: ModelClient, contract: Contract, input: Ag
     if (choice.tool === "stop") {
       const next = gate(state(), designs);
       entry.summary = `${choice.reason || "Stopped."} ${next.message}`.trim();
-      trace.push(entry);
+      emit(entry);
       status = next.status;
       message = next.message || choice.reason;
       break;
@@ -303,11 +309,11 @@ export async function runAgent(model: ModelClient, contract: Contract, input: Ag
       const r = await breakdown(model, contract, { request: input.session.request, note: input.note });
       addStep(r);
       if (isError(r)) {
-        entry.ok = false; entry.summary = r.error; trace.push(entry);
+        entry.ok = false; entry.summary = r.error; emit(entry);
         status = "blocked"; message = r.error; break;
       }
       if (r.proposal.length === 0 || r.findings.some((f) => f.severity === "error")) {
-        entry.ok = false; entry.summary = "The breakdown has errors."; trace.push(entry);
+        entry.ok = false; entry.summary = "The breakdown has errors."; emit(entry);
         status = "blocked"; message = `The agent could not break the request down cleanly: ${r.findings[0]?.message ?? "no needs were found"}.`; break;
       }
       s.needs = r.proposal;
@@ -315,7 +321,7 @@ export async function runAgent(model: ModelClient, contract: Contract, input: Ag
       decisions.push({ step: "breakdown", action: "agent", summary });
       history.push(`breakdown → ${r.proposal.length} needs`);
       entry.summary = summary;
-      trace.push(entry);
+      emit(entry);
       continue;
     }
 
@@ -323,13 +329,13 @@ export async function runAgent(model: ModelClient, contract: Contract, input: Ag
       const r = await match(model, contract, { needs: s.needs, note: input.note });
       addStep(r);
       if (isError(r)) {
-        entry.ok = false; entry.summary = r.error; trace.push(entry);
+        entry.ok = false; entry.summary = r.error; emit(entry);
         status = "blocked"; message = r.error; break;
       }
       if (r.findings.some((f) => f.severity === "error")) {
         entry.ok = false;
         entry.summary = `The scan still has ${r.findings.filter((f) => f.severity === "error").length} error(s).`;
-        trace.push(entry);
+        emit(entry);
         status = "blocked";
         message = "The agent's scan still has errors. Fix them in the Scan step.";
         pending = { key: "match", result: r };
@@ -341,7 +347,7 @@ export async function runAgent(model: ModelClient, contract: Contract, input: Ag
       decisions.push({ step: "match", action: "agent", summary });
       history.push(`match → ${gaps} gap need${gaps === 1 ? "" : "s"}`);
       entry.summary = summary;
-      trace.push(entry);
+      emit(entry);
       continue;
     }
 
@@ -350,13 +356,13 @@ export async function runAgent(model: ModelClient, contract: Contract, input: Ag
       const r = await verify(model, contract, { need, match: m, note: input.note });
       addStep(r);
       if (isError(r)) {
-        entry.ok = false; entry.summary = r.error; trace.push(entry);
+        entry.ok = false; entry.summary = r.error; emit(entry);
         status = "blocked"; message = r.error; break;
       }
       if (r.findings.some((f) => f.severity === "error")) {
         entry.ok = false;
         entry.summary = `The tree for \"${need.title}\" still has errors after ${r.attempts.length} attempt${r.attempts.length === 1 ? "" : "s"}.`;
-        trace.push(entry);
+        emit(entry);
         status = "blocked";
         message = `The agent could not build \"${need.title}\" cleanly after ${r.attempts.length} attempts. Fix it in the Verify step.`;
         pending = { key: `verify:${need.id}`, result: r };
@@ -367,7 +373,7 @@ export async function runAgent(model: ModelClient, contract: Contract, input: Ag
       decisions.push({ step: "verify", needId: need.id, action: "agent", summary });
       history.push(`verify ${need.id} → ${m.components.join(", ")}`);
       entry.summary = summary;
-      trace.push(entry);
+      emit(entry);
       continue;
     }
 
@@ -375,7 +381,7 @@ export async function runAgent(model: ModelClient, contract: Contract, input: Ag
       const r = await propose(model, contract, { need, note: input.note });
       addStep(r);
       if (isError(r)) {
-        entry.ok = false; entry.summary = r.error; trace.push(entry);
+        entry.ok = false; entry.summary = r.error; emit(entry);
         status = "blocked"; message = r.error; break;
       }
       const hasErrors = r.findings.some((f) => f.severity === "error");
@@ -384,7 +390,7 @@ export async function runAgent(model: ModelClient, contract: Contract, input: Ag
       entry.summary = hasErrors
         ? `Drafted ${spec?.name ?? "a new component"}, but it still has errors.`
         : `Drafted a new spec: ${spec?.name ?? "?"} (${spec?.id ?? "?"}). Waiting for review.`;
-      trace.push(entry);
+      emit(entry);
       status = "review";
       message = hasErrors
         ? `The agent drafted a spec for "${need.title}", but it still has errors. Fix them in Review new.`
@@ -396,7 +402,7 @@ export async function runAgent(model: ModelClient, contract: Contract, input: Ag
     // The checker should have rejected any other pick; this is a safety net.
     entry.ok = false;
     entry.summary = `The agent picked "${choice.tool}" without a target need.`;
-    trace.push(entry);
+    emit(entry);
     status = "blocked";
     message = entry.summary;
     break;

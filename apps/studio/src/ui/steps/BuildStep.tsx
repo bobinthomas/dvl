@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { checkUsageTree, type UsageNode } from "@dvl/validator/browser";
 import { checkSpecDraft } from "../../core/checks.js";
+import { buildSpecPreviewHtml, buildTreePreviewHtml } from "../../core/preview.js";
 import { printJsx } from "../../core/print-jsx.js";
 import { afterCreate, afterVerify, gapQueue, verifyQueue, type QueueItem } from "../../core/queues.js";
 import type { Attempt } from "../../core/types.js";
 import type { StepProps } from "../App.js";
+import { PreviewFrame } from "../PreviewFrame.js";
 import { StepShell } from "../StepShell.js";
 import { useStep } from "../useStep.js";
 import { Code, ErrorBox, JsonEditor, Working, useAutoStart } from "./common.js";
@@ -88,6 +90,7 @@ function VerifyNeed({ saved, contract, update, decide, onUsage, onAuth, item, la
       }}
       proposal={
         <>
+          <PreviewFrame title={`Preview of ${need.title}`} html={buildTreePreviewHtml(tree, contract.tokens)} />
           {text !== undefined ? <JsonEditor label="Element tree (checked as you type)" value={text} onChange={setText} /> : <Code>{printJsx(tree)}</Code>}
           <CaughtByChecker attempts={call.result.attempts} />
         </>
@@ -135,6 +138,7 @@ function ProposeNeed({ saved, contract, update, decide, onUsage, onAuth, item, l
           <JsonEditor label="Spec JSON (validated as you type)" value={text} onChange={setText} />
         ) : (
           <>
+            <PreviewFrame title={`Specimen preview for ${String(spec?.name ?? need.title)}`} html={buildSpecPreviewHtml(spec ?? {}, contract.tokens)} height={190} />
             <SpecSummary spec={spec} />
             <CaughtByChecker attempts={call.result.attempts} />
           </>

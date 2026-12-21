@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { PRODUCT_NAME } from "@dvl/core/brand";
-import type { AgentAnswer, AgentResponse } from "../core/types.js";
-import { ApiError, AuthError, api } from "./api.js";
+import type { AgentAnswer, AgentTraceEntry } from "../core/types.js";
+import { ApiError, AuthError, streamAgent } from "./api.js";
 import { applyAgent } from "./agent-apply.js";
 import type { StepProps } from "./App.js";
 import { ErrorBox, Working } from "./steps/common.js";
@@ -17,7 +17,9 @@ export function AgentBar({ saved, update, onUsage, onAuth }: StepProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [answer, setAnswer] = useState("");
+  const [liveTrace, setLiveTrace] = useState<AgentTraceEntry[]>([]);
   const trace = saved.agent?.trace ?? [];
+  const visibleTrace = busy && liveTrace.length > 0 ? [...trace, ...liveTrace] : trace;
   const question = saved.agent?.question;
   const canRun = !busy && !question && saved.session.request.trim().length > 0;
 
@@ -25,9 +27,14 @@ export function AgentBar({ saved, update, onUsage, onAuth }: StepProps) {
     if (!canRun && !given) return;
     setBusy(true);
     setError(undefined);
+    setLiveTrace([]);
     try {
       const answers = [...(saved.agent?.answers ?? []), ...(given ? [given] : [])];
-      const res = await api<AgentResponse>("agent", { session: saved.session, answers, calls: saved.session.calls });
+      const res = await streamAgent({ session: saved.session, answers, calls: saved.session.calls }, (event) => {
+        if (event.type === "trace") {
+          setLiveTrace((prev) => [...prev, event.entry]);
+        }
+      });
       onUsage(res.usage);
       update((s) => {
         const next = applyAgent(s, res);
@@ -40,6 +47,7 @@ export function AgentBar({ saved, update, onUsage, onAuth }: StepProps) {
       if (err instanceof AuthError) onAuth(err.message);
       setError(err instanceof ApiError || err instanceof AuthError ? err.message : String(err));
     } finally {
+      setLiveTrace([]);
       setBusy(false);
     }
   };
@@ -60,6 +68,8 @@ export function AgentBar({ saved, update, onUsage, onAuth }: StepProps) {
           <p><strong>The agent asks:</strong> {question}</p>
           <div className="row">
             <input
+              id="agent-answer"
+              name="agent-answer"
               aria-label="Your answer"
               value={answer}
               onChange={(e) => setAnswer(e.target.value)}
@@ -79,14 +89,22 @@ export function AgentBar({ saved, update, onUsage, onAuth }: StepProps) {
       )}
 
       {saved.agent?.message && !question && <p className="agent-message">{saved.agent.message}</p>}
-      {busy && <Working what="The agent is picking the next step and running it…" />}
+      {busy && (
+        <Working
+          what={
+            liveTrace.length > 0
+              ? `Running: ${liveTrace.map((t) => TOOL_LABEL[t.tool]).join(" → ")}…`
+              : "The agent is picking the next step and running it…"
+          }
+        />
+      )}
       {error && <ErrorBox message={error} />}
 
-      {trace.length > 0 && (
-        <details className="agent-trace">
-          <summary>Agent trace ({trace.length})</summary>
+      {visibleTrace.length > 0 && (
+        <details className="agent-trace" open={busy}>
+          <summary>Agent trace ({visibleTrace.length})</summary>
           <ol>
-            {trace.map((t, i) => (
+            {visibleTrace.map((t, i) => (
               <li key={i} className={t.ok ? "" : "bad"}>
                 <code>{TOOL_LABEL[t.tool]}</code>
                 {t.needId && <span className="muted small"> {t.needId}</span>}

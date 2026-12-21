@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CLI_COMMAND } from "@dvl/core/brand";
 import type { AgentAnswer, AgentTraceEntry, Decision, DesignRecord, Session } from "../core/types.js";
-import { isReplay } from "./replay.js";
+import { isAgentReplay, isReplay, replayRequest } from "./replay.js";
 
 /** A replay never touches a real session: it uses its own key and always starts fresh. */
 export const SESSION_KEY = `${CLI_COMMAND}-studio-session${isReplay() ? "-replay" : ""}`;
@@ -32,8 +32,9 @@ export interface Saved {
 
 export function newSession(): Saved {
   const id = Math.random().toString(36).slice(2, 10);
+  const seed = isAgentReplay() ? replayRequest() : { title: "", request: "" };
   return {
-    session: { id, title: "", request: "", needs: [], matches: {}, trees: {}, specs: {}, designs: {}, log: [], calls: 0 },
+    session: { id, title: seed.title, request: seed.request, needs: [], matches: {}, trees: {}, specs: {}, designs: {}, log: [], calls: 0 },
     stage: "request",
     cursor: 0,
     createCursor: 0,

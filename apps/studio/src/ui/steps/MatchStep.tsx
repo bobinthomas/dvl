@@ -82,7 +82,7 @@ export function MatchStep({ saved, contract, update, decide, onUsage, onAuth }: 
                   <td>{needs.find((n) => n.id === m.needId)?.title ?? m.needId}</td>
                   <td>
                     {edited ? (
-                      <select aria-label="Decision" value={m.kind} onChange={(e) => set(i, { kind: e.target.value as MatchOutcome["kind"], components: e.target.value === "gap" ? [] : m.components })}>
+                      <select id={`match-kind-${m.needId}`} name={`matchKind-${m.needId}`} aria-label="Decision" value={m.kind} onChange={(e) => set(i, { kind: e.target.value as MatchOutcome["kind"], components: e.target.value === "gap" ? [] : m.components })}>
                         {Object.entries(KIND_LABEL).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
                       </select>
                     ) : (
@@ -91,7 +91,7 @@ export function MatchStep({ saved, contract, update, decide, onUsage, onAuth }: 
                   </td>
                   <td>
                     {edited && m.kind !== "gap" ? (
-                      <input aria-label="Components" list="component-names" value={m.components.join(", ")} onChange={(e) => set(i, { components: e.target.value.split(",").map((c) => c.trim()).filter(Boolean) })} />
+                      <input id={`match-comp-${m.needId}`} name={`matchComp-${m.needId}`} aria-label="Components" list="component-names" value={m.components.join(", ")} onChange={(e) => set(i, { components: e.target.value.split(",").map((c) => c.trim()).filter(Boolean) })} />
                     ) : (
                       m.components.map((c) => <code key={c} className="comp">{c}</code>)
                     )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkDesign, designApproved, designBrief, designStatus, figmaFileKey, findApproval, variantAxes, type CommentLike, type FigmaNodeLike } from "./design.js";
+import { checkDesign, designApproved, designBrief, designStatus, diffBoundVariables, figmaFileKey, findApproval, flattenTokenNames, variantAxes, type CommentLike, type FigmaNodeLike } from "./design.js";
 import type { DesignRecord } from "./types.js";
 
 const spec = {
@@ -124,5 +124,47 @@ describe("figmaFileKey", () => {
     expect(figmaFileKey("https://example.com/design/ANKNyWv3v2bP6eWjpFH3gO")).toBeUndefined();
     expect(figmaFileKey("short")).toBeUndefined();
     expect(figmaFileKey("")).toBeUndefined();
+  });
+});
+
+describe("token diff against contract tokens", () => {
+  const tokens = {
+    color: {
+      brand: { blue: { 500: { $value: "#0052CC", $type: "color" } } },
+    },
+    spacing: { md: { $value: "12px", $type: "dimension" } },
+  };
+
+  it("flattens DTCG token leaf paths", () => {
+    expect(flattenTokenNames(tokens)).toEqual(["color.brand.blue.500", "spacing.md"]);
+  });
+
+  it("matches Figma slash variable names to dot token paths and flags unmatched ones", () => {
+    const node: FigmaNodeLike = {
+      id: "5:10",
+      name: "Badge",
+      type: "COMPONENT",
+      boundVariables: {
+        fills: [{ type: "VARIABLE_ALIAS", id: "VariableID:1" }],
+        strokes: [{ type: "VARIABLE_ALIAS", id: "VariableID:2" }],
+      },
+    };
+    const diff = diffBoundVariables(node, tokens, {
+      "VariableID:1": "color/brand/blue/500",
+      "VariableID:2": "color/custom/purple",
+    });
+    expect(diff.matchedTokens).toEqual([{ token: "color.brand.blue.500", figmaName: "color/brand/blue/500" }]);
+    expect(diff.unmatchedTokens).toEqual(["color/custom/purple"]);
+
+    const check = checkDesign(spec, file(node), {
+      tokens,
+      variableNames: {
+        "VariableID:1": "color/brand/blue/500",
+        "VariableID:2": "color/custom/purple",
+      },
+    });
+    expect(check.nodeId).toBe("5:10");
+    expect(check.matchedTokens).toEqual(diff.matchedTokens);
+    expect(check.unmatchedTokens).toEqual(diff.unmatchedTokens);
   });
 });

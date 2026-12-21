@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PRODUCT_NAME } from "@dvl/core/brand";
 import { designApproved } from "../../core/design.js";
 import { designQueue, designsPending } from "../../core/queues.js";
 import type { DesignCheck, DesignRecord } from "../../core/types.js";
@@ -18,12 +19,12 @@ interface FigmaResponse {
 }
 
 /**
- * The designer stage. A new spec is checked by dvl, but nobody has drawn it.
+ * The designer stage. A new spec is checked, but nobody has drawn it.
  * The Studio posts it as a comment on the design system's Figma file, reads
  * the designer's reply, and checks the file for the component. The hand-off
  * stays closed until both are there.
  */
-export function DesignStep({ saved, update, decide, onAuth }: StepProps) {
+export function DesignStep({ saved, contract, update, decide, onAuth }: StepProps) {
   const settings = getSettings();
   const fileKey = settings?.figmaFile?.trim() ?? "";
   const items = designQueue(saved.session);
@@ -43,6 +44,7 @@ export function DesignStep({ saved, update, decide, onAuth }: StepProps) {
         spec,
         fileKey: record?.fileKey || fileKey,
         commentId: record?.commentId,
+        ...(action === "read" ? { tokens: contract.tokens } : {}),
       });
       const wasApproved = designApproved(record);
       update((s) => {
@@ -98,7 +100,7 @@ export function DesignStep({ saved, update, decide, onAuth }: StepProps) {
       <header className="step-head">
         <h2>Design in Figma</h2>
         <p className="step-intro">
-          The new specs passed dvl, but no one has drawn them. Send each one to a designer as a comment on the design system's Figma file.
+          The new specs passed {PRODUCT_NAME}, but no one has drawn them. Send each one to a designer as a comment on the design system's Figma file.
           The Studio reads the reply and checks the file for the component. The Storybook hand-off stays closed until every design comes back approved and matches its spec.
         </p>
       </header>
@@ -162,6 +164,32 @@ export function DesignStep({ saved, update, decide, onAuth }: StepProps) {
                 )}
                 {record.check.matched.length > 0 && (
                   <p className="muted">Variant properties found: {record.check.matched.join(", ")}</p>
+                )}
+                {record.check.thumbnailUrl && record.check.thumbnailUrl.startsWith("https://") && (
+                  <figure className="figma-thumb">
+                    <img src={record.check.thumbnailUrl} alt={`Figma thumbnail of ${spec?.name ?? need.title}`} />
+                    {record.check.nodeId && <figcaption className="muted small">Node {record.check.nodeId}</figcaption>}
+                  </figure>
+                )}
+                {(record.check.matchedTokens?.length ?? 0) > 0 && (
+                  <div className="token-diff">
+                    <span className="muted">Tokens matched ({record.check.matchedTokens!.length}):</span>
+                    <ul className="token-list good">
+                      {record.check.matchedTokens!.map((t) => (
+                        <li key={`${t.token}:${t.figmaName}`}><code>{t.token}</code> ← {t.figmaName}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {(record.check.unmatchedTokens?.length ?? 0) > 0 && (
+                  <div className="token-diff">
+                    <span className="gate-note">Unmatched Figma variables ({record.check.unmatchedTokens!.length}):</span>
+                    <ul className="token-list">
+                      {record.check.unmatchedTokens!.map((name) => (
+                        <li key={name}><code>{name}</code></li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </div>
             )}

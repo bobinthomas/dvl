@@ -1,8 +1,8 @@
-# dvl
+# DS Studio
 
-> `dvl` is a working name. The product name, CLI command, npm scope and rule prefix will change together; see `packages/core/src/brand.ts`.
+> `dvl` remains the CLI command, config file (`dvl.config.json`), npm scope (`@dvl/*`), and rule prefix (`DVL-S001`); the product name lives in `packages/core/src/brand.ts`.
 
-dvl checks Figma, React, React Native and docs against one machine-readable component contract. The contract is one JSON spec per component (`components/<id>/spec.json`) plus a DTCG token file. Nothing in the CLI, the MCP server or CI calls a model: every check and every generated file is deterministic.
+DS Studio checks Figma, React, React Native and docs against one machine-readable component contract. The contract is one JSON spec per component (`components/<id>/spec.json`) plus a DTCG token file. Nothing in the CLI, the MCP server or CI calls a model: every check and every generated file is deterministic.
 
 This repo is at **v0.2 "Clean"** of the plan in [`docs/PRD.md`](docs/PRD.md). The checks against product code, Figma and implementations (`check code`, `check figma`, `check impl`), the GitHub Action and the full MCP server land in v0.3.
 
@@ -92,16 +92,23 @@ pnpm --filter @dvl/docs dev      # local
 pnpm --filter @dvl/docs run deploy   # static assets on Cloudflare, Worker dvl-docs
 ```
 
-## Studio
+## DS Studio
 
-`apps/studio` turns a product request into components the design system already has, one checked step at a time: the model proposes, dvl checks, and a person approves, edits or rejects. It works against any design system repo set up for dvl ([`dvl-demo`](https://github.com/bobinthomas/dvl-demo) by default) and opens its pull request there. Visitors bring their own model key (Anthropic, OpenAI, Google Gemini, OpenRouter or any OpenAI-compatible endpoint) and, to open pull requests or read private repos, a GitHub token; the keys stay in the browser tab and the server stores nothing. dvl's own packages never call a model; the Studio is a separate client, like Claude Code.
+[`apps/studio`](apps/studio/README.md) turns a product request into components the design system already has, one checked step at a time: the model proposes, DS Studio checks, and a person approves, edits or rejects. It includes:
+
+- **Agent loop (`/api/agent`)** with a deterministic referee, checker rejections sent back to the model, clarifying questions, and live SSE trace streaming
+- **Figma designer stage (`/api/figma`)** that posts new component specs as comments, gates pull requests on designer approval, diffs bound variables against contract tokens, and renders component thumbnails
+- **Isolated sandbox previews** (`<iframe sandbox="">`) in **Verify** and **Review new**, styled from resolved DTCG tokens
+- **Repo pre-flight check** on Setup, **BYOK multi-provider support** (Anthropic, OpenAI, Google Gemini, OpenRouter, or any public `https://` OpenAI-compatible endpoint, auto-detected from the key), and **Workers observability** (logs & traces)
+
+It works against any design system repo set up for dvl ([`dvl-demo`](https://github.com/bobinthomas/dvl-demo) by default) and is live at https://dvl-studio.bobinthomas.workers.dev. Keys stay in the browser tab and the server stores nothing.
 
 ```sh
-pnpm --filter @dvl/studio build && pnpm --filter @dvl/studio exec vite preview   # then open /?replay=demo
+pnpm --filter @dvl/studio build && pnpm --filter @dvl/studio exec vite preview   # then open /?replay=demo or /?replay=agent
 pnpm --filter @dvl/studio run deploy   # no secrets: visitors bring their own keys
 ```
 
-`/?replay=demo` plays a recorded session with no network or key. `/?record=1` records a live session for export.
+`/?replay=demo` plays a recorded manual session with no network or key. `/?replay=agent` streams a recorded agent run (checker rejection, clarifying question, and `ExpiryChip` review gate). `/?record=1` records a live session for export. See [`apps/studio/README.md`](apps/studio/README.md) for full details.
 
 ## Contributing
 

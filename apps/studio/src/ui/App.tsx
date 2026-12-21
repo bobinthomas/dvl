@@ -4,7 +4,7 @@ import type { Usage } from "../core/types.js";
 import { ApiError, AuthError, api, type ContractResponse } from "./api.js";
 import { Setup } from "./Setup.js";
 import { getSettings, PROVIDER_OPTIONS, saveSettings, targetChanged, type Settings } from "./settings.js";
-import { exportRecording, isRecording, isReplay, resetReplay } from "./replay.js";
+import { exportRecording, isAgentReplay, isRecording, isReplay, resetReplay } from "./replay.js";
 import { parseSaved, useSession, type Saved, type Stage } from "./session-store.js";
 import { RequestStep } from "./steps/RequestStep.js";
 import { BreakdownStep } from "./steps/BreakdownStep.js";
@@ -60,6 +60,15 @@ export function App() {
     if (!setup.open) void loadContract();
   }, [setup.open, loadContract]);
 
+  useEffect(() => {
+    if (!showLog) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowLog(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showLog]);
+
   const saveSetup = (next: Settings) => {
     const changed = targetChanged(getSettings(), next);
     if (changed && saved.session.log.length > 0 && !window.confirm("Switch design system? This session is cleared.")) return;
@@ -87,7 +96,7 @@ export function App() {
     <div className="app">
       <header className="top">
         <div className="brand">
-          <strong>{PRODUCT_NAME} Studio</strong>
+          <strong>{PRODUCT_NAME}</strong>
           <span className="tagline">The model proposes. {PRODUCT_NAME} checks. You decide.</span>
         </div>
         <div className="meta">
@@ -103,7 +112,13 @@ export function App() {
           <button className="btn small" onClick={() => { if (saved.session.log.length === 0 || window.confirm("Start a new session? This one is cleared.")) { resetReplay(); reset(); } }}>New</button>
         </div>
       </header>
-      {isReplay() && <div className="banner">Replay of a recorded session. Nothing is sent to the model or GitHub.</div>}
+      {isReplay() && (
+        <div className="banner">
+          {isAgentReplay()
+            ? "Replay of a recorded agent run. Click Run agent to watch the checker reject, self-repair, ask a question, and stop at Review new."
+            : "Replay of a recorded session. Nothing is sent to the model or GitHub."}
+        </div>
+      )}
 
       <ol className="rail">
         {STAGES.map((s, i) => (
@@ -127,7 +142,7 @@ export function App() {
           </div>
         )}
         {!contract && !contractError && <p className="loading">Loading the design system…</p>}
-        {props && !isReplay() && <AgentBar {...props} />}
+        {props && (!isReplay() || isAgentReplay()) && <AgentBar {...props} />}
         {props && saved.stage === "request" && <RequestStep {...props} />}
         {props && saved.stage === "breakdown" && <BreakdownStep {...props} />}
         {props && saved.stage === "match" && <MatchStep {...props} />}
@@ -138,8 +153,11 @@ export function App() {
       </main>
 
       {showLog && (
-        <aside className="log">
-          <h3>Decision log</h3>
+        <aside className="log" aria-label="Decision log">
+          <div className="log-head">
+            <h3>Decision log</h3>
+            <button type="button" className="btn small" aria-label="Close decision log" onClick={() => setShowLog(false)}>×</button>
+          </div>
           {saved.session.log.length === 0 ? <p className="muted">No decisions yet.</p> : (
             <ol>
               {saved.session.log.map((d, i) => (
@@ -177,6 +195,8 @@ function ImportButton({ onLoad }: { onLoad: (s: Saved) => void }) {
     <label className="btn small file">
       Import
       <input
+        id="import-session"
+        name="importSession"
         type="file"
         accept="application/json"
         onChange={async (e) => {

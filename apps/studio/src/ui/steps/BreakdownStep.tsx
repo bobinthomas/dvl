@@ -46,9 +46,9 @@ export function BreakdownStep({ saved, update, decide, onUsage, onAuth }: StepPr
           {needs.map((n, i) =>
             edited ? (
               <li key={n.id} className="need editing">
-                <input aria-label="Need title" value={n.title} onChange={(e) => set(i, { title: e.target.value })} />
-                <textarea aria-label="Description" rows={2} value={n.description} onChange={(e) => set(i, { description: e.target.value })} />
-                <textarea aria-label="Content, one per line" rows={2} value={n.content.join("\n")} onChange={(e) => set(i, { content: lines(e.target.value) })} />
+                <input id={`need-title-${n.id}`} name={`needTitle-${n.id}`} aria-label="Need title" value={n.title} onChange={(e) => set(i, { title: e.target.value })} />
+                <textarea id={`need-desc-${n.id}`} name={`needDesc-${n.id}`} aria-label="Description" rows={2} value={n.description} onChange={(e) => set(i, { description: e.target.value })} />
+                <textarea id={`need-content-${n.id}`} name={`needContent-${n.id}`} aria-label="Content, one per line" rows={2} value={n.content.join("\n")} onChange={(e) => set(i, { content: lines(e.target.value) })} />
                 <button className="btn small" onClick={() => setEdited(needs.filter((_, j) => j !== i))}>Remove</button>
               </li>
             ) : (

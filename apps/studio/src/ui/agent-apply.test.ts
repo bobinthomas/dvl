@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ruleId } from "@dvl/core/brand";
 import type { AgentResponse, AgentTraceEntry, Session, StepResult } from "../core/types.js";
 import { newSession, type Saved } from "./session-store.js";
 import { applyAgent } from "./agent-apply.js";
@@ -74,7 +75,7 @@ describe("applying an agent run to the Studio", () => {
     const saved = savedWith();
     const failed: Exclude<StepResult<unknown>, { error: string }> = {
       proposal: { component: "Button", props: { tone: "loud" } },
-      findings: [{ rule: "DVL-C002", severity: "error", file: "Save", pointer: "/props/tone", message: "tone is not a declared prop", fix: "remove tone" }],
+      findings: [{ rule: ruleId("C", 2), severity: "error", file: "Save", pointer: "/props/tone", message: "tone is not a declared prop", fix: "remove tone" }],
       attempts: [],
       usage: { inputTokens: 1, outputTokens: 1 },
     };

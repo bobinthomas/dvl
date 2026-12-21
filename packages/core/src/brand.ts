@@ -4,7 +4,7 @@
  * plus the package manifests and the `@dvl/` import scope, nothing else.
  * A test fails if the working name appears in source anywhere outside here.
  */
-export const PRODUCT_NAME = "dvl";
+export const PRODUCT_NAME = "DS Studio";
 
 /** The CLI binary. */
 export const CLI_COMMAND = "dvl";

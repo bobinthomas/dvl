@@ -55,6 +55,12 @@ export interface Decision {
   summary: string;
 }
 
+/** A Figma variable matched to a design system token path. */
+export interface DesignTokenMatch {
+  token: string;
+  figmaName: string;
+}
+
 /** What the Studio found in Figma for one new component. */
 export interface DesignCheck {
   ok: boolean;
@@ -63,6 +69,14 @@ export interface DesignCheck {
   /** Variant axes from the spec that no Figma variant name mentions. Reported, not blocking. */
   missing: string[];
   issues: string[];
+  /** Figma node ID for the matched component or component set. */
+  nodeId?: string;
+  /** Thumbnail image URL returned by Figma's /images endpoint, if available. */
+  thumbnailUrl?: string;
+  /** Variable names found in Figma that match a token in the contract. */
+  matchedTokens?: DesignTokenMatch[];
+  /** Variable names found in Figma that do not match any contract token. */
+  unmatchedTokens?: string[];
 }
 
 /** The Figma side of a new component: the comment sent to a designer, and what came back. */
@@ -136,6 +150,12 @@ export interface AgentResponse {
   usage: Usage;
   calls: number;
 }
+
+/** SSE event emitted by POST /api/agent when streaming is requested. */
+export type AgentStreamEvent =
+  | { type: "trace"; entry: AgentTraceEntry }
+  | { type: "done"; response: AgentResponse }
+  | { type: "error"; error: string };
 
 export function isError<T>(r: StepResult<T>): r is { error: string } {
   return "error" in r;

@@ -41,13 +41,13 @@ export function RequestStep({ saved, update, decide, onUsage, onAuth }: StepProp
         <p className="step-intro">Describe the screen or feature in plain words. The model breaks it into pieces, matches them to the design system, and the checker verifies every proposal before you approve it.</p>
       </header>
       <div className="request-form">
-        <label>
+        <label htmlFor="request-title">
           <span>Title</span>
-          <input value={title} onChange={(e) => { setTitle(e.target.value); remember({ title: e.target.value }); }} placeholder="Account settings" />
+          <input id="request-title" name="title" value={title} onChange={(e) => { setTitle(e.target.value); remember({ title: e.target.value }); }} placeholder="Account settings" />
         </label>
-        <label>
+        <label htmlFor="request-body">
           <span>Request</span>
-          <textarea rows={6} value={request} onChange={(e) => { setRequest(e.target.value); remember({ request: e.target.value }); }} placeholder="A settings page where the user can…" />
+          <textarea id="request-body" name="request" rows={6} value={request} onChange={(e) => { setRequest(e.target.value); remember({ request: e.target.value }); }} placeholder="A settings page where the user can…" />
         </label>
         <div className="row">
           <button className="btn primary" disabled={!title.trim() || !request.trim() || call.busy} onClick={submit}>

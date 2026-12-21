@@ -1,4 +1,4 @@
-import type { DesignCheck, DesignRecord } from "./types.js";
+import type { DesignCheck, DesignRecord, DesignTokenMatch } from "./types.js";
 
 /**
  * The designer stage, without any network: what the Studio posts to Figma,
@@ -12,6 +12,7 @@ import type { DesignCheck, DesignRecord } from "./types.js";
 
 /** The part of Figma's node tree this check reads. */
 export interface FigmaNodeLike {
+  id?: string;
   name: string;
   type: string;
   children?: FigmaNodeLike[];
@@ -90,14 +91,92 @@ function hasBoundVariable(node: FigmaNodeLike): boolean {
   return found;
 }
 
+/** Extracts dot-separated leaf token paths (e.g. "color.brand.blue.500") from a DTCG token tree. */
+export function flattenTokenNames(tokens: unknown): string[] {
+  const out: string[] = [];
+  const visit = (obj: unknown, prefix: string[]) => {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return;
+    const record = obj as Record<string, unknown>;
+    if ("$value" in record && prefix.length > 0) {
+      out.push(prefix.join("."));
+      return;
+    }
+    for (const [key, value] of Object.entries(record)) {
+      if (key.startsWith("$")) continue;
+      visit(value, [...prefix, key]);
+    }
+  };
+  visit(tokens, []);
+  return out.sort();
+}
+
+function collectAliasIds(value: unknown, ids: Set<string>): void {
+  if (!value || typeof value !== "object") return;
+  if (Array.isArray(value)) {
+    for (const item of value) collectAliasIds(item, ids);
+    return;
+  }
+  const rec = value as Record<string, unknown>;
+  if (typeof rec.id === "string" && rec.id.length > 0) {
+    ids.add(rec.id);
+    return;
+  }
+  for (const nested of Object.values(rec)) collectAliasIds(nested, ids);
+}
+
+/**
+ * Compares resolved Figma variable names bound under `node` against the
+ * design system's token paths. Separators ("/", ".", "-", "_") and casing
+ * are ignored so "color/brand/blue/500" matches "color.brand.blue.500".
+ */
+export function diffBoundVariables(
+  node: FigmaNodeLike,
+  contractTokens: unknown,
+  variableNames?: Record<string, string>
+): { matchedTokens: DesignTokenMatch[]; unmatchedTokens: string[] } {
+  const ids = new Set<string>();
+  walk(node, (n) => {
+    if (n.boundVariables) collectAliasIds(n.boundVariables, ids);
+  });
+  if (ids.size === 0 || !variableNames) return { matchedTokens: [], unmatchedTokens: [] };
+
+  const tokenByNorm = new Map<string, string>();
+  for (const token of flattenTokenNames(contractTokens)) {
+    tokenByNorm.set(normalizeName(token), token);
+  }
+
+  const seenNames = new Set<string>();
+  const matchedTokens: DesignTokenMatch[] = [];
+  const unmatchedTokens: string[] = [];
+
+  for (const id of ids) {
+    const figmaName = variableNames[id];
+    if (!figmaName || seenNames.has(figmaName)) continue;
+    seenNames.add(figmaName);
+    const token = tokenByNorm.get(normalizeName(figmaName));
+    if (token) matchedTokens.push({ token, figmaName });
+    else unmatchedTokens.push(figmaName);
+  }
+  return {
+    matchedTokens: matchedTokens.sort((a, b) => a.token.localeCompare(b.token)),
+    unmatchedTokens: unmatchedTokens.sort((a, b) => a.localeCompare(b)),
+  };
+}
+
+export interface CheckDesignOptions {
+  tokens?: unknown;
+  variableNames?: Record<string, string>;
+  includeNodeId?: boolean;
+}
+
 /**
  * Does the Figma file hold the component the spec describes? Two facts block:
  * a component (or component set) with the spec's name, and at least one node
  * under it bound to a shared variable rather than a raw colour or size. A
  * missing variant axis is reported but does not block: a designer may name
- * variants differently, and the full `check figma` matrix is dvl's job.
+ * variants differently, and the full `check figma` matrix is the checker's job.
  */
-export function checkDesign(spec: unknown, root: FigmaNodeLike): DesignCheck {
+export function checkDesign(spec: unknown, root: FigmaNodeLike, options?: CheckDesignOptions): DesignCheck {
   const name = specName(spec);
   const axes = variantAxes(spec);
   if (!name) return { ok: false, matched: [], missing: axes, issues: ["the spec has no component name to look for"] };
@@ -114,7 +193,17 @@ export function checkDesign(spec: unknown, root: FigmaNodeLike): DesignCheck {
   if (!hasBoundVariable(node)) {
     issues.push(`nothing under "${name}" is bound to a shared variable: fills and text should use the design system's variables, not raw values`);
   }
-  return { ok: issues.length === 0, matched, missing, issues };
+  const tokenDiff = options?.tokens && options?.variableNames ? diffBoundVariables(node, options.tokens, options.variableNames) : undefined;
+  const hasTokenDiff = tokenDiff && (tokenDiff.matchedTokens.length > 0 || tokenDiff.unmatchedTokens.length > 0);
+  const includeNodeId = Boolean(options?.includeNodeId || options?.tokens);
+  return {
+    ok: issues.length === 0,
+    matched,
+    missing,
+    issues,
+    ...(includeNodeId && node.id ? { nodeId: node.id } : {}),
+    ...(hasTokenDiff ? tokenDiff : {}),
+  };
 }
 
 /** The comment a designer reads: the spec in words, and how to approve it. */

@@ -52,7 +52,7 @@ export function StepShell(props: StepShellProps) {
         {rejecting ? (
           <div className="reject-box">
             <label htmlFor={noteId}>What should change?</label>
-            <textarea id={noteId} value={note} onChange={(e) => setNote(e.target.value)} rows={2} autoFocus />
+            <textarea id={noteId} name="rejectNote" value={note} onChange={(e) => setNote(e.target.value)} rows={2} autoFocus />
             <div className="row">
               <button className="btn" onClick={() => setRejecting(false)}>Cancel</button>
               <button className="btn primary" disabled={!note.trim() || props.busy} onClick={() => props.onReject(note.trim())}>

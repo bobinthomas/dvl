@@ -1,11 +1,17 @@
+import agentRecording from "../../fixtures/replay/agent-session.json";
 import recording from "../../fixtures/replay/demo-session.json";
+import type { AgentResponse, AgentStreamEvent } from "../core/types.js";
 
 /**
- * Offline demo. With ?replay=demo every API call is answered from a recorded
- * session, in order per endpoint, after a short delay so it reads like a live
- * run. Nothing goes to the model or GitHub. With ?record=1, a live session's
- * responses are kept so they can be exported as the next recording.
+ * Offline demos. With ?replay=demo every API call is answered from a recorded
+ * manual session, in order per endpoint, after a short delay so it reads like
+ * a live run. With ?replay=agent the agent loop streams a recorded run with a
+ * checker rejection, a clarifying question, and a new-spec gate. Nothing goes
+ * to the model or GitHub. With ?record=1, a live session's responses are kept
+ * so they can be exported as the next recording.
  */
+
+export type ReplayMode = "demo" | "agent";
 
 export interface Recording {
   title: string;
@@ -14,6 +20,7 @@ export interface Recording {
 }
 
 const DELAY_MS = 600;
+const TRACE_DELAY_MS = 450;
 let cursors: Record<string, number> = {};
 const recorded: Recording = { title: "", request: "", calls: [] };
 
@@ -21,8 +28,18 @@ function params(): URLSearchParams {
   return new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
 }
 
+export function replayMode(): ReplayMode | undefined {
+  const mode = params().get("replay");
+  if (mode === "demo" || mode === "agent") return mode;
+  return undefined;
+}
+
 export function isReplay(): boolean {
-  return params().get("replay") === "demo";
+  return replayMode() !== undefined;
+}
+
+export function isAgentReplay(): boolean {
+  return replayMode() === "agent";
 }
 
 export function isRecording(): boolean {
@@ -35,6 +52,7 @@ export function resetReplay(): void {
 }
 
 export function replayRequest(): { title: string; request: string } {
+  if (isAgentReplay()) return { title: agentRecording.title, request: agentRecording.request };
   return { title: recording.title, request: recording.request };
 }
 
@@ -50,6 +68,32 @@ export function replayCall<T>(path: string): Promise<T> | undefined {
       else reject(new Error(`The recording has no more responses for "${path}". Start a new session to replay it again.`));
     }, path === "contract" ? 0 : DELAY_MS)
   );
+}
+
+/** Replays a recorded agent run as live trace events followed by the final response. */
+export function replayAgentStream(onEvent: (event: AgentStreamEvent) => void): Promise<AgentResponse> | undefined {
+  if (!isAgentReplay()) return undefined;
+  const runs = agentRecording.runs as unknown as AgentResponse[];
+  const i = cursors.agent ?? 0;
+  cursors.agent = i + 1;
+  if (i >= runs.length) {
+    return Promise.reject(new Error('The recording has no more responses for "agent". Start a new session to replay it again.'));
+  }
+  const run = structuredClone(runs[i]);
+  return new Promise<AgentResponse>((resolve) => {
+    let idx = 0;
+    const emitNext = () => {
+      if (idx < run.trace.length) {
+        const entry = run.trace[idx++];
+        onEvent({ type: "trace", entry });
+        setTimeout(emitNext, TRACE_DELAY_MS);
+      } else {
+        onEvent({ type: "done", response: run });
+        resolve(run);
+      }
+    };
+    setTimeout(emitNext, TRACE_DELAY_MS);
+  });
 }
 
 export function record(path: string, data: unknown): void {
