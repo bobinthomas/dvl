@@ -51,9 +51,12 @@ a { color: var(--accent); }
 .info-chip-wrap { position: relative; display: inline-flex; }
 .info-chip { font-family: inherit; border: 1px solid transparent; cursor: help; margin-left: 0; transition: border-color 0.15s ease, background 0.15s ease; }
 .info-chip:hover, .info-chip:focus-visible, .info-chip[aria-expanded="true"] { border-color: var(--line-strong); outline: none; }
-.info-popover { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; width: min(290px, 85vw); background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0.7rem 0.85rem; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1); font-size: 0.82rem; line-height: 1.45; color: var(--ink); text-align: left; }
-.info-popover strong { display: block; font-size: 0.84rem; margin-bottom: 0.25rem; }
+.info-popover { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; width: min(290px, 85vw); background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0.7rem 0.85rem; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1); font-size: 0.82rem; line-height: 1.45; color: var(--ink); text-align: left; text-transform: none; letter-spacing: normal; font-weight: 400; }
+.info-popover strong { display: inline; font-size: inherit; font-weight: 700; }
+.info-popover > strong { display: block; font-size: 0.84rem; margin-bottom: 0.25rem; }
 .info-popover-body { display: grid; gap: 0.35rem; }
+.panel-label .info-chip-wrap { margin-left: 0.4rem; }
+.panel-label .info-popover { left: 0; right: auto; }
 @media (max-width: 640px) { .info-popover { left: 0; right: auto; } }
 
 .app { max-width: 1200px; margin: 0 auto; padding: 0 1rem 4rem; }
