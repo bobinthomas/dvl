@@ -14,6 +14,7 @@ import { CreateStep, VerifyStep } from "./steps/BuildStep.js";
 import { DesignStep } from "./steps/DesignStep.js";
 import { HandoffStep } from "./steps/HandoffStep.js";
 import { AgentBar } from "./AgentBar.js";
+import { InfoChip } from "./InfoChip.js";
 
 const STAGES: { id: Stage; label: string }[] = [
   { id: "request", label: "Request" },
@@ -100,10 +101,27 @@ export function App() {
           <span className="tagline">The model proposes. {PRODUCT_NAME} checks. You decide.</span>
         </div>
         <div className="meta">
-          {contract && <span className="chip muted" title="Design system the Studio reads">{contract.ref} · {contract.specs.length} components</span>}
-          {!isReplay() && <span className="chip muted" title="Model provider and model">{modelLabel(getSettings())}</span>}
-          <span className="chip muted">{saved.session.calls} model calls</span>
-          <span className="chip muted">{(usage.inputTokens + usage.outputTokens).toLocaleString()} tokens</span>
+          {contract && (
+            <InfoChip label={`${contract.ref} · ${contract.specs.length} components`} title="Design system contract">
+              <p>The GitHub repository, commit, and component specs that {PRODUCT_NAME} checks every proposal against.</p>
+              <p className="muted">Loaded from <code>{contract.ref}</code> ({contract.specs.length} component spec{contract.specs.length === 1 ? "" : "s"}).</p>
+            </InfoChip>
+          )}
+          {!isReplay() && (
+            <InfoChip label={modelLabel(getSettings())} title="Model provider">
+              <p>The AI provider and model generating proposals for this session. Calls use your own API key from Settings; the server stores nothing.</p>
+            </InfoChip>
+          )}
+          <InfoChip label={`${saved.session.calls} model call${saved.session.calls === 1 ? "" : "s"}`} title="Model calls">
+            <p>Total requests sent to the model in this session, including agent tool picks and automatic retries when the checker sends a bad proposal back.</p>
+            <p className="muted">Current total: <strong>{saved.session.calls}</strong></p>
+          </InfoChip>
+          <InfoChip label={`${(usage.inputTokens + usage.outputTokens).toLocaleString()} tokens`} title="Tokens used">
+            <p>Total text units billed by the model provider across this session. Input tokens include your request and the design system specs; output tokens are the model's replies.</p>
+            <p className="muted">
+              {usage.inputTokens.toLocaleString()} in · {usage.outputTokens.toLocaleString()} out
+            </p>
+          </InfoChip>
           {!isReplay() && <button className="btn small" onClick={() => setSetup({ open: true })}>Settings</button>}
           <button className="btn small" onClick={() => setShowLog((v) => !v)}>Decision log ({saved.session.log.length})</button>
           <button className="btn small" onClick={() => exportSession(saved)}>Export</button>
