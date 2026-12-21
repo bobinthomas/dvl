@@ -26,10 +26,8 @@ export interface FigmaVariablesResponse {
 }
 
 /**
- * The DI seam for `ds request verify` — plays the same role `ModelClient`
- * plays for the AI Gateway (@ds-platform/agents/gateway-client.ts): every
- * caller talks to this interface, never to `fetch` directly, so tests never
- * hit the real Figma API.
+ * The DI seam for Figma REST: every caller talks to this interface, never
+ * to `fetch` directly, so tests never hit the real Figma API.
  */
 export interface FigmaClient {
   getFile(fileKey: string): Promise<FigmaFileNode>;
@@ -39,7 +37,7 @@ export interface FigmaClient {
 const FIGMA_API_BASE = "https://api.figma.com/v1";
 
 /**
- * Per BUILD-PROMPT (see packages/figma-plugin), the Figma REST API cannot
+ * The Figma REST API cannot
  * create components — only the Plugin API can, which is why building a
  * component runs inside a real Figma plugin instead of calling this. This
  * client exists for the opposite direction: reading a file the plugin (or a

@@ -1,13 +1,16 @@
-import { resolveToken, contrastRatio, type ComponentSpec, type TokenTree } from "@ds-platform/core";
-import { toPointer, type ValidationIssue } from "../issue.js";
+import { contrastRatio } from "@dvl/core/contrast";
+import { resolveToken } from "@dvl/core/tokens";
+import type { ComponentSpec } from "@dvl/core/schema";
+import type { TokenTree } from "@dvl/core/tokens";
+import { toPointer, type RuleFinding } from "../issue.js";
 
 /** Every declared contrast pair must meet its minRatio using real WCAG math on resolved token values. */
 export function checkContrastMeetsAA(
   file: string,
   spec: ComponentSpec,
   tokens: TokenTree
-): ValidationIssue[] {
-  const issues: ValidationIssue[] = [];
+): RuleFinding[] {
+  const issues: RuleFinding[] = [];
 
   spec.accessibility.contrast.forEach((pair, i) => {
     let fg, bg;

@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 2,
+  "id": "input",
+  "name": "Input",
+  "category": "forms",
+  "status": "draft",
+  "version": "1.0.0",
+  "owner": "@ds-lead",
+  "description": "A single-line text field with a label, for names, emails and other short text.",
+  "guidance": {
+    "use": "Use when the user types a short free-form value such as a name, email address or search term.",
+    "avoid": "Don't use for choosing from a fixed list; use Select. Don't use for yes/no; use Checkbox."
+  },
+  "anatomy": {
+    "root": "field",
+    "parts": [
+      {
+        "name": "label",
+        "description": "Visible label above the field.",
+        "optional": false
+      },
+      {
+        "name": "control",
+        "description": "The text box.",
+        "optional": false
+      },
+      {
+        "name": "hint",
+        "description": "Help or error text below.",
+        "optional": true
+      }
+    ]
+  },
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Visible label for the field.",
+      "required": true,
+      "platforms": [
+        "react",
+        "react-native"
+      ]
+    },
+    {
+      "name": "type",
+      "type": "enum",
+      "description": "What kind of text the field takes.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ],
+      "values": [
+        "text",
+        "email",
+        "password",
+        "search"
+      ],
+      "default": "text",
+      "valueGuidance": {
+        "text": {
+          "use": "Names and other free text."
+        },
+        "email": {
+          "use": "Email addresses; enables the email keyboard on mobile."
+        },
+        "password": {
+          "use": "Secrets; hides the typed characters."
+        },
+        "search": {
+          "use": "Search boxes."
+        }
+      }
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "description": "Current value.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ]
+    },
+    {
+      "name": "onChange",
+      "type": "function",
+      "description": "Called with the new value as the user types.",
+      "required": true,
+      "platforms": [
+        "react",
+        "react-native"
+      ]
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "description": "Error message; shows the field in its error style.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ],
+      "guidance": {
+        "use": "Say what is wrong and how to fix it."
+      }
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "description": "Prevents editing.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ],
+      "default": false
+    }
+  ],
+  "states": [
+    "default",
+    "disabled"
+  ],
+  "invalidCombinations": [],
+  "tokens": [
+    {
+      "part": "control",
+      "when": {},
+      "properties": {
+        "borderColor": "{color.brand.neutral.300}",
+        "borderRadius": "{radius.md}",
+        "paddingInline": "{spacing.sm}",
+        "fontSize": "{fontSize.md}"
+      }
+    },
+    {
+      "part": "control",
+      "when": {
+        "state": "disabled"
+      },
+      "properties": {
+        "backgroundColor": "{color.brand.neutral.100}"
+      }
+    },
+    {
+      "part": "hint",
+      "when": {},
+      "properties": {
+        "color": "{color.brand.neutral.500}",
+        "fontSize": "{fontSize.sm}"
+      }
+    }
+  ],
+  "accessibility": {
+    "role": "textbox",
+    "keyboard": {},
+    "aria": [],
+    "contrast": [],
+    "requirements": [
+      "The label is programmatically associated with the field.",
+      "Errors are announced to screen readers."
+    ]
+  },
+  "examples": [
+    {
+      "name": "Email",
+      "props": {
+        "label": "Email",
+        "type": "email"
+      },
+      "state": "default"
+    },
+    {
+      "name": "type text",
+      "props": {
+        "label": "Input",
+        "type": "text"
+      },
+      "state": "default"
+    },
+    {
+      "name": "type password",
+      "props": {
+        "label": "Input",
+        "type": "password"
+      },
+      "state": "default"
+    },
+    {
+      "name": "type search",
+      "props": {
+        "label": "Input",
+        "type": "search"
+      },
+      "state": "default"
+    },
+    {
+      "name": "Disabled",
+      "props": {
+        "label": "Input",
+        "disabled": true
+      },
+      "state": "disabled"
+    }
+  ],
+  "overrides": {
+    "imports": []
+  }
+}

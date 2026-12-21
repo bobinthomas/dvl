@@ -1,6 +1,7 @@
-import { ComponentSpecSchema, type ComponentSpec } from "@ds-platform/core";
+import { ComponentSpecSchema } from "@dvl/core/schema";
+import type { ComponentSpec } from "@dvl/core/schema";
 import type { ZodIssue } from "zod";
-import { toPointer, type ValidationIssue } from "../issue.js";
+import { toPointer, type RuleFinding } from "../issue.js";
 
 function fixSuggestionFor(issue: ZodIssue): string {
   if (issue.message.includes("token reference")) {
@@ -21,7 +22,7 @@ function fixSuggestionFor(issue: ZodIssue): string {
 export function checkSchemaConformance(
   file: string,
   raw: unknown
-): { issues: ValidationIssue[]; parsed?: ComponentSpec } {
+): { issues: RuleFinding[]; parsed?: ComponentSpec } {
   const result = ComponentSpecSchema.safeParse(raw);
   if (result.success) {
     return { issues: [], parsed: result.data };

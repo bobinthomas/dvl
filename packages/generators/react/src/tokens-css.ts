@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import StyleDictionary from "style-dictionary";
+import { CLI_COMMAND } from "@dvl/core";
 
 /**
  * Compiles tokens/tokens.json to CSS custom properties via Style
@@ -24,7 +25,7 @@ export async function compileTokensToCss(tokensPath: string, outDir: string): Pr
               fileHeader: () => [
                 "GENERATED FILE. Do not edit by hand.",
                 "Source: tokens/tokens.json, compiled by Style Dictionary.",
-                "Regenerate with `ds build`.",
+                "Regenerate with `" + CLI_COMMAND + " build`.",
               ],
             },
           },

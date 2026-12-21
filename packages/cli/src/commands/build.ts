@@ -7,15 +7,15 @@ import {
   ComponentSpecSchema,
   findSpecFiles,
   loadTokens,
+  loadProjectConfig,
   specPathForId,
   type ComponentSpec,
-} from "@ds-platform/core";
-import { validateSpecFile, formatResult } from "@ds-platform/validator";
-import { compileTokensToCss, generateReact } from "@ds-platform/generator-react";
-import { generateReactNative } from "@ds-platform/generator-react-native";
-import { generateStories } from "@ds-platform/generator-stories";
-import { generateConformanceTests } from "@ds-platform/generator-tests";
-import { loadDsConfig } from "../config.js";
+} from "@dvl/core";
+import { validateSpecFile, formatResult } from "@dvl/validator";
+import { compileTokensToCss, generateReact } from "@dvl/generator-react";
+import { generateReactNative } from "@dvl/generator-react-native";
+import { generateStories } from "@dvl/generator-stories";
+import { generateConformanceTests } from "@dvl/generator-tests";
 
 export interface BuildOptions {
   cwd: string;
@@ -28,8 +28,8 @@ function pseudoSelectorFor(state: string): string {
 }
 
 export function loadValidSpec(cwd: string, id: string): ComponentSpec | undefined {
-  const specPath = specPathForId(join(cwd, "components"), id);
-  const tokensPath = join(cwd, "tokens", "tokens.json");
+  const { componentsDir, tokensPath } = loadProjectConfig(cwd);
+  const specPath = specPathForId(componentsDir, id);
   const result = validateSpecFile(specPath, tokensPath);
   if (!result.valid) {
     console.error(formatResult(result));
@@ -111,30 +111,30 @@ async function smokeRenderCheck(
 
 export function idsToBuild(cwd: string, id: string | undefined): string[] {
   if (id) return [id];
-  return findSpecFiles(join(cwd, "components")).map((specPath) => basename(dirname(specPath)));
+  return findSpecFiles(loadProjectConfig(cwd).componentsDir).map((specPath) => basename(dirname(specPath)));
 }
 
 export async function runBuild(id: string | undefined, options: BuildOptions): Promise<boolean> {
   const { cwd } = options;
+  const { config, componentsDir, tokensPath, outDir } = loadProjectConfig(cwd);
   const ids = idsToBuild(cwd, id);
   if (ids.length === 0) {
-    console.error(`no specs found under ${join(cwd, "components")}`);
+    console.error(`no specs found under ${componentsDir}`);
     return false;
   }
 
-  const config = loadDsConfig(cwd);
-  const tokens = loadTokens(join(cwd, "tokens", "tokens.json"));
+  const tokens = loadTokens(tokensPath);
 
-  const reactDir = join(cwd, "generated", "react");
-  const nativeDir = join(cwd, "generated", "react-native");
-  const storiesDir = join(cwd, "generated", "stories");
-  const testsDir = join(cwd, "generated", "tests");
+  const reactDir = join(outDir, "react");
+  const nativeDir = join(outDir, "react-native");
+  const storiesDir = join(outDir, "stories");
+  const testsDir = join(outDir, "tests");
   mkdirSync(reactDir, { recursive: true });
   mkdirSync(nativeDir, { recursive: true });
-  if (config.generation.code.include_storybook) mkdirSync(storiesDir, { recursive: true });
-  if (config.generation.code.include_unit_tests) mkdirSync(testsDir, { recursive: true });
+  if (config.generate.stories) mkdirSync(storiesDir, { recursive: true });
+  if (config.generate.tests) mkdirSync(testsDir, { recursive: true });
 
-  const tokensCss = await compileTokensToCss(join(cwd, "tokens", "tokens.json"), reactDir);
+  const tokensCss = await compileTokensToCss(tokensPath, reactDir);
 
   let allOk = true;
   for (const componentId of ids) {
@@ -170,14 +170,14 @@ export async function runBuild(id: string | undefined, options: BuildOptions): P
       console.log(`BUILT ${spec.id} -> generated/react-native/${file.filePath}`);
     }
 
-    if (config.generation.code.include_storybook) {
+    if (config.generate.stories) {
       for (const file of generateStories(spec)) {
         writeFileSync(join(storiesDir, file.filePath), file.contents, "utf-8");
         console.log(`BUILT ${spec.id} -> generated/stories/${file.filePath}`);
       }
     }
 
-    if (config.generation.code.include_unit_tests) {
+    if (config.generate.tests) {
       for (const file of generateConformanceTests(spec)) {
         writeFileSync(join(testsDir, file.filePath), file.contents, "utf-8");
         console.log(`BUILT ${spec.id} -> generated/tests/${file.filePath}`);

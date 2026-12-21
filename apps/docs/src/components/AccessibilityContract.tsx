@@ -1,7 +1,7 @@
 import * as React from "react";
-import type { ComponentSpec } from "@ds-platform/core/schema";
-import { resolveToken } from "@ds-platform/core/tokens";
-import { contrastRatio } from "@ds-platform/core/contrast";
+import type { ComponentSpec } from "@dvl/core/schema";
+import { resolveToken } from "@dvl/core/tokens";
+import { contrastRatio } from "@dvl/core/contrast";
 import { tokens } from "../tokens.js";
 
 export function AccessibilityContract({ spec }: { spec: ComponentSpec }) {

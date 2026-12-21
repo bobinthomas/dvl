@@ -1,0 +1,113 @@
+# DS Studio
+
+A bring-your-own-key web client and Cloudflare Worker that turns a plain-English product request into design-system-checked components, specs, Figma approvals, and a pull request.
+
+> **The model proposes. DS Studio checks. You decide.**
+> Nothing in `packages/*` depends on a model. Studio lives separately under `apps/studio`.
+
+- **Live deployment:** https://dvl-studio.bobinthomas.workers.dev
+- **Manual replay (no key):** https://dvl-studio.bobinthomas.workers.dev/?replay=demo
+- **Agent replay (no key):** https://dvl-studio.bobinthomas.workers.dev/?replay=agent
+
+## Workflow
+
+Studio walks every request through seven steps:
+
+1. **Request** — Describe the screen or feature in plain language.
+2. **Breakdown** — Splits the request into discrete UI needs.
+3. **Scan** — Matches each need to existing components (`reuse` or `compose`) or flags it as a `gap`.
+4. **Verify** — Builds a validated `UsageNode` element tree for each reuse/compose need and prints JSX from the approved tree. Includes an isolated sandbox preview styled from resolved contract tokens.
+5. **Review new** — Drafts a schema v2 component spec for each gap need, runs spec rules (rejecting duplicate IDs and invalid values), and shows a token-styled specimen preview.
+6. **Design** — Posts each new spec as a comment on the design system's Figma file, reads the designer's approval reply, checks the component for bound variables, diffs variable names against contract tokens, and displays a PNG thumbnail preview.
+7. **Storybook** — Produces the build sheet, Storybook stories, and either opens a GitHub pull request or downloads a zip. Pull requests are blocked on the server until every new component has both a designer approval and a passing Figma check.
+
+## Agent Loop
+
+The **Agent** bar runs `POST /api/agent`, letting the model pick one tool per turn (`breakdown`, `match`, `verify`, `propose`, `ask`, `stop`):
+
+- Every tool pick is checked deterministically by `checkAgentTurn` before execution; invalid picks are rejected with findings and sent back to the model (up to `MAX_AGENT_PICKS = 3` per turn).
+- Runs up to `MAX_AGENT_TURNS = 8` (capped at `12`) and stops at the three human gates (**Review new**, **Design**, **Storybook**) or when asking one clarifying question (`ask`).
+- Streams each completed `AgentTraceEntry` in real time over Server-Sent Events (`Accept: text/event-stream` or `{ "stream": true }`). Default JSON responses remain supported.
+
+## Bring Your Own Key (BYOK)
+
+The Worker stores **no secrets** and no user data. Keys live in `sessionStorage` for the current browser tab and are sent per request in headers:
+
+| Header | Purpose |
+| --- | --- |
+| `x-model-provider` | `anthropic` (default), `openai`, `gemini`, `openrouter`, or `custom` |
+| `x-model-key` | Model provider API key (provider is auto-detected from key prefix) |
+| `x-model-name` | Optional model override |
+| `x-model-base-url` | Public `https://` base URL (required only when provider is `custom`) |
+| `x-github-token` | Optional; reads private repos and opens pull requests |
+| `x-contract-repo` | Target design system repo (`owner/name`, defaults to `CONTRACT_REPO`) |
+| `x-contract-branch` | Target branch (defaults to `CONTRACT_BRANCH`) |
+| `x-figma-token` | Optional personal access token for the Figma Design stage |
+| `x-figma-file` | Optional Figma file URL or key |
+
+Use the **Test repo** button on Setup to verify repo access, commit ref, and component count before starting a session.
+
+## API Endpoints
+
+All API routes are `POST` under `/api/*`:
+
+| Endpoint | Auth header | What it does |
+| --- | --- | --- |
+| `/api/config` | None | Returns default `{ repo, branch }` from Worker vars |
+| `/api/contract` | Optional GitHub token | Loads specs, DTCG tokens, and ref (anonymous reads use `codeload.github.com` tarball, cached 60s) |
+| `/api/breakdown` | Model key | Splits request into UI needs |
+| `/api/match` | Model key | Matches needs against the contract |
+| `/api/verify` | Model key | Builds and validates a `UsageNode` tree |
+| `/api/propose` | Model key | Drafts and validates a new component spec |
+| `/api/agent` | Model key | Runs the checked agent loop (JSON or SSE stream) |
+| `/api/figma` | Figma token | `action: "send"` posts a brief comment; `action: "read"` checks approval, bound variables, token diff, and thumbnail |
+| `/api/pr` | GitHub token | Re-runs design and validator gates, then opens a pull request |
+
+## Replay & Recording Modes
+
+- `/?replay=demo` — Replays a recorded step-by-step session with no network or API key.
+- `/?replay=agent` — Streams a recorded agent run demonstrating checker rejections, self-repair, a clarifying question, and stopping at **Review new** with a validated `ExpiryChip` specimen preview.
+- `/?record=1` — Captures live API responses in the current session for export as a recording fixture.
+
+## Sandbox Previews
+
+In **Verify** and **Review new**, [`PreviewFrame`](src/ui/PreviewFrame.tsx) renders HTML generated by [`preview.ts`](src/core/preview.ts) inside an `<iframe sandbox="">` (scripts, navigation, forms, and storage disabled). All dynamic text is HTML-escaped and styled using resolved DTCG tokens from the active contract.
+
+## Configuration & Observability
+
+Configured in [`wrangler.jsonc`](wrangler.jsonc):
+
+- `compatibility_flags`: `["nodejs_compat"]` (for `@dvl/core` entry imports)
+- `vars`: `CONTRACT_REPO` (`bobinthomas/dvl-demo`), `CONTRACT_BRANCH` (`main`)
+- `ratelimits`: `LIMITER` (30 requests / 60s per IP)
+- `observability`: Workers Logs (`head_sampling_rate: 1`) and Traces (`head_sampling_rate: 0.01`) with structured JSON logs (no keys or request bodies logged)
+
+## Local Development
+
+```sh
+# Frontend dev server (proxies /api to wrangler dev on :8787)
+pnpm --filter @dvl/studio dev
+
+# Build and run the Worker locally
+pnpm --filter @dvl/studio run worker:dev
+```
+
+## Testing
+
+From the workspace root:
+
+```sh
+pnpm typecheck
+pnpm exec vitest run apps/studio --pool=forks --maxWorkers=1
+pnpm --filter @dvl/studio build
+```
+
+*(Using `--pool=forks --maxWorkers=1` avoids Windows worker-pool startup timeouts under `jsdom` while preserving WebCrypto.)*
+
+## Deploy
+
+```sh
+pnpm --filter @dvl/studio run deploy
+```
+
+Runs `vite build && wrangler deploy` to publish static assets and the Worker. No Wrangler secrets are required.

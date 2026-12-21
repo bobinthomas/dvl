@@ -1,6 +1,5 @@
 import * as React from "react";
 import type { ComponentEntry } from "../registry.js";
-import { sectionEnabled } from "../config.js";
 import { Anatomy } from "./Anatomy.js";
 import { PropsTable } from "./PropsTable.js";
 import { VariantGallery } from "./VariantGallery.js";
@@ -10,7 +9,6 @@ import { AccessibilityContract } from "./AccessibilityContract.js";
 import { TokenMap } from "./TokenMap.js";
 import { CodeTabs } from "./CodeTabs.js";
 import { Changelog } from "./Changelog.js";
-import { DocCheckButton } from "./DocCheckButton.js";
 
 function Section({
   id,
@@ -21,7 +19,6 @@ function Section({
   title: string;
   children: React.ReactNode;
 }) {
-  if (!sectionEnabled(id)) return null;
   return (
     <section className="doc-section" aria-labelledby={`section-${id}`}>
       <h2 id={`section-${id}`}>{title}</h2>
@@ -38,11 +35,10 @@ export function ComponentDoc({ entry }: { entry: ComponentEntry }) {
       <header className="component-header">
         <span className="kicker">{spec.category}</span>
         <h1 className="display">{spec.name}</h1>
-        {sectionEnabled("overview") && <p className="lede">{spec.description}</p>}
+        <p className="lede">{spec.description}</p>
         <div style={{ marginTop: "0.75rem" }}>
           <span className="status-pill">{spec.status}</span>
         </div>
-        <DocCheckButton id={spec.id} />
       </header>
 
       <Section id="anatomy" title="Anatomy">

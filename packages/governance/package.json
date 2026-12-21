@@ -1,6 +1,7 @@
 {
-  "name": "@ds-platform/governance",
+  "name": "@dvl/governance",
   "version": "0.1.0",
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
@@ -9,10 +10,10 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@ds-platform/core": "workspace:*"
+    "@dvl/core": "workspace:*"
   },
   "devDependencies": {
     "tsx": "^4.19.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.9.3"
   }
 }

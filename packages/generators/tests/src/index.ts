@@ -1,4 +1,4 @@
-import type { ComponentSpec, PropDef } from "@ds-platform/core";
+import { CLI_COMMAND, type ComponentSpec, type PropDef } from "@dvl/core";
 import { matchedBooleanProps } from "./aria-match.js";
 import { legalCombos } from "./native-combos.js";
 
@@ -12,7 +12,7 @@ function generatedHeader(spec: ComponentSpec, note: string): string {
   const lines = [
     "GENERATED FILE. Do not edit by hand — your changes will be silently",
     `overwritten. Source: components/${spec.id}/spec.json (version ${spec.version}).`,
-    `Regenerate with \`ds build ${spec.id}\`. ${note}`,
+    `Regenerate with \`${CLI_COMMAND} build ${spec.id}\`. ${note}`,
   ];
   return ["/**", ...lines.map((l) => ` * ${l}`), " */"].join("\n");
 }
@@ -103,7 +103,7 @@ export function generateConformanceTests(spec: ComponentSpec): GeneratedFile[] {
     `import { render, screen } from "@testing-library/react";`,
     `import userEvent from "@testing-library/user-event";`,
     `import "@testing-library/jest-dom/vitest";`,
-    `import { resolveToken, contrastRatio, type TokenTree } from "@ds-platform/core";`,
+    `import { resolveToken, contrastRatio, type TokenTree } from "@dvl/core";`,
     `import { ${spec.name} } from "../react/${spec.name}.js";`,
     `import "../react/${spec.id}.css";`,
     `import "../react/tokens.css";`,

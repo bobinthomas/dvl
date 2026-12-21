@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 2,
+  "id": "text",
+  "name": "Text",
+  "category": "data-display",
+  "status": "draft",
+  "version": "1.0.0",
+  "owner": "@ds-lead",
+  "description": "Displays a run of text in one of the type styles: headings, body copy, labels and captions.",
+  "guidance": {
+    "use": "Use for any text on a screen: page titles, section headings, paragraphs, field labels, help text and captions.",
+    "avoid": "Don't use for text inside another component that already has a label or content slot."
+  },
+  "anatomy": {
+    "root": "text element",
+    "parts": [
+      {
+        "name": "content",
+        "description": "The text itself.",
+        "optional": false
+      }
+    ]
+  },
+  "props": [
+    {
+      "name": "variant",
+      "type": "enum",
+      "description": "Which type style the text uses.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ],
+      "values": [
+        "heading",
+        "body",
+        "label",
+        "caption"
+      ],
+      "default": "body",
+      "valueGuidance": {
+        "heading": {
+          "use": "Page or section titles."
+        },
+        "body": {
+          "use": "Paragraphs and general reading text."
+        },
+        "label": {
+          "use": "Short labels next to values or controls."
+        },
+        "caption": {
+          "use": "Secondary help text, hints and metadata."
+        }
+      }
+    },
+    {
+      "name": "tone",
+      "type": "enum",
+      "description": "Text colour emphasis.",
+      "required": false,
+      "platforms": [
+        "react",
+        "react-native"
+      ],
+      "values": [
+        "default",
+        "muted"
+      ],
+      "default": "default",
+      "valueGuidance": {
+        "default": {
+          "use": "Primary reading text."
+        },
+        "muted": {
+          "use": "Secondary or supporting text such as hints and timestamps."
+        }
+      }
+    },
+    {
+      "name": "children",
+      "type": "node",
+      "description": "The text content.",
+      "required": true,
+      "platforms": [
+        "react",
+        "react-native"
+      ]
+    }
+  ],
+  "states": [
+    "default"
+  ],
+  "invalidCombinations": [],
+  "tokens": [
+    {
+      "part": "content",
+      "when": {
+        "tone": "default"
+      },
+      "properties": {
+        "color": "{color.brand.neutral.900}"
+      }
+    },
+    {
+      "part": "content",
+      "when": {
+        "tone": "muted"
+      },
+      "properties": {
+        "color": "{color.brand.neutral.500}"
+      }
+    },
+    {
+      "part": "content",
+      "when": {
+        "variant": "heading"
+      },
+      "properties": {
+        "fontSize": "{fontSize.lg}"
+      }
+    },
+    {
+      "part": "content",
+      "when": {
+        "variant": "body"
+      },
+      "properties": {
+        "fontSize": "{fontSize.md}"
+      }
+    },
+    {
+      "part": "content",
+      "when": {
+        "variant": "label"
+      },
+      "properties": {
+        "fontSize": "{fontSize.sm}"
+      }
+    },
+    {
+      "part": "content",
+      "when": {
+        "variant": "caption"
+      },
+      "properties": {
+        "fontSize": "{fontSize.sm}"
+      }
+    }
+  ],
+  "accessibility": {
+    "role": "text",
+    "keyboard": {},
+    "aria": [],
+    "contrast": [
+      {
+        "part": "content",
+        "foreground": "{color.brand.neutral.900}",
+        "background": "{color.brand.neutral.0}",
+        "minRatio": 4.5
+      }
+    ],
+    "requirements": [
+      "Text colour meets 4.5:1 against the page background."
+    ]
+  },
+  "examples": [
+    {
+      "name": "Heading",
+      "props": {
+        "variant": "heading"
+      },
+      "state": "default"
+    },
+    {
+      "name": "Muted caption",
+      "props": {
+        "variant": "caption",
+        "tone": "muted"
+      },
+      "state": "default"
+    },
+    {
+      "name": "variant body",
+      "props": {
+        "variant": "body"
+      },
+      "state": "default"
+    },
+    {
+      "name": "variant label",
+      "props": {
+        "variant": "label"
+      },
+      "state": "default"
+    }
+  ],
+  "overrides": {
+    "imports": []
+  }
+}

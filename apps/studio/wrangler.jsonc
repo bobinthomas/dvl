@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "dvl-studio",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-08-01",
+  // @dvl/core's package entry imports node:fs for its CLI helpers; the Studio never calls them.
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // The design system the setup screen suggests. Visitors can point the Studio at any repo.
+  "vars": {
+    "CONTRACT_REPO": "bobinthomas/dvl-demo",
+    "CONTRACT_BRANCH": "main"
+  },
+  // No secrets: visitors bring their own Anthropic key and GitHub token, sent per request and never stored.
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.01 }
+  }
+}

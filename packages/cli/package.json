@@ -1,30 +1,28 @@
 {
-  "name": "@ds-platform/cli",
+  "name": "@dvl/cli",
   "version": "0.1.0",
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "bin": {
-    "ds": "./bin/ds.mjs"
+    "dvl": "./bin/dvl.mjs"
   },
   "dependencies": {
-    "@ds-platform/agents": "workspace:*",
-    "@ds-platform/core": "workspace:*",
-    "@ds-platform/generator-react": "workspace:*",
-    "@ds-platform/generator-react-native": "workspace:*",
-    "@ds-platform/generator-stories": "workspace:*",
-    "@ds-platform/generator-tests": "workspace:*",
-    "@ds-platform/figma-client": "workspace:*",
-    "@ds-platform/governance": "workspace:*",
-    "@ds-platform/validator": "workspace:*",
+    "@dvl/core": "workspace:*",
+    "@dvl/generator-react": "workspace:*",
+    "@dvl/generator-react-native": "workspace:*",
+    "@dvl/generator-stories": "workspace:*",
+    "@dvl/generator-tests": "workspace:*",
+    "@dvl/governance": "workspace:*",
+    "@dvl/validator": "workspace:*",
     "commander": "^12.1.0",
-    "react": "^18.3.0",
-    "react-dom": "^18.3.0",
-    "yaml": "^2.5.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.19.0"
   },
   "devDependencies": {
-    "@types/react": "^18.3.0",
-    "@types/react-dom": "^18.3.0",
-    "tsx": "^4.19.0",
-    "typescript": "^5.6.0"
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
   }
 }

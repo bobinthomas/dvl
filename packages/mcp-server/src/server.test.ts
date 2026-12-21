@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { ComponentSpecSchema } from "@ds-platform/core";
+import { ComponentSpecSchema } from "@dvl/core";
 import { createSpecServer } from "./server.js";
 
 function textOf(content: { text?: string; blob?: string }): string {

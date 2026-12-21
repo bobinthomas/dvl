@@ -1,14 +1,14 @@
 /**
  * GENERATED FILE. Do not edit by hand — your changes will be silently
  * overwritten. Source: components/status-indicator/spec.json (version 1.0.0).
- * Regenerate with `ds build status-indicator`. Web conformance — role, keyboard, ARIA, contrast.
+ * Regenerate with `dvl build status-indicator`. Web conformance — role, keyboard, ARIA, contrast.
  */
 import * as React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom/vitest";
-import { resolveToken, contrastRatio, type TokenTree } from "@ds-platform/core";
+import { resolveToken, contrastRatio, type TokenTree } from "@dvl/core";
 import { StatusIndicator } from "../react/StatusIndicator.js";
 import "../react/status-indicator.css";
 import "../react/tokens.css";

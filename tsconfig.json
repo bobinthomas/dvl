@@ -2,7 +2,6 @@
   "files": [],
   "references": [
     { "path": "packages/core" },
-    { "path": "packages/agents" },
     { "path": "packages/governance" },
     { "path": "packages/mcp-server" },
     { "path": "packages/figma-client" },
@@ -14,6 +13,6 @@
     { "path": "packages/figma-plugin" },
     { "path": "packages/cli" },
     { "path": "apps/docs" },
-    { "path": "apps/docs/worker" }
+    { "path": "apps/studio" }
   ]
 }

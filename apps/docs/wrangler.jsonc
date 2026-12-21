@@ -1,50 +1,9 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "ds-platform-docs",
-  "main": "worker/index.ts",
+  "name": "dvl-docs",
   "compatibility_date": "2026-08-01",
-  "compatibility_flags": ["nodejs_compat"],
+  // Static assets only: the docs site has no Worker code, no D1 and no secrets.
   "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS"
-  },
-  "observability": {
-    "enabled": true
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "ds-platform-docs",
-      "database_id": "2781bed6-14c4-4109-948a-9adae9a0ee1b"
-    }
-  ],
-  // A separate, isolated deployment for testing the real (non-simulated)
-  // Figma round trip — own name, own D1 database, so nothing here can touch
-  // the stable production Worker or its data. D1 bindings (like every
-  // binding) aren't inherited across Wrangler environments, so `assets` is
-  // redeclared here too rather than relying on inheritance.
-  // Deploy: `wrangler deploy --env preview`.
-  "env": {
-    "preview": {
-      "name": "ds-platform-docs-preview",
-      "assets": {
-        "directory": "./dist",
-        "binding": "ASSETS"
-      },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "ds-platform-docs-preview",
-          "database_id": "8f6597fd-eb70-4ddf-bb7b-a948f95e6d5c"
-        }
-      ]
-    }
+    "directory": "./dist"
   }
-  // Gateway credentials are secrets, never vars — never committed here.
-  // Set with, one at a time:
-  //   wrangler secret put CF_AI_GATEWAY_ACCOUNT_ID
-  //   wrangler secret put CF_AI_GATEWAY_ID
-  //   wrangler secret put CF_AI_GATEWAY_TOKEN
-  //   wrangler secret put DS_MODEL
-  // For local dev, put the same four in a .dev.vars file (gitignored) instead.
 }

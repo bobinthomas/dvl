@@ -1,27 +1,28 @@
 /**
- * Derives the published JSON Schema from the Zod schema — never the other
- * way round. Run via `pnpm schema:emit`. The output file is generated;
- * hand-editing it is pointless, the next emit overwrites it.
+ * Derives the published JSON Schemas from the Zod schemas — never the other
+ * way round. Run via `pnpm schema:emit`. The output files are generated;
+ * hand-editing them is pointless, the next emit overwrites them.
  */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { zodToJsonSchema } from "zod-to-json-schema";
+import type { ZodTypeAny } from "zod";
 import { ComponentSpecSchema } from "./schema.js";
+import { ProjectConfigSchema } from "./config.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const outPath = join(here, "..", "..", "..", "schemas", "component.schema.json");
+const schemasDir = join(here, "..", "..", "..", "schemas");
 
-const jsonSchema = zodToJsonSchema(ComponentSpecSchema, {
-  name: "ComponentSpec",
-  $refStrategy: "none",
-});
+function emit(schema: ZodTypeAny, name: string, file: string, source: string): void {
+  const output = {
+    $comment: `GENERATED FILE. Source: ${source}. Run \`pnpm schema:emit\` to regenerate. Do not hand-edit.`,
+    ...zodToJsonSchema(schema, { name, $refStrategy: "none" }),
+  };
+  const outPath = join(schemasDir, file);
+  writeFileSync(outPath, JSON.stringify(output, null, 2) + "\n", "utf-8");
+  console.log(`wrote ${outPath}`);
+}
 
-const output = {
-  $comment:
-    "GENERATED FILE. Source: packages/core/src/schema.ts. Run `pnpm schema:emit` to regenerate. Do not hand-edit — the spec is the source of truth, and this schema is derived from the Zod contract, not the reverse.",
-  ...jsonSchema,
-};
-
-writeFileSync(outPath, JSON.stringify(output, null, 2) + "\n", "utf-8");
-console.log(`wrote ${outPath}`);
+emit(ComponentSpecSchema, "ComponentSpec", "component.schema.json", "packages/core/src/schema.ts");
+emit(ProjectConfigSchema, "ProjectConfig", "config.schema.json", "packages/core/src/config.ts");

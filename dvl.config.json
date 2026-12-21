@@ -1,0 +1,7 @@
+{
+  "$schema": "./schemas/config.schema.json",
+  "components": "components",
+  "tokens": "tokens/tokens.json",
+  "packages": { "react": "@acme/ds-react", "reactNative": "@acme/ds-native" },
+  "generate": { "outDir": "generated", "react": true, "reactNative": true, "stories": true, "tests": true, "docs": true }
+}

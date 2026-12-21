@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { ComponentType } from "react";
-import type { ComponentSpec } from "@ds-platform/core/schema";
+import type { ComponentSpec } from "@dvl/core/schema";
 
 export function VariantGallery({
   spec,

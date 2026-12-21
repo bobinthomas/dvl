@@ -1,4 +1,5 @@
-import type { ComponentSpec } from "@ds-platform/core";
+import { CLI_COMMAND } from "@dvl/core/brand";
+import type { ComponentSpec } from "@dvl/core/schema";
 
 export interface GeneratedFile {
   /** Relative to generated/stories/ */
@@ -26,7 +27,7 @@ function generatedHeader(spec: ComponentSpec): string {
   const lines = [
     "GENERATED FILE. Do not edit by hand — your changes will be silently",
     `overwritten. Source: components/${spec.id}/spec.json (version ${spec.version}).`,
-    "Regenerate with `ds build " + spec.id + "`.",
+    "Regenerate with `" + CLI_COMMAND + " build " + spec.id + "`.",
   ];
   return ["/**", ...lines.map((l) => ` * ${l}`), " */"].join("\n");
 }
@@ -34,7 +35,7 @@ function generatedHeader(spec: ComponentSpec): string {
 /**
  * One CSF3 story per example declared in the spec — not hand-curated,
  * derived. A designer adding an example to the spec gets a new Storybook
- * story on the next `ds build` with no Storybook-side authoring at all.
+ * story on the next `build` with no Storybook-side authoring at all.
  */
 export function generateStories(spec: ComponentSpec): GeneratedFile[] {
   const functionProps = spec.props.filter((p) => p.type === "function");

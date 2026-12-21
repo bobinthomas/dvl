@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import type { ComponentSpec } from "@ds-platform/core";
+import type { ComponentSpec } from "@dvl/core";
 import type { VariantCombo } from "./combos.js";
 import { createVariables, buildComponentNode } from "./builder.js";
 

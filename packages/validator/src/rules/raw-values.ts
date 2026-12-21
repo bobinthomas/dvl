@@ -1,4 +1,4 @@
-import { toPointer, type ValidationIssue } from "../issue.js";
+import { toPointer, type RuleFinding } from "../issue.js";
 
 const TOKEN_REF_RE = /^\{[a-zA-Z][a-zA-Z0-9.]*\}$/;
 const HEX_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
@@ -17,7 +17,7 @@ function flagRawValue(
   pointer: (string | number)[],
   fieldLabel: string,
   value: unknown
-): ValidationIssue {
+): RuleFinding {
   return {
     file,
     pointer: toPointer(pointer),
@@ -33,8 +33,8 @@ function flagRawValue(
  * raw value produces a precise, friendly error even though it also makes
  * the overall schema parse fail.
  */
-export function checkRawValues(file: string, raw: unknown): ValidationIssue[] {
-  const issues: ValidationIssue[] = [];
+export function checkRawValues(file: string, raw: unknown): RuleFinding[] {
+  const issues: RuleFinding[] = [];
   const root = raw as Record<string, unknown>;
 
   const tokens = Array.isArray(root?.tokens) ? root.tokens : [];

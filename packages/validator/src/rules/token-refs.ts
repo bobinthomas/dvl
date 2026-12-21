@@ -1,13 +1,15 @@
-import { tokenResolves, type ComponentSpec, type TokenTree } from "@ds-platform/core";
-import { toPointer, type ValidationIssue } from "../issue.js";
+import { tokenResolves } from "@dvl/core/tokens";
+import type { ComponentSpec } from "@dvl/core/schema";
+import type { TokenTree } from "@dvl/core/tokens";
+import { toPointer, type RuleFinding } from "../issue.js";
 
 /** Every token reference in the spec must resolve against tokens/tokens.json. */
 export function checkTokenReferencesResolve(
   file: string,
   spec: ComponentSpec,
   tokens: TokenTree
-): ValidationIssue[] {
-  const issues: ValidationIssue[] = [];
+): RuleFinding[] {
+  const issues: RuleFinding[] = [];
 
   spec.tokens.forEach((binding, i) => {
     for (const [propName, ref] of Object.entries(binding.properties)) {

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
-import { ComponentSpecSchema, type ComponentSpec } from "@ds-platform/core";
+import { ComponentSpecSchema, type ComponentSpec } from "@dvl/core";
 import { legalCombos, variantName } from "./combos.js";
 
 const repoRoot = join(__dirname, "..", "..", "..");

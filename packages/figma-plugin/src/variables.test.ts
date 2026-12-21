@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
-import { ComponentSpecSchema, loadTokens, type ComponentSpec, type TokenTree } from "@ds-platform/core";
+import { ComponentSpecSchema, loadTokens, type ComponentSpec, type TokenTree } from "@dvl/core";
 import { collectTokenVars } from "./variables.js";
 
 const repoRoot = join(__dirname, "..", "..", "..");

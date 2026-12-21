@@ -1,34 +1,36 @@
 {
-  "name": "ds-platform",
+  "name": "dvl-workspace",
   "version": "0.1.0",
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
-    "ds": "node --import tsx packages/cli/src/index.ts",
-    "validate": "pnpm ds validate",
-    "build": "pnpm ds build",
+    "dvl": "node --import tsx packages/cli/src/index.ts",
+    "validate": "pnpm dvl validate",
+    "build": "pnpm dvl build",
     "schema:emit": "node --import tsx packages/core/src/emit-json-schema.ts",
     "typecheck": "tsc -b tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
-    "@ds-platform/core": "workspace:*",
-    "react": "^18.3.0",
-    "react-dom": "^18.3.0"
+    "@dvl/core": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@dvl/cli": "workspace:*",
     "@testing-library/jest-dom": "^6.5.0",
-    "@testing-library/react": "^16.0.1",
+    "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.5.2",
-    "@types/node": "^20.14.0",
-    "jsdom": "^25.0.1",
-    "react-native-web": "^0.19.13",
+    "@types/node": "^22.20.8",
+    "jsdom": "^31.2.0",
+    "react-native-web": "^0.21.4",
     "tsx": "^4.19.0",
-    "typescript": "^5.6.0",
-    "vitest": "^2.1.0"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@9.12.0"
 }

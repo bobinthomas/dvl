@@ -1,5 +1,10 @@
-import type { ComponentRequest } from "@ds-platform/core";
 import type { FigmaFileNode, FigmaNode } from "./client.js";
+
+/** What a reconciliation looks for: a component (set) by name, and the variant names it should contain. */
+export interface ReconcileTarget {
+  name: string;
+  expectedVariants: string[];
+}
 
 export interface ReconciliationReport {
   ok: boolean;
@@ -45,14 +50,12 @@ function hasAnyBoundVariable(node: FigmaNode): boolean {
 }
 
 /**
- * Deliberately light for MVP: a request has no `props`/`invalidCombinations`
- * yet (that's the eventual spec's job — see typegen.ts / combos.ts for the
- * full variant-matrix machinery, which only applies post-promotion). This
- * checks that a designer built *something* matching the request, using
- * Design Token variables rather than raw values — the same discipline the
- * validator's checkRawValues rule enforces on the spec side.
+ * Checks that a component set with the target's name exists, that each
+ * expected variant is present, and that something under it is bound to a
+ * variable rather than a raw value. `check figma` (v0.3) builds on this
+ * with the spec's full legal-combination matrix.
  */
-export function reconcileRequest(request: ComponentRequest, file: FigmaFileNode): ReconciliationReport {
+export function reconcileRequest(request: ReconcileTarget, file: FigmaFileNode): ReconciliationReport {
   const node = findComponentNode(file.document, request.name);
   if (!node) {
     return {
